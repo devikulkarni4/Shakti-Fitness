@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SOURCES, womenAged } from "../lib/good-level";
-import { standing, testPath, useJourney, workoutPath } from "../lib/journey";
+import { standing, testPath, useJourney } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
-import { AREAS, counted } from "../lib/strength-score";
+import { AREAS, counted, lastTotal, scoreOf } from "../lib/strength-score";
+import type { Area } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
 
 const REVEAL_SECONDS = 1.4;
@@ -32,6 +33,13 @@ export function ScoreScreen() {
   const left = 1 - Math.min(1, elapsed / REVEAL_SECONDS);
   const shown = revealing ? 1 - left ** 3 : 1;
   const women = womenAged(journey.age!);
+  const last = journey.lastCheck && scoreOf(journey.lastCheck, journey.age!);
+  const before = lastTotal(score, last);
+
+  const was = (area: Area) => {
+    const part = last?.parts.find((p) => p.area === area);
+    return part ? `Was ${part.did}` : "First time";
+  };
 
   return (
     <main className="score">
@@ -44,7 +52,8 @@ export function ScoreScreen() {
           <b className="spoken">{score.total} out of 100</b>
           <b aria-hidden="true">{Math.round(score.total * shown)}</b>
         </p>
-        <p>100 is a good level for {women}.{score.total === 100 && " You're there."}</p>
+        {before !== null && <p><b>Last time: {before}</b></p>}
+        <p>100 is a good level for {women}.{score.total === 100 && " You're there. Now keep it."}</p>
       </section>
 
       <section className="details">
@@ -54,21 +63,15 @@ export function ScoreScreen() {
               <h2>{AREAS[area].name}</h2>
               <p><b>{did}</b> <span className="minor">of {good}<span className="spoken"> {AREAS[area].short}</span></span></p>
               <i className="bar"><i style={{ width: `${part * shown}%` }} /></i>
+              {last && <p className="minor">{was(area)}</p>}
             </li>
           ))}
         </ul>
         <p className="next card">
-          <span className="minor">Week 1 goal</span>
-          <b>{score.weekOneGoal ? counted(score.focus, score.weekOneGoal) : "Two workouts"}</b>
+          <span className="minor">{journey.workoutsDone === 0 ? "Week 1 goal" : "Next goal"}</span>
+          <b>{score.focus && score.weekOneGoal ? counted(score.focus, score.weekOneGoal) : "Two workouts a week"}</b>
         </p>
-        {journey.tuned ? (
-          <Link className="primary" href={workoutPath(journey)}>Start my workout</Link>
-        ) : (
-          <>
-            <Link className="primary" href={journey.signedIn ? "/plan" : "/signin"}>Get my free plan</Link>
-            <Link className="secondary" href={workoutPath(journey)}>Start the standard workout</Link>
-          </>
-        )}
+        <Link className="primary" href={journey.plan === "free" ? "/plans" : "/plan"}>See my 12-week plan</Link>
         {!recheckUsed && <Link className="quiet minor" href="/check">Do the test again</Link>}
         <details className="sources">
           <summary>Where &ldquo;good&rdquo; comes from</summary>

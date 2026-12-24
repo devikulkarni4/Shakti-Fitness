@@ -46,10 +46,17 @@ export type Part = { area: Area; did: number; good: number; score: number };
 export type Score = {
   total: number;
   parts: Part[];
-  focus: Area;
+  /** The part furthest from good. Null once every part is there. */
+  focus: Area | null;
   /** A small step for her first week: two more, and never past the good level. Null once she is there. */
   weekOneGoal: number | null;
 };
+
+/** Her last total, only when both tests had the same parts. Otherwise the two can't be compared. */
+export function lastTotal(now: Score, last: Score | null): number | null {
+  const partsOf = ({ parts }: Score) => parts.map(({ area }) => area).join();
+  return last && partsOf(last) === partsOf(now) ? last.total : null;
+}
 
 const BALANCE_STEP = 5;
 
@@ -63,11 +70,12 @@ export function scoreOf(check: Check, age: Age): Score | null {
   });
   if (parts.length === 0) return null;
   const lowest = parts.reduce((a, b) => (b.score < a.score ? b : a));
+  const there = lowest.did >= lowest.good;
   const step = lowest.area === "balance" ? BALANCE_STEP : 2;
   return {
     total: Math.round(parts.reduce((sum, { score }) => sum + score, 0) / parts.length),
     parts,
-    focus: lowest.area,
-    weekOneGoal: lowest.did >= lowest.good ? null : Math.min(lowest.good, lowest.did + step),
+    focus: there ? null : lowest.area,
+    weekOneGoal: there ? null : Math.min(lowest.good, lowest.did + step),
   };
 }

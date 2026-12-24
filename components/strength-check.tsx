@@ -11,7 +11,6 @@ import { allowSound, playTone } from "../lib/sound";
 import type { Tone } from "../lib/sound";
 import { AREAS, counted } from "../lib/strength-score";
 import type { Area, Check } from "../lib/strength-score";
-import { focusOf } from "../lib/plan";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { Demo } from "./demo";
@@ -78,7 +77,26 @@ export function StrengthCheck() {
   return journey ? <OpenCheck locked={standing(journey).recheckUsed} journey={journey} /> : <main className="step" />;
 }
 
-/** She types her own number, from the timer or from a count she already has. */
+const PAD = 30;
+
+/** One tap on her number moves her on. She types it only when it is a big one. */
+function NumberPad({ area, onAnswer }: { area: Area; onAnswer: (count: number) => void }) {
+  const [typing, setTyping] = useState(false);
+  if (typing) return <NumberForm area={area} onAnswer={onAnswer} />;
+  const isMost = MOST[area] === PAD;
+  return (
+    <div className="pad" role="group" aria-label={`How many ${AREAS[area].unit[1]}`}>
+      {Array.from({ length: PAD }, (_, count) => (
+        <button key={count} type="button" onClick={() => onAnswer(count)}>{count}</button>
+      ))}
+      <button type="button" className="wide" onClick={() => (isMost ? onAnswer(PAD) : setTyping(true))}>
+        {isMost ? PAD : `${PAD} or more`}
+      </button>
+    </div>
+  );
+}
+
+/** She types her own number. */
 function NumberForm({ area, onAnswer }: { area: Area; onAnswer: (count: number) => void }) {
   return (
     <form
@@ -98,7 +116,7 @@ function NumberForm({ area, onAnswer }: { area: Area; onAnswer: (count: number) 
 }
 
 function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
-  const { sound, age, plan, tuned } = journey;
+  const { sound, age, signedIn } = journey;
   // Decided as she arrives, so finishing a check never locks the screen she is on.
   const [lockedOnArrival] = useState(locked);
   const router = useRouter();
@@ -168,8 +186,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
       setStage("intro");
       return;
     }
-    const focus = focusOf(latest, age);
-    updateJourney({ check: latest, sample: false, ...(plan !== "free" && tuned && { tuned: { ...tuned, focus } }) });
+    updateJourney({ check: latest, lastCheck: journey.sample ? null : journey.check, sample: false, testedAfter: journey.planDone });
     if (Object.values(latest).every((did) => did === null)) router.push(workoutPath(journey));
     else router.push(age ? "/score" : "/about");
   }
@@ -197,7 +214,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
         <p>
           <b>Just uncomfortable, and it has eased?</b> You can leave this part out and carry on.
         </p>
-        <Link className="primary" href="/home">Stop for today</Link>
+        <Link className="primary" href={signedIn ? "/home" : "/"}>Stop for today</Link>
         <button type="button" className="secondary" onClick={skip}>Skip this part</button>
       </SafetyStop>
     );
@@ -239,8 +256,8 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
     return (
       <main className="step roomy">
         <h1 ref={heading} tabIndex={-1}>{part.question}</h1>
-        <p>Your best count is fine.</p>
-        <NumberForm area={part.area} onAnswer={answer} />
+        <p>Tap your number. Your best count is fine.</p>
+        <NumberPad key={part.area} area={part.area} onAnswer={answer} />
         <button type="button" className="secondary" onClick={() => setStage("intro")}>Go back</button>
       </main>
     );
@@ -289,7 +306,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
       </ol>
       <button type="button" className="primary" onClick={begin}>Start</button>
       <div className="links">
-        <button type="button" className="quiet" onClick={() => setStage("answer")}>Type my number</button>
+        <button type="button" className="quiet" onClick={() => setStage("answer")}>I know my number</button>
         <button type="button" className="quiet" onClick={skip}>Skip this part</button>
       </div>
     </main>

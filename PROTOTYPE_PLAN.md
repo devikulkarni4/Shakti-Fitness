@@ -8,7 +8,7 @@ These are settled. They win over anything else in this folder, including the ass
 
 1. **Keep the full first-time journey:** equipment picker, plus a three-part strength score for legs, upper body push and balance.
 2. **Keep the timed, guided workout.** The clock leads the figure, reps, breathing and countdown. No camera counting.
-3. **Subscription (changed Dec 23, evening):** $24.99 every 12 weeks with 7 days free, or $9.99 a month. No yearly plan. The free version stays.
+3. **Subscription (changed Dec 23, evening):** $24.99 every 12 weeks with 7 days free, or $14.99 a month (raised from $9.99 on Dec 24, so 12 weeks saves about 40%). No yearly plan. The free version stays.
 4. **What subscribers get:** unlimited strength tests, and plan options personalized from the latest one: workout style, reps, weights, breaks and speed. The plan never changes drastically.
 5. **Positioning:** made for women, built on published strength guidance, supporting aging well. Reps, breaks and the rest follow research or accepted practice.
 6. **Look:** light and bright, subtle plum and pink, never girly. Fitness-app layouts, type and giant numbers.
@@ -28,6 +28,23 @@ These are settled. They win over anything else in this folder, including the ass
 17. **The standard workout is free with no limit,** always the same steps. New workouts are the reason to subscribe. Until then she sees every step of them, locked. New animation for them can wait. The free test stays once every 4 weeks.
 18. **Phone layout only.** On a laptop the app sits inside Devi's iPhone frame. Everything for reviewers sits outside it. On a real phone the reviewer notes are below the app.
 19. **The voice** is the most natural one already on the device. Devi said no to downloading a speech tool.
+
+**Changed Dec 24, afternoon. These replace 7, 10, 11 and 17 wherever they differ:**
+
+20. **One start:** the strength test. The free standard workout needs a sign-in, and stays free with no limit after it.
+21. **Questions move on with one tap,** with a progress bar and a reply to her last answer. Things at home are only offered if she has no weights. The safety question stays last and still needs its own button.
+22. **The offer comes right after the score:** all 12 weeks planned from her test, two workouts a week, retests in weeks 4, 8 and 12. Week 1 is free. Weeks 2 to 12 can be read and need Plus.
+23. **She picks her next workout day** on the finish screen with one tap, and Home shows it. No reminder is sent. Not asked after "This hurts".
+24. **At a score of 100** there is no focus. The moves she was tested on start at 12 reps, the most the app allows, or 10 if she is rarely active. A draft for a physiotherapist to review.
+25. **After the doctor stop,** "My doctor said yes to this" goes on to the test. It is her word, and the app never says it checked.
+26. **Canceling keeps Plus open** until the free days or the paid month end. Home shows the date and offers "Keep Plus".
+27. **A free one-round workout,** about 7 minutes, sits under Start on Home for busy days or after time away. It counts as a workout.
+28. **The plan goes on after week 12.** Each new 12 weeks is built from her latest test, so every renewal brings something new. The offer shows weeks 13 to 24. A draft for a physiotherapist to review.
+29. **Home says when a retest is due,** from week 4, 8 and 12 with Plus, until she does it.
+30. **A retest shows her last score** and what each part was. The two totals only show together when both tests had the same parts.
+31. **Progress shows her own two latest tests** once she has them. Until then it shows a labeled sample.
+32. **When her free week ends,** the finish screen shows her exact next workout, week 2, with today's answers in it, how it differs from the free one, and the name of the one after. Not shown after "This hurts". The standard workout stays free, and the card says so. The reviewers' Finish page shows this moment with sample data.
+33. **The offer follows her progress.** After week 1 it starts at week 2 and marks week 1 as done. Free workouts after week 1 don't use up plan weeks, so Plus always opens at week 2. Her week also says how her version differs from the free workout, such as "10 chair stands, not 8".
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
@@ -132,7 +149,7 @@ Changing pace mid-rep keeps her place in the movement.
 
 ## 5. The money
 
-**$24.99 every 12 weeks with 7 days free, or $9.99 a month.** Mentioned on Welcome, explained on the paywall. Popular paid apps list $12.99 to $24.99 a month (see EVIDENCE.md).
+**$24.99 every 12 weeks with 7 days free, or $14.99 a month.** Mentioned on Welcome, explained on the paywall. Popular paid apps list $12.99 to $24.99 a month (see EVIDENCE.md).
 
 | | Free | Shakti Plus |
 |---|---|---|

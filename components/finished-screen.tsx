@@ -4,12 +4,19 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { MOVE_GUIDE } from "../lib/move-guide";
 import { movesDone } from "../lib/workout-session";
+import type { NextWorkout } from "../lib/plan";
+import { minutesOf, ROUTINES } from "../lib/routines";
 import type { NextTime, Session } from "../lib/workout-session";
-import type { MoveId } from "../lib/workout-clock";
+import type { GuidedSet, MoveId } from "../lib/workout-clock";
 import { WEEKLY_GOAL } from "../lib/plans";
+import { Icon } from "./icons";
+import { NextDay } from "./next-day";
 import { ShareButton } from "./share-button";
 
-type Props = { session: Session; plus: boolean; planned: boolean; workoutsDone: number; hurt: boolean; sample?: boolean };
+type Props = { session: Session; plus: boolean; workoutsDone: number; hurt: boolean; sample?: boolean;
+  /** The next two workouts in her plan, when they need Plus. */
+  locked?: [NextWorkout, NextWorkout];
+};
 
 type Change = [MoveId, NonNullable<NextTime[MoveId]>];
 const changesIn = ({ nextTime }: Session) =>
@@ -35,11 +42,47 @@ function NextTimeCard({ changes, sets, plus }: { changes: Change[]; sets: Sessio
   );
 }
 
-export function FinishedScreen({ session, plus, planned, workoutsDone, hurt, sample }: Props) {
+/** What makes this set hers, next to the free workout. */
+function whyHers({ move, reps, easier }: GuidedSet, standard: GuidedSet[], changed: MoveId[]) {
+  if (easier) return "Easier version";
+  if (changed.includes(move)) return "Changed by your answer today";
+  const more = reps - standard.find((set) => set.move === move)!.reps;
+  return more === 0 ? null : `${Math.abs(more)} ${more > 0 ? "more" : "fewer"} than the standard workout`;
+}
+
+/** After her free week, the exact workouts Plus would open next. */
+function LockedWorkouts({ workouts: [next, then], changed }: { workouts: [NextWorkout, NextWorkout]; changed: MoveId[] }) {
+  const { name, sets: standard } = ROUTINES[next.routine];
+  return (
+    <div className="practiced card">
+      <div className="heading">
+        <h2>Week {next.week} is planned for you</h2>
+        <span className="open"><Icon name="lock" /> Plus</span>
+      </div>
+      <p className="minor">{name} with your reps, {minutesOf(next.sets, next.pace)} min</p>
+      <ul className="reps-list">
+        {next.sets.filter(({ round }) => round === 1).map((set) => (
+          <li key={set.move}>
+            <span>{MOVE_GUIDE[set.move].name}<small>{whyHers(set, standard, changed)}</small></span>
+            <b>2 × {set.reps}</b>
+          </li>
+        ))}
+        <li>
+          <span>Then: {ROUTINES[then.routine].name}<small>{ROUTINES[then.routine].what}</small></span>
+          <b>{minutesOf(then.sets, then.pace)} min</b>
+        </li>
+      </ul>
+      <p className="minor">Without Plus, the standard workout stays free.</p>
+    </div>
+  );
+}
+
+export function FinishedScreen({ session, plus, workoutsDone, hurt, sample, locked }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const moves = movesDone(session);
   const changes = changesIn(session);
+  const next = moves.length > 0 && !hurt ? locked : undefined;
 
   return (
     <main className="score">
@@ -59,9 +102,11 @@ export function FinishedScreen({ session, plus, planned, workoutsDone, hurt, sam
         </p>
       </section>
       <section className="details">
-        {changes.length > 0 && <NextTimeCard changes={changes} sets={session.sets} plus={plus} />}
+        {next && <LockedWorkouts workouts={next} changed={changes.map(([move]) => move)} />}
+        {moves.length > 0 && !hurt && <NextDay />}
+        {!next && changes.length > 0 && <NextTimeCard changes={changes} sets={session.sets} plus={plus} />}
         {moves.length > 0 && (
-          <details className="more card" open={changes.length === 0}>
+          <details className="more card" open={!next && changes.length === 0}>
             <summary><b>What you practiced for</b><span className="minor">{moves.length} {moves.length === 1 ? "move" : "moves"}</span></summary>
             <ul className="reps-list">
               {moves.map((move) => (
@@ -70,16 +115,15 @@ export function FinishedScreen({ session, plus, planned, workoutsDone, hurt, sam
             </ul>
           </details>
         )}
-        {plus ? (
+        {plus || hurt ? (
           <Link className="primary" href="/home">Done for today</Link>
         ) : (
           <>
-            <Link className="primary" href={planned ? "/plans" : "/plan"}>{planned ? "See Plus" : "Get my free plan"}</Link>
+            <Link className="primary" href="/plans">{workoutsDone >= WEEKLY_GOAL ? "Open weeks 2 to 12" : "See my 12 weeks"}</Link>
             <Link className="secondary" href="/home">Done for today</Link>
           </>
         )}
         <div className="links">
-          {!plus && !planned && <Link className="quiet minor" href="/plans">See Plus</Link>}
           {moves.length > 0 && !hurt && <ShareButton words={`I did ${workoutsDone} strength ${workoutsDone === 1 ? "workout" : "workouts"} at home this week with Shakti.`} />}
         </div>
       </section>

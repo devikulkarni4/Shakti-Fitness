@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { FinishedScreen } from "../../components/finished-screen";
-import { WORKOUT } from "../../lib/workout";
+import { lockedWorkouts, plannedWorkout } from "../../lib/plan";
+import { SAMPLE_AGE, SAMPLE_CHECK } from "../../lib/strength-score";
 import { newSession } from "../../lib/workout-session";
 
 export const metadata: Metadata = { title: "Finish, sample | Shakti" };
 
-/** The finish screen for reviewers, without doing the workout. */
+const ABOUT = { activity: "sometimes", age: SAMPLE_AGE, gear: ["bottles"], check: SAMPLE_CHECK, tuned: null } as const;
+/** Heel raises were too hard today. */
+const NEXT_TIME = { heelRaise: { change: -2, easier: false } };
+
+/** The end of her free week, for reviewers, without doing two workouts. */
 export default function FinishPage() {
-  const session = {
-    ...newSession(WORKOUT),
-    nextTime: { chairStand: { change: 2, easier: false }, counterPushUp: { change: -2, easier: false } },
-  };
-  return <FinishedScreen session={session} plus={false} planned={false} workoutsDone={1} hurt={false} sample />;
+  const { sets, pace } = plannedWorkout(ABOUT, 1, 2);
+  const locked = lockedWorkouts({ ...ABOUT, plan: "free", nextTime: NEXT_TIME, planDone: 2, routine: null, short: false });
+  return <FinishedScreen session={{ ...newSession(sets, pace), nextTime: NEXT_TIME }} plus={false} workoutsDone={2} hurt={false} locked={locked} sample />;
 }

@@ -7,15 +7,21 @@ describe("payment dates", () => {
       dueToday: "$0.00",
       reminder: "December 31",
       firstPayment: "January 2",
+      openUntil: "January 2",
     });
   });
 
   test("monthly has no trial, so she pays today", () => {
     expect(paymentDates("monthly", new Date(2026, 11, 26))).toEqual({
-      dueToday: "$9.99",
+      dueToday: "$14.99",
       reminder: null,
       firstPayment: null,
+      openUntil: "January 26",
     });
+  });
+
+  test("a month from January 31 is the last day of February", () => {
+    expect(paymentDates("monthly", new Date(2027, 0, 31)).openUntil).toBe("February 28");
   });
 });
 

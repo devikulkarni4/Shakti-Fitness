@@ -5,7 +5,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { Track } from "./coach";
 import type { Equipment } from "./equipment";
 import type { Age } from "./good-level";
-import type { Tuned } from "./plan";
+import type { Activity, Tuned } from "./plan";
 import { freeLimits } from "./plans";
 import type { Plan } from "./plans";
 import type { RoutineId } from "./routines";
@@ -13,29 +13,39 @@ import { scoreOf } from "./strength-score";
 import type { Check } from "./strength-score";
 import type { NextTime } from "./workout-session";
 
-export type Activity = "rarely" | "sometimes" | "often";
-
 export type Journey = {
-  /** What she tapped first: the test, or straight to a workout. */
-  start: "test" | "workout";
   activity: Activity | null;
   age: Age | null;
-  /** She said none of the health statements are true. The statements are not kept. */
+  /** She said none of the health statements are true, or that her doctor said yes. The statements are not kept. */
   cleared: boolean;
   signedIn: boolean;
-  /** Her one free plan, or her latest one with Plus. */
+  /** Her own reps and breaks, with Plus. Null follows the plan. */
   tuned: Tuned | null;
   nextTime: NextTime;
-  routine: RoutineId;
+  /** A workout she picked in Explore. Null follows her plan. */
+  routine: RoutineId | null;
+  /** One round instead of two, for a busy day or after time away. Free for everyone. */
+  short: boolean;
   track: Track;
   /** Everything she has to lift. */
   gear: Equipment[];
   check: Check | null;
+  /** Her test before this one, never a sample. */
+  lastCheck: Check | null;
   /** True when a reviewer loaded the sample result. */
   sample: boolean;
   plan: Plan;
+  /** The day Plus renews, or ends if she canceled. Nothing really renews in this demo. */
+  plusUntil: string | null;
+  canceled: boolean;
   /** Guided workouts finished since she opened this tab. */
   workoutsDone: number;
+  /** The ones that were part of her plan. Free workouts after week 1 never use up weeks she has not opened. */
+  planDone: number;
+  /** The weekday she picked for her next workout. */
+  nextDay: string | null;
+  /** How much of her plan she had done when she last took the test. */
+  testedAfter: number;
   sound: boolean;
   /** Reviewers can run the workout four times faster. */
   speed: 1 | 4;
@@ -43,9 +53,9 @@ export type Journey = {
 
 const KEY = "shakti";
 const START: Journey = {
-  start: "test", activity: null, age: null, cleared: false, signedIn: false, tuned: null, nextTime: {},
-  routine: "standard", track: "music",
-  gear: ["bottles"], check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1, sound: true,
+  activity: null, age: null, cleared: false, signedIn: false, tuned: null, nextTime: {},
+  routine: null, short: false, track: "music",
+  gear: ["bottles"], check: null, lastCheck: null, sample: false, plan: "free", plusUntil: null, canceled: false, workoutsDone: 0, planDone: 0, nextDay: null, testedAfter: 0, speed: 1, sound: true,
 };
 
 let saved: string | null = null;
@@ -84,9 +94,13 @@ export function standing({ age, check, plan, workoutsDone }: Journey) {
   return { score, ...freeLimits({ plan, workoutsDone, hasScore: Boolean(score) }) };
 }
 
-/** The safety questions always come before her first move. */
-export const workoutPath = ({ cleared }: Journey) => (cleared ? "/equipment" : "/health");
+/** The questions, and the safety ones above all, come before her first move. */
 export const testPath = ({ age, cleared }: Journey) => (!age ? "/about" : cleared ? "/check" : "/health");
+export const workoutPath = (journey: Journey) => (journey.age && journey.cleared ? "/workout" : testPath(journey));
+/** Where the questions lead once she has answered them all. */
+export const afterQuestions = ({ check }: Journey) => (check ? "/score" : "/check");
+export const followPlan = () => updateJourney({ routine: null, short: false });
+export const followPlanShort = () => updateJourney({ routine: null, short: true });
 
 /** Null until the page has loaded in her browser. */
 export function useJourney(): Journey | null {

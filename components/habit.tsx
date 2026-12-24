@@ -1,4 +1,4 @@
-import { SAMPLE_WEEKS, timeFor } from "../lib/habit";
+import { SAMPLE_WEEKS } from "../lib/habit";
 import { WEEKLY_GOAL } from "../lib/plans";
 
 const MOST_SHOWN = 4;
@@ -11,7 +11,7 @@ export function Habit({ thisWeek }: { thisWeek: number }) {
     <div className="habit">
       <div>
         <p><b>{thisWeek}</b>{thisWeek <= WEEKLY_GOAL ? ` of ${WEEKLY_GOAL}` : ""} workouts</p>
-        <p className="minor">{timeFor(total)} in five weeks.<br />Past weeks are a sample.</p>
+        <p className="minor">{total} in five weeks.<br />Past weeks are a sample.</p>
       </div>
       <ol aria-label="Workouts each week">
         {weeks.map((count, i) => (

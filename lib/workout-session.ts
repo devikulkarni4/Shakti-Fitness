@@ -18,7 +18,7 @@ export type Feel = "right" | "joint" | "lowerBack" | "notSure";
 export type Effort = "easy" | "justRight" | "tooHard";
 
 const MIN_REPS = 4;
-const MAX_REPS = 12;
+export const MAX_REPS = 12;
 export const clampReps = (reps: number) => Math.min(MAX_REPS, Math.max(MIN_REPS, reps));
 
 export const hurtSomewhere = (feel: Feel) => feel === "joint" || feel === "lowerBack";

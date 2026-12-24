@@ -47,7 +47,7 @@ export function ExploreScreen({ show }: { show?: RoutineId }) {
               {locked ? (
                 <Link className="primary" href="/plans">Unlock with Plus</Link>
               ) : (
-                <Link className="primary" href={workoutPath(journey)} onClick={() => updateJourney({ routine: chosen.routine })}>
+                <Link className="primary" href={workoutPath(journey)} onClick={() => updateJourney({ routine: chosen.routine, short: false })}>
                   Start this workout
                 </Link>
               )}

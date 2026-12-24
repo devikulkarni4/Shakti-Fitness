@@ -25,7 +25,7 @@ export function EquipmentPicker() {
         ))}
       </div>
       <p className="minor">You&apos;ll also need a sturdy chair against a wall, and a counter.</p>
-      <Link className="primary" href="/workout">Continue</Link>
+      <Link className="primary" href="/plan">Done</Link>
     </main>
   );
 }

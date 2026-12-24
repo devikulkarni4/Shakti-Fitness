@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { standing, updateJourney, useJourney } from "../lib/journey";
-import { paymentDates, PLANS, TRIAL_DAYS } from "../lib/plans";
+import { followPlan, standing, testPath, updateJourney, useJourney, workoutPath } from "../lib/journey";
+import { planIsOpen, PLAN_WEEKS, RETESTS, weekAfter } from "../lib/plan";
+import { paymentDates, PLANS, TRIAL_DAYS, WEEKLY_GOAL } from "../lib/plans";
+import { AREAS } from "../lib/strength-score";
 import type { PaidPlan } from "../lib/plans";
 import { Icon } from "./icons";
-import { PlusPlan } from "./plus-plan";
+import { TwelveWeeks } from "./twelve-weeks";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
+  ["Your 12-week plan", "Week 1", "All 12"],
+  ["Reps that change with your answers", false, true],
+  ["Strength test", "Every 4 weeks", "Any time"],
+  ["Extra workouts, any day", "Preview", true],
   ["Standard workout, no limit", true, true],
   ["Form and safety tips", true, true],
-  ["Kitchen, stairs and back workouts", "Preview", true],
-  ["A plan made for you", "Once", "Every session"],
-  ["Strength test", "Monthly", "Any time"],
-  ["Reps that build week by week", false, true],
 ];
 
 function Included({ value }: { value: string | boolean }) {
@@ -35,6 +37,8 @@ function Terms({ plan, today }: { plan: PaidPlan; today: Date }) {
   );
 }
 
+const dollars = (price: string) => Number(price.slice(1));
+
 type Stage = "compare" | "pay" | "paid";
 
 export function PlansScreen() {
@@ -52,19 +56,34 @@ export function PlansScreen() {
 
   if (!journey) return <main className="step" />;
 
-  const focus = standing(journey).score?.focus ?? null;
+  const { score } = standing(journey);
+  if (!score && stage === "compare") {
+    return (
+      <main className="stopped">
+        <h1>Your plan starts with your test</h1>
+        <p>Five minutes, free. Then you&apos;ll see all 12 weeks before you decide anything.</p>
+        <Link className="primary" href={testPath(journey)}>Test my strength</Link>
+        <Link className="secondary" href="/gift">Give 12 weeks as a gift</Link>
+      </main>
+    );
+  }
+
+  const workouts = PLAN_WEEKS * WEEKLY_GOAL;
+  const weekOneLeft = planIsOpen(journey);
+  const toOpen = weekOneLeft ? `all ${PLAN_WEEKS} weeks` : `weeks 2 to ${PLAN_WEEKS}`;
   const { name, price, every } = PLANS[plan];
-  const { dueToday, firstPayment, reminder } = paymentDates(plan, today);
+  const twelveWeeksOfMonthly = (dollars(PLANS.monthly.price) * 12 * PLAN_WEEKS * 7) / 365;
+  const saving = Math.round((1 - dollars(PLANS.twelveWeeks.price) / twelveWeeksOfMonthly) * 100);
+  const { dueToday, firstPayment, reminder, openUntil } = paymentDates(plan, today);
 
   if (stage === "paid") {
     return (
       <main className="stopped">
         <h1 ref={heading} tabIndex={-1}>Welcome to Plus</h1>
         <p><b>This was a demo.</b> Nothing was charged and no card was taken.</p>
-        <PlusPlan focus={focus} />
-        <p>It changes with your answers after every session.</p>
-        <Link className="primary" href="/plan">Set up my plan</Link>
-        <Link className="secondary" href="/explore">See my new workouts</Link>
+        <p>All 12 weeks are open. Two workouts this week is a good start.</p>
+        <Link className="primary" href={workoutPath(journey)} onClick={followPlan}>Start my next workout</Link>
+        <Link className="secondary" href="/plan">See my 12 weeks</Link>
       </main>
     );
   }
@@ -84,13 +103,12 @@ export function PlansScreen() {
           {firstPayment && <div><dt>First payment, {firstPayment}</dt><dd>{price}</dd></div>}
           <div><dt>Renews</dt><dd>{price} {every}</dd></div>
         </dl>
-        <p>Cancel any time from Home. You keep your score and the free plan.</p>
+        <p>Cancel any time from Home. Plus stays open for the days you have left. You always keep your score and the free plan.</p>
         <button
           type="button"
           className="primary"
           onClick={() => {
-            // Signed in from here, and starting from her latest test.
-            updateJourney({ plan, signedIn: true, tuned: journey.tuned ?? { reps: 0, rest: 30, focus } });
+            updateJourney({ plan, plusUntil: openUntil, canceled: false, signedIn: true });
             setStage("paid");
           }}
         >
@@ -102,8 +120,24 @@ export function PlansScreen() {
 
   return (
     <main className="step plans">
-      <h1 ref={heading} tabIndex={-1}>12 weeks with Plus</h1>
-      <PlusPlan focus={focus} />
+      <div className="heading">
+        <h1 ref={heading} tabIndex={-1}>{weekOneLeft ? "Your 12 weeks are planned" : `Week ${weekAfter(journey.planDone)} is ready for you`}</h1>
+        {journey.sample && <span className="tag">Sample</span>}
+      </div>
+      {score && (
+        <p className="soft">
+          {score.focus
+            ? `Built from your test, with extra for your focus: ${AREAS[score.focus].name.toLowerCase()}.`
+            : "You reached a good level. These 12 weeks are for keeping it."}
+        </p>
+      )}
+      <ul className="weeks">
+        <li><b>{workouts}</b> guided workouts</li>
+        <li><b>{RETESTS}</b> strength retests</li>
+        <li><b>{WEEKLY_GOAL}</b> days a week</li>
+      </ul>
+      <TwelveWeeks journey={journey} />
+      <h2>Open {toOpen}</h2>
       <div className="prices" role="group" aria-label="Choose a plan">
         {(["twelveWeeks", "monthly"] as const).map((id) => (
           <button key={id} type="button" aria-pressed={plan === id} onClick={() => setPlan(id)}>
@@ -113,13 +147,10 @@ export function PlansScreen() {
           </button>
         ))}
       </div>
+      {plan === "twelveWeeks" && (
+        <p><b>Saves about {saving}% over paying monthly.</b> About ${(dollars(price) / workouts).toFixed(2)} a workout, at two a week.</p>
+      )}
       <Terms plan={plan} today={today} />
-      <button type="button" className="primary" onClick={() => setStage("pay")}>
-        {PLANS[plan].trial ? `Start ${TRIAL_DAYS} days free` : `Pay ${price} a month`}
-      </button>
-      <Link className="secondary filled" href="/home" onClick={() => updateJourney({ plan: "free" })}>
-        Stay on the free plan
-      </Link>
       <div className="compared"><table>
         <thead>
           <tr><td /><th scope="col">Free</th><th scope="col">Plus</th></tr>
@@ -135,6 +166,20 @@ export function PlansScreen() {
         </tbody>
       </table></div>
       <Link className="quiet minor" href="/gift">Give 12 weeks as a gift</Link>
+      {/* Always in reach, with what she would pay beside it. */}
+      <div className="deal">
+        <p className="terms">
+          {firstPayment ? `$0 today. ${price} on ${firstPayment}, then ${every} until you cancel.` : `${price} today, then ${every} until you cancel.`}
+        </p>
+        <button type="button" className="primary" onClick={() => setStage("pay")}>
+          {PLANS[plan].trial ? `Open ${toOpen}, ${TRIAL_DAYS} days free` : `Pay ${price} a month`}
+        </button>
+        {weekOneLeft ? (
+          <Link className="secondary" href={workoutPath(journey)} onClick={followPlan}>Just start week 1, free</Link>
+        ) : (
+          <Link className="secondary" href="/home">Stay on the free plan</Link>
+        )}
+      </div>
     </main>
   );
 }

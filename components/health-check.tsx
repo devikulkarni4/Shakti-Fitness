@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { updateJourney, useJourney } from "../lib/journey";
+import { afterQuestions, updateJourney, useJourney } from "../lib/journey";
+import { Progress, QUESTIONS } from "./progress-bar";
+import type { Equipment } from "../lib/equipment";
 import { Icon } from "./icons";
 
 // Needs a doctor's or physiotherapist's review before real use.
@@ -14,7 +16,13 @@ const STATEMENTS = [
   "I've had recent surgery, or exercise makes a joint hurt",
 ];
 
-function SeeDoctor({ onBack }: { onBack: () => void }) {
+function replyTo(gear: Equipment[]) {
+  if (gear.includes("nothing")) return "That's no problem. Your own body is enough to start.";
+  if (gear.includes("dumbbells")) return "Good, we'll use your dumbbells.";
+  return "Perfect, that's all the weight you need to start.";
+}
+
+function SeeDoctor({ onBack, onAgreed }: { onBack: () => void; onAgreed: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -30,13 +38,14 @@ function SeeDoctor({ onBack }: { onBack: () => void }) {
         number.
       </p>
       <Link className="primary" href="/">Back to start</Link>
-      <button type="button" className="secondary" onClick={onBack}>Change my answers</button>
+      <button type="button" className="secondary" onClick={onAgreed}>My doctor said yes to this</button>
+      <button type="button" className="quiet minor" onClick={onBack}>Change my answers</button>
     </main>
   );
 }
 
 export function HealthCheck() {
-  const start = useJourney()?.start;
+  const journey = useJourney();
   const router = useRouter();
   const [yes, setYes] = useState<string[]>([]);
   const [stopped, setStopped] = useState(false);
@@ -47,13 +56,22 @@ export function HealthCheck() {
     wasStopped.current = stopped;
   }, [stopped]);
 
-  if (stopped) return <SeeDoctor onBack={() => setStopped(false)} />;
+  if (!journey) return <main className="step" />;
+  const carryOn = () => {
+    updateJourney({ cleared: true });
+    router.push(afterQuestions(journey));
+  };
+  if (stopped) return <SeeDoctor onBack={() => setStopped(false)} onAgreed={carryOn} />;
 
   return (
-    <main className="step roomy">
-      <Link className="round-button" href={start === "workout" ? "/" : "/about"} aria-label="Back"><Icon name="back" /></Link>
-      <h1 ref={heading} tabIndex={-1}>First, let&apos;s keep you safe</h1>
-      <p className="soft">Tap anything that is true for you. Your answers aren&apos;t saved.</p>
+    <main className="step roomy arrive">
+      <div className="ends">
+        <Link className="round-button" href="/about" aria-label="Back"><Icon name="back" /></Link>
+        <Progress done={QUESTIONS} />
+      </div>
+      <p className="reply">{replyTo(journey.gear)} One last question, then your strength test.</p>
+      <h1 ref={heading} tabIndex={-1}>Is any of this true for you?</h1>
+      <p className="soft">It keeps you safe. Your answers aren&apos;t saved.</p>
       <div className="options many" role="group" aria-label="True for me">
         {STATEMENTS.map((statement) => (
           <button
@@ -74,8 +92,7 @@ export function HealthCheck() {
         className="primary"
         onClick={() => {
           if (yes.length > 0) return setStopped(true);
-          updateJourney({ cleared: true });
-          router.push(start === "workout" ? "/equipment" : "/check");
+          carryOn();
         }}
       >
         {yes.length > 0 ? "Continue" : "None of these are true"}
