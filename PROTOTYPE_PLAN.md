@@ -13,6 +13,21 @@ These are settled. They win over anything else in this folder, including the ass
 5. **Positioning:** made for women, built on published strength guidance, supporting aging well. Reps, breaks and the rest follow research or accepted practice.
 6. **Look:** light and bright, subtle plum and pink, never girly. Fitness-app layouts, type and giant numbers.
 
+**Changed late on Dec 23. These replace the older sections below wherever they differ:**
+
+7. **Two starts:** test my strength, or start a free workout. Two short questions first (how active, age group), then safety.
+8. **First value is awareness.** Her result sits beside a "good" level for her age group, with one small week 1 goal. Good levels are published averages (chair stands, balance) or our own goal (push-ups), and the screen says which. This replaces "never compared with an age group". Wording stays kind.
+9. **She counts and types her number.** Timed test or a plain number field. No camera.
+10. **Second value is the standard workout,** the same for everyone, with no sign-in.
+11. **Sign-in unlocks one free plan:** her reps, breaks and focus. **Plus** changes it after every session, and adds the kitchen, stairs and back routines. Easier versions after pain are always free.
+12. **It should feel like a class:** a voice with cues, plus music, affirmations or science.
+13. **Gifts:** 12 weeks for $24.99, never renews. Also for employers giving retirement gifts.
+14. **US first, India later.** Only name rivals with significant downloads.
+
+**How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
+
+**Open questions for Devi:** put it online; which north star; keep the "good" comparison; two free workouts a week or no limit; the gift price; the hardest decision for the Loom.
+
 **Decided since:** one free recheck every four weeks, the legs result right after the chair test, and the 12-week plan preselected. **Not decided:** "Was this you?" when a score jumps.
 
 **One thing to handle with care:** the assignment rules say progress should move only when she really does the thing. The clock leads this workout, so on screen call them "guided reps". Do not say the app counted or checked them. Her own answers after each set are the real feedback.
