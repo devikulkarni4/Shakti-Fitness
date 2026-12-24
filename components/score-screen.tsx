@@ -15,7 +15,7 @@ const REVEAL_SECONDS = 1.4;
 function whatSheDid(area: Area, did: number) {
   if (area === "balance") return did === 1 ? "1 second" : `${did} seconds`;
   const count = did >= AREAS[area].full ? `${AREAS[area].full} or more` : did;
-  return `${count} ${area === "legs" ? "chair stand" : "wall push-up"}${did === 1 ? "" : "s"}`;
+  return `${count} ${area === "legs" ? "stand" : "push-up"}${did === 1 ? "" : "s"}`;
 }
 
 export function ScoreScreen() {
@@ -45,34 +45,38 @@ export function ScoreScreen() {
   return (
     <main className="score">
       <section className="total">
-        <h1>Your strength score{" "}{journey.sample && <span className="tag">Sample</span>}</h1>
-        <p className="huge">
-          <b aria-hidden="true">{Math.round(score.total * shown)}</b>
-          <b className="spoken">{score.total}</b>
-          <span>out of 100</span>
-        </p>
-        <p>
-          <b>Your starting line, not a grade.</b>
-          {score.strongest && ` ${AREAS[score.strongest].name} ${score.strongest === "legs" ? "are" : "is"} your strongest today.`}
-        </p>
+        <h1>Your strength{" "}{journey.sample && <span className="tag">Sample</span>}</h1>
+        <div className="hero card">
+          <div>
+            <p className="huge">
+              <b className="spoken">{score.total} out of 100</b>
+              <b aria-hidden="true">{Math.round(score.total * shown)}</b>
+              <span aria-hidden="true">/100</span>
+            </p>
+            <p>
+              <b>Your starting line, not a grade.</b>
+              {score.strongest && ` ${AREAS[score.strongest].name} ${score.strongest === "legs" ? "are" : "is"} your strongest today.`}
+            </p>
+          </div>
+          <Figure move="chairStand" position={1} alone />
+        </div>
       </section>
 
       <section className="details">
-        <ul className="bars">
+        <ul className="parts">
           {score.parts.map((part) => (
-            <li key={part.area} className={part.area === score.focus ? "focus" : undefined}>
-              <b>{AREAS[part.area].name}</b>
-              <span>{whatSheDid(part.area, part.did)}</span>
+            <li key={part.area} className={part.area === score.focus ? "card focus" : "card"}>
+              <h2>{AREAS[part.area].name}</h2>
               <b>{part.score}</b>
               <i><i style={{ width: `${part.score * shown}%` }} /></i>
+              <span>{whatSheDid(part.area, part.did)}</span>
             </li>
           ))}
         </ul>
-        <div className="focus-card">
+        <div className="focus-card card">
           <Figure move={focus.move} position={1} />
           <p>
-            <span>Your focus</span>
-            <b>{focus.name}</b>
+            <b>Your focus: {focus.name.toLowerCase()}</b>
             We added {FOCUS_REPS} reps to your {focusMove}s in each round.
           </p>
         </div>

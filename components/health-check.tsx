@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./icons";
 
 // Needs a doctor's or physiotherapist's review before real use.
 const STATEMENTS = [
@@ -48,7 +49,7 @@ export function HealthCheck() {
 
   return (
     <main className="step">
-      <Link className="quiet" href="/">Back</Link>
+      <Link className="round-button" href="/" aria-label="Back"><Icon name="back" /></Link>
       <h1 ref={heading} tabIndex={-1}>First, let&apos;s keep you safe</h1>
       <p>Tap anything that is true for you. Your answers aren&apos;t saved.</p>
       <div className="options" role="group" aria-label="True for me">

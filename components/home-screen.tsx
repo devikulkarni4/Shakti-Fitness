@@ -52,15 +52,21 @@ export function HomeScreen() {
     <main className="score">
       <section className="total">
         <h1 ref={heading} tabIndex={-1}>Your week</h1>
-        <p className="huge">
-          {workoutsDone}
-          <span>of {WEEKLY_GOAL} workouts</span>
-        </p>
-        <p>{goalMet ? "That's your goal for the week." : "Miss a day? Nothing resets."}</p>
+        <div className="hero card">
+          <div>
+            <p className="huge">
+              <b className="spoken">{workoutsDone} of {WEEKLY_GOAL}</b>
+              <b aria-hidden="true">{workoutsDone}</b>
+              <span aria-hidden="true">/{WEEKLY_GOAL}</span>
+            </p>
+            <p><b>Workouts this week.</b> {goalMet ? "That's your goal for the week." : "Miss a day? Nothing resets."}</p>
+          </div>
+          <Figure move="chairStand" position={1} alone />
+        </div>
       </section>
 
       <section className="details">
-        <div className="focus-card">
+        <div className="focus-card card">
           <Figure move={score ? AREAS[score.focus].move : "chairStand"} position={score ? 1 : 0.6} />
           <p>
             <span>Next workout</span>
@@ -76,7 +82,7 @@ export function HomeScreen() {
           <Link className="primary" href="/workout">Start workout</Link>
         )}
 
-        <div className="rows">
+        <div className="rows card">
           <div className="row">
             {score ? (
               <p>

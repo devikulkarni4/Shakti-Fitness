@@ -12,6 +12,7 @@ import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { Demo } from "./demo";
 import type { Shown } from "./demo";
+import { Icon } from "./icons";
 import { LockedScreen } from "./locked-screen";
 import { SafetyStop } from "./safety-stop";
 import { SoundButton } from "./sound-button";
@@ -177,7 +178,9 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
     return (
       <main className="step doing">
         <div className="ends">
-          <button type="button" className="quiet" onClick={() => setStage("intro")}>Stop and go back</button>
+          <button type="button" className="round-button" aria-label="Stop and go back" onClick={() => setStage("intro")}>
+            <Icon name="close" />
+          </button>
           <SoundButton sound={sound} />
         </div>
         <div className="middle">
@@ -241,10 +244,10 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
     <main className="step">
       <div className="ends">
       {index === 0 ? (
-        <Link className="quiet" href="/equipment">Back</Link>
+        <Link className="round-button" href="/equipment" aria-label="Back"><Icon name="back" /></Link>
       ) : (
-        <button type="button" className="quiet" onClick={() => { setIndex(index - 1); setStage("intro"); }}>
-          Back
+        <button type="button" className="round-button" aria-label="Back" onClick={() => { setIndex(index - 1); setStage("intro"); }}>
+          <Icon name="back" />
         </button>
       )}
       <SoundButton sound={sound} />

@@ -92,7 +92,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, onAnswer, onNext
         }}
       />
 
-      <p className="next">
+      <p className="next card">
         <span>Next{next.round !== set.round && ", round 2"}</span>
         <b>{nextGuide.name}, {next.reps} guided reps</b>
         <span>{nextGuide.setup}</span>

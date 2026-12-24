@@ -16,6 +16,7 @@ import { answer, movesDone, newSession, skipMove, tryEasier } from "../lib/worko
 import type { Session } from "../lib/workout-session";
 import { Figure, MUSCLE } from "./figure";
 import { FinishedScreen } from "./finished-screen";
+import { Icon } from "./icons";
 import { LockedScreen } from "./locked-screen";
 import { RestScreen } from "./rest-screen";
 import { SoundButton } from "./sound-button";
@@ -29,14 +30,8 @@ function Guide({ tab, guide }: { tab: Tab; guide: ReturnType<typeof guideFor> })
   if (tab === "Muscles") {
     return (
       <ul className="muscles">
-        <li>
-          <i style={{ background: MUSCLE.hardest }} />
-          <span><b>Working hardest</b> {guide.hardest}</span>
-        </li>
-        <li>
-          <i style={{ background: MUSCLE.helping }} />
-          <span><b>Helping</b> {guide.helping}</span>
-        </li>
+        <li className="hardest"><i style={{ background: MUSCLE.hardest }} /><b>Hardest:</b> {guide.hardest.toLowerCase()}</li>
+        <li><i style={{ background: MUSCLE.helping }} /><b>Helping:</b> {guide.helping.toLowerCase()}</li>
       </ul>
     );
   }
@@ -198,24 +193,26 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
     <main className="workout">
       <section className="stage" aria-label="Demonstration">
         <header>
-          <div className="place">
-            <h1 ref={heading} tabIndex={-1}>{guide.name}</h1>
-            <p>{placeInWorkout(sets, clock.setIndex)}</p>
-          </div>
-          <SoundButton sound={sound} />
           {notStarted && clock.setIndex === 0 ? (
-            <Link href="/home">Close</Link>
+            <Link className="round-button" href="/home" aria-label="Close"><Icon name="close" /></Link>
           ) : (
             <button
               type="button"
+              className="round-button"
+              aria-label="Close"
               onClick={() => {
                 changeClock((c) => setPaused(c, true));
                 setLeaving(true);
               }}
             >
-              Close
+              <Icon name="close" />
             </button>
           )}
+          <div className="place">
+            <h1 ref={heading} tabIndex={-1}>{guide.name}</h1>
+            <p>{placeInWorkout(sets, clock.setIndex)}</p>
+          </div>
+          <SoundButton sound={sound} />
         </header>
 
         <Figure
@@ -224,6 +221,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
           equipment={equipment}
           easier={set.easier}
           mirrored={otherArm}
+          named
         />
 
         <div className="tabs" role="group" aria-label="About this move">
@@ -238,21 +236,21 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
 
       <section className="coach">
         <p className="spoken" aria-live="polite">{spoken}</p>
-        <div className="cue">
-          <strong>{cue}</strong>
-          <span>{hint}</span>
+        <div className="now card">
+          <div>
+            <p className="cue">
+              <strong>{cue}</strong>
+              <span>{hint}</span>
+            </p>
+            <p className="seconds">{Math.max(1, Math.ceil(secondsLeft))}<span>sec</span></p>
+          </div>
+          <div className="reps">
+            <div className="steps" aria-hidden="true">
+              {Array.from({ length: set.reps }, (_, i) => <i key={i} className={i < set.reps - repsLeft ? "past" : undefined} />)}
+            </div>
+            <p><b>{repsLeft}</b> guided reps left</p>
+          </div>
         </div>
-
-        <dl className="numbers">
-          <div>
-            <dd>{Math.max(1, Math.ceil(secondsLeft))}</dd>
-            <dt>seconds</dt>
-          </div>
-          <div>
-            <dd>{repsLeft}</dd>
-            <dt>guided reps left</dt>
-          </div>
-        </dl>
 
         <div className="paces" role="group" aria-label="Pace">
           {PACES.map((pace) => (
@@ -271,6 +269,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
               changeClock((c) => setPaused(c, !c.paused));
             }}
           >
+            <Icon name={clock.paused ? "play" : "pause"} />
             {notStarted ? "Start" : clock.paused ? "Resume" : "Pause"}
           </button>
           <button

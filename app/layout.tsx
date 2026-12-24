@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
 import type { ReactNode } from "react";
 import { ReviewerBar } from "../components/reviewer-bar";
 import "./globals.css";
-
-const figtree = Figtree({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Shakti",
@@ -13,11 +10,11 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export const viewport: Viewport = { themeColor: "#fffafb" };
+export const viewport: Viewport = { themeColor: "#fbf0f4" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={figtree.className}>
+    <html lang="en">
       <body>
         <div className="app">
           {children}

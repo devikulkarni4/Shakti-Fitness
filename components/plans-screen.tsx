@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { standing, updateJourney, useJourney } from "../lib/journey";
 import { paymentDates, PLANS, TRIAL_DAYS } from "../lib/plans";
 import type { PaidPlan } from "../lib/plans";
+import { Icon } from "./icons";
 import { PlusPlan } from "./plus-plan";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
@@ -70,10 +71,12 @@ export function PlansScreen() {
   if (stage === "pay") {
     return (
       <main className="step">
-        <button type="button" className="quiet" onClick={() => setStage("compare")}>Back</button>
+        <button type="button" className="round-button" aria-label="Back" onClick={() => setStage("compare")}>
+          <Icon name="back" />
+        </button>
         <p className="demo-note"><b>Demo payment.</b> No card needed. Nothing will be charged.</p>
         <h1 ref={heading} tabIndex={-1}>Check your order</h1>
-        <dl className="order">
+        <dl className="order card">
           <div><dt>Shakti Plus</dt><dd>{name}</dd></div>
           <div className="today"><dt>Due today</dt><dd>{dueToday}</dd></div>
           {firstPayment && <div><dt>Reminder</dt><dd>{reminder}</dd></div>}
@@ -99,7 +102,7 @@ export function PlansScreen() {
     <main className="step plans">
       <h1 ref={heading} tabIndex={-1}>12 weeks with Plus</h1>
       <PlusPlan focus={focus} />
-      <table>
+      <div className="compared card"><table>
         <thead>
           <tr><td /><th scope="col">Free</th><th scope="col">Plus</th></tr>
         </thead>
@@ -112,7 +115,7 @@ export function PlansScreen() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <div className="prices" role="group" aria-label="Choose a plan">
         {(["twelveWeeks", "monthly"] as const).map((id) => (
           <button key={id} type="button" aria-pressed={plan === id} onClick={() => setPlan(id)}>

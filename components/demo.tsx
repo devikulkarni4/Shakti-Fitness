@@ -6,6 +6,7 @@ import { useFrames } from "../lib/use-frames";
 import { advance, READY_SECONDS, readClock, startClock } from "../lib/workout-clock";
 import type { GuidedSet } from "../lib/workout-clock";
 import { Figure } from "./figure";
+import { Icon } from "./icons";
 import type { PoseId } from "./poses";
 
 export type Shown = { pose: PoseId; easier?: boolean; startsWith?: GuidedSet["startsWith"] };
@@ -25,11 +26,11 @@ export function Demo({ shown }: { shown: Shown[] }) {
   const clock = advance(startClock(), sets, READY_SECONDS + (elapsed % SECONDS_EACH));
 
   return (
-    <div className="demo">
+    <div className="demo card">
       <Figure move={pose} easier={easier} position={still ? 1 : readClock(clock, sets).position} />
       {!still && (
-        <button type="button" className="quiet" onClick={() => setPaused(!paused)}>
-          {paused ? "Play" : "Pause"}
+        <button type="button" className="round-button" aria-label={paused ? "Play" : "Pause"} onClick={() => setPaused(!paused)}>
+          <Icon name={paused ? "play" : "pause"} />
         </button>
       )}
     </div>
