@@ -100,7 +100,7 @@ export const SCENES: Record<PoseId, Scene> = {
   },
   chairStand: {
     ankleX: 196,
-    view: [58, 8, 224, 334],
+    view: [58, -34, 224, 376],
     hardest: ["quads", "glutes"],
     helping: ["hams", "core"],
     pose(t, easier) {
@@ -150,7 +150,7 @@ export const SCENES: Record<PoseId, Scene> = {
   },
   heelRaise: {
     ankleX: 140,
-    view: [58, 8, 250, 334],
+    view: [58, -34, 250, 376],
     hardest: ["calves"],
     helping: ["core"],
     pose(t, easier) {
