@@ -26,8 +26,10 @@ These are settled. They win over anything else in this folder, including the ass
 15. **Code and hosting:** a GitHub repo called Shakti-Fitness under devikulkarni4, put online with Vercel from there.
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
+16. **The "good" level for her age group stays.** This replaces the older "never compare her with an age group" rule.
+17. **The standard workout is free with no limit,** always the same steps. New workouts are the reason to subscribe. Until then she sees every step of them, locked. New animation for them can wait. The free test stays once every 4 weeks.
 
-**Open questions for Devi:** keep the "good" comparison; two free workouts a week or no limit; the gift price; the hardest decision for the Loom.
+**Open questions for Devi:** the gift price; the hardest decision for the Loom.
 
 **Decided since:** one free recheck every four weeks, the legs result right after the chair test, and the 12-week plan preselected. **Not decided:** "Was this you?" when a score jumps.
 
@@ -133,11 +135,11 @@ Changing pace mid-rep keeps her place in the movement.
 | | Free | Shakti Plus |
 |---|---|---|
 | Strength check and first score | Yes | Yes |
-| Starter workout | Twice a week | Unlimited |
+| Standard workout | No limit | No limit |
 | Muscles, pace, breathing, form, safety | Yes | Yes |
 | Plan personalized from the latest test, adding weight over time | | Yes |
 | Repeat the strength check | Every 4 weeks | Any time |
-| Full library of combined moves | | Yes |
+| Kitchen, stairs and back workouts | Preview of every step | Yes |
 
 **Say plainly on the paywall:** it renews, the price it renews at, a reminder two days before the trial ends, and how to cancel. The payment step is a labeled demo.
 
