@@ -13,7 +13,7 @@ These are settled. They win over anything else in this folder, including the ass
 5. **Positioning:** made for women, built on published strength guidance, supporting aging well. Reps, breaks and the rest follow research or accepted practice.
 6. **Look:** light and bright, subtle plum and pink, never girly. Fitness-app layouts, type and giant numbers.
 
-**Suggested, not yet decided by Devi:** one free retest every four weeks, "Was this you?" when a score jumps, 30 seconds between moves (about 14 minutes), and the legs result right after the chair test.
+**Suggested, not yet decided by Devi:** one free retest every four weeks, "Was this you?" when a score jumps, and the legs result right after the chair test.
 
 **One thing to handle with care:** the assignment rules say progress should move only when she really does the thing. The clock leads this workout, so on screen call them "guided reps". Do not say the app counted or checked them. Her own answers after each set are the real feedback.
 
@@ -21,7 +21,7 @@ These are settled. They win over anything else in this folder, including the ass
 
 ## 1. The product
 
-**Promise:** Get stronger at home in about 12 minutes, with a chair, a counter and two water bottles.
+**Promise:** Get stronger at home in about 14 minutes, with a chair, a counter and two water bottles.
 
 **For:** women about 45 to 70 who have never followed a strength program. Menopause is context, never a question we ask.
 
@@ -82,7 +82,7 @@ Changing pace mid-rep keeps her place in the movement.
 | Stand and press | 6 | Thighs, buttocks, shoulders | Back of arms, core | Out as you stand and press | Lifting a bag onto a shelf |
 | Heel raise | 10 | Calves | Core | Out as you rise | Pushing off as you walk |
 
-**Two rounds. 4 seconds to get ready, 20 seconds of rest.** That is about 12 minutes at a steady pace, 15 slow and 8.5 brisk. Test this whenever reps or timing change, so the promise stays true.
+**Two rounds. 4 seconds to get ready, 30 seconds of rest.** That is about 14 minutes at a steady pace, 16 slow and 10 brisk. Test this whenever reps or timing change, so the promise stays true.
 
 **Tabs during a move:** Muscles, Breathing, Form, Benefits.
 
