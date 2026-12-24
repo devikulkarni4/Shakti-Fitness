@@ -230,14 +230,14 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
             {doing.stop}
           </button>
         )}
-        <button type="button" className="hurts" onClick={() => setStage("hurts")}>This hurts</button>
+        <button type="button" className="secondary" onClick={() => setStage("hurts")}>This hurts</button>
       </main>
     );
   }
 
   if (stage === "answer") {
     return (
-      <main className="step">
+      <main className="step roomy">
         <h1 ref={heading} tabIndex={-1}>{part.question}</h1>
         <p>Your best count is fine.</p>
         <NumberForm area={part.area} onAnswer={answer} />
@@ -265,7 +265,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
   }
 
   return (
-    <main className="step">
+    <main className="step roomy">
       <div className="ends">
       {index === 0 ? (
         <Link className="round-button" href="/health" aria-label="Back"><Icon name="back" /></Link>
@@ -274,10 +274,13 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
           <Icon name="back" />
         </button>
       )}
+      <div className="steps" aria-hidden="true">
+        {PARTS.map(({ area }, i) => <i key={area} className={i <= index ? "past" : undefined} />)}
+      </div>
       <SoundButton sound={sound} />
       </div>
       <div>
-        <p className="minor">Part {index + 1} of {PARTS.length}. You count. No camera.</p>
+        <p className="spoken">Part {index + 1} of {PARTS.length}</p>
         <h1 ref={heading} tabIndex={-1}>{part.title}</h1>
       </div>
       <Demo key={part.area} shown={[part.shown]} />

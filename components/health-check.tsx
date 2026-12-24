@@ -50,7 +50,7 @@ export function HealthCheck() {
   if (stopped) return <SeeDoctor onBack={() => setStopped(false)} />;
 
   return (
-    <main className="step">
+    <main className="step roomy">
       <Link className="round-button" href={start === "workout" ? "/" : "/about"} aria-label="Back"><Icon name="back" /></Link>
       <h1 ref={heading} tabIndex={-1}>First, let&apos;s keep you safe</h1>
       <p className="soft">Tap anything that is true for you. Your answers aren&apos;t saved.</p>

@@ -28,7 +28,8 @@ export type Journey = {
   nextTime: NextTime;
   routine: RoutineId;
   track: Track;
-  equipment: Equipment;
+  /** Everything she has to lift. */
+  gear: Equipment[];
   check: Check | null;
   /** True when a reviewer loaded the sample result. */
   sample: boolean;
@@ -44,7 +45,7 @@ const KEY = "shakti";
 const START: Journey = {
   start: "test", activity: null, age: null, cleared: false, signedIn: false, tuned: null, nextTime: {},
   routine: "standard", track: "music",
-  equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1, sound: true,
+  gear: ["bottles"], check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1, sound: true,
 };
 
 let saved: string | null = null;

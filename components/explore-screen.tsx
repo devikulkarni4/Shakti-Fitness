@@ -18,9 +18,9 @@ const firstRound = (id: RoutineId) => ROUTINES[id].sets.filter((set) => set.roun
 const startOf = (move: MoveId): GuidedSet["startsWith"] => (move === "counterPushUp" ? "return" : "effort");
 
 /** Every move, and every step of every workout, can be seen before she pays or signs in. */
-export function ExploreScreen() {
+export function ExploreScreen({ show }: { show?: RoutineId }) {
   const journey = useJourney();
-  const [chosen, setChosen] = useState<Chosen>({ routine: "standard" });
+  const [chosen, setChosen] = useState<Chosen>({ routine: show ?? "standard" });
   const heading = useRef<HTMLHeadingElement>(null);
   if (!journey) return <main className="score" />;
 

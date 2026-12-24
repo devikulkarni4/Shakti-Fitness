@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
-import { guideFor } from "../lib/move-guide";
+import { equipmentFor } from "../lib/equipment";
+import { guideFor, inPlainWords } from "../lib/move-guide";
 import { breakLine, chordBetween, lineBetween, TRACKS } from "../lib/coach";
 import type { Track } from "../lib/coach";
 import { nextWorkout, remember } from "../lib/plan";
@@ -16,6 +17,7 @@ import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { answer, movesDone, newSession, skipMove, tryEasier } from "../lib/workout-session";
 import type { Session } from "../lib/workout-session";
+import { Demo } from "./demo";
 import { Figure, MUSCLE } from "./figure";
 import { FinishedScreen } from "./finished-screen";
 import { Icon } from "./icons";
@@ -41,8 +43,8 @@ function Guide({ tab, guide, track }: { tab: Tab; guide: ReturnType<typeof guide
   if (tab === "Muscles") {
     return (
       <ul>
-        <li><i className="dot" style={{ background: MUSCLE.hardest }} /><b>Hardest:</b> {guide.hardest.toLowerCase()}</li>
-        <li><i className="dot" style={{ background: MUSCLE.helping }} /><b>Helping:</b> {guide.helping.toLowerCase()}</li>
+        <li><i className="dot" style={{ background: MUSCLE.hardest }} /><b>Hardest:</b> {inPlainWords(guide.hardest).toLowerCase()}</li>
+        <li><i className="dot" style={{ background: MUSCLE.helping }} /><b>Helping:</b> {inPlainWords(guide.helping).toLowerCase()}</li>
       </ul>
     );
   }
@@ -76,7 +78,7 @@ function Leaving({ onStay }: { onStay: () => void }) {
 }
 
 function Workout({ journey }: { journey: Journey }) {
-  const { equipment, plan, workoutsDone, speed, sound, track } = journey;
+  const { gear, plan, workoutsDone, speed, sound, track } = journey;
   const [session, setSession] = useState(() => newSession(nextWorkout(journey), journey.activity === "rarely" ? "slow" : "steady"));
   const [hurts, setHurts] = useState(false);
   const [hurtToday, setHurtToday] = useState(false);
@@ -87,6 +89,7 @@ function Workout({ journey }: { journey: Journey }) {
 
   const { clock, sets } = session;
   const set = sets[clock.setIndex];
+  const equipment = equipmentFor(set.move, gear);
   const guide = guideFor(set, equipment);
   const { position, breath, repsLeft, secondsLeft } = readClock(clock, sets);
   const done = clock.phase === "done";
@@ -173,7 +176,7 @@ function Workout({ journey }: { journey: Journey }) {
       <RestScreen
         set={set}
         next={sets[clock.setIndex + 1]}
-        equipment={equipment}
+        equipment={equipmentFor(sets[clock.setIndex + 1].move, gear)}
         secondsLeft={secondsLeft}
         line={breakLine(track, set, clock.setIndex)}
         onAnswer={(feel, effort) => setSession((s) => answer(s, feel, effort))}
@@ -187,11 +190,15 @@ function Workout({ journey }: { journey: Journey }) {
   }
 
   const stillPosition = clock.phase === set.startsWith || clock.phase === "hold" ? 1 : 0;
+  const shownPosition = stillPoses ? stillPosition : position;
+
+  const canSayWhy = clock.paused && !notStarted;
 
   let cue = "Get ready";
   if (notStarted) cue = "Ready when you are";
   else if (clock.phase !== "ready") cue = guide.cues[clock.phase];
   else if (otherArm) cue = "Switch arms";
+  else if (!clock.paused) cue = `Starting in ${Math.max(1, Math.ceil(secondsLeft))}`;
 
   let hint = guide.setup;
   if (clock.paused && !notStarted) hint = "Paused";
@@ -201,7 +208,7 @@ function Workout({ journey }: { journey: Journey }) {
   // The tones already mark each rep, so a screen reader speaks every cue only
   // when the sound is off. Otherwise it would never stop talking.
   const betweenReps = clock.paused || clock.phase === "ready";
-  const spoken = betweenReps ? `${cue}. ${hint}` : sound ? "" : cue;
+  const spoken = betweenReps ? `${clock.phase === "ready" && !notStarted && !otherArm ? "Get ready" : cue}. ${hint}` : sound ? "" : cue;
 
   return (
     <main className="workout">
@@ -229,14 +236,19 @@ function Workout({ journey }: { journey: Journey }) {
           <SoundButton sound={sound} />
         </header>
 
-        <Figure
-          move={set.move}
-          position={stillPoses ? stillPosition : position}
-          equipment={equipment}
-          easier={set.easier}
-          mirrored={otherArm}
-          muscles
-        />
+        {notStarted ? (
+          // Her clock hasn't started, so the demo is the only thing moving.
+          <Demo key={clock.setIndex} muscles equipment={equipment} shown={[{ pose: set.move, easier: set.easier, startsWith: set.startsWith }]} />
+        ) : (
+          <Figure
+            move={set.move}
+            position={shownPosition}
+            equipment={equipment}
+            easier={set.easier}
+            mirrored={otherArm}
+            muscles
+          />
+        )}
 
         <details className="more about">
           <summary className="minor">
@@ -261,17 +273,18 @@ function Workout({ journey }: { journey: Journey }) {
             <strong>{cue}</strong>
             <span>{hint}</span>
           </p>
-          <p className="seconds">{Math.max(1, Math.ceil(secondsLeft))}<span className="spoken"> seconds</span></p>
+          {/* The number changes once a rep. The ring follows her: it fills, waits at the hold, and empties. */}
+          <div className="ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx={50} cy={50} r={47} />
+              {shownPosition > 0 && <circle className="filled" cx={50} cy={50} r={47} pathLength={1} strokeDasharray={`${shownPosition} 1`} />}
+            </svg>
+            <p><b>{repsLeft}</b> guided reps left</p>
+          </div>
         </div>
-        <div className="reps">
-          <p className="minor"><b>{repsLeft}</b> guided reps left</p>
-          <button type="button" className="pace minor" aria-expanded={choosingPace} onClick={() => setChoosingPace(!choosingPace)}>
-            {nameOf(clock.pace)} pace
-          </button>
-        </div>
-        <div className="steps" aria-hidden="true">
-          {Array.from({ length: set.reps }, (_, i) => <i key={i} className={i < set.reps - repsLeft ? "past" : undefined} />)}
-        </div>
+        <button type="button" className="pace minor" aria-expanded={choosingPace} onClick={() => setChoosingPace(!choosingPace)}>
+          {nameOf(clock.pace)} pace
+        </button>
         {choosingPace && (
           <div className="choices three" role="group" aria-label="Pace">
             {PACES.map((pace) => (
@@ -282,7 +295,8 @@ function Workout({ journey }: { journey: Journey }) {
           </div>
         )}
 
-        <div className="actions">
+        {/* Pause stops everything at once. Then she can say why. */}
+        <div className={canSayWhy ? "actions" : undefined}>
           <button
             type="button"
             className="primary"
@@ -294,13 +308,7 @@ function Workout({ journey }: { journey: Journey }) {
             <Icon name={clock.paused ? "play" : "pause"} />
             {notStarted ? "Start" : clock.paused ? "Resume" : "Pause"}
           </button>
-          <button
-            type="button"
-            className="hurts"
-            onClick={stopForPain}
-          >
-            This hurts
-          </button>
+          {canSayWhy && <button type="button" className="hurts" onClick={stopForPain}>This hurts</button>}
         </div>
       </section>
     </main>

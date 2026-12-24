@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Choices } from "./choices";
+import { demoPosition } from "./demo";
+import { Figure } from "./figure";
 import type { Equipment } from "../lib/equipment";
 import { guideFor, MOVE_GUIDE } from "../lib/move-guide";
+import { usePrefersStillPoses } from "../lib/still-poses";
+import { REST_SECONDS } from "../lib/workout-clock";
 import type { GuidedSet } from "../lib/workout-clock";
 import { hurtSomewhere } from "../lib/workout-session";
 import type { Effort, Feel } from "../lib/workout-session";
@@ -29,6 +33,7 @@ function tipFor(feel: Feel, set: GuidedSet) {
 type Props = {
   set: GuidedSet;
   next: GuidedSet;
+  /** What she holds for the next move. */
   equipment: Equipment;
   secondsLeft: number;
   /** The kind word or fact for this break. */
@@ -44,8 +49,10 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 
+  const still = usePrefersStillPoses();
   const seconds = Math.ceil(secondsLeft);
   const tip = feel && tipFor(feel, set);
+  const hurting = feel !== null && hurtSomewhere(feel);
   const nextGuide = guideFor(next, equipment);
 
   return (
@@ -56,6 +63,20 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
           <p>{seconds > 0 ? (line ?? "Breathe easy") : "Start when you're ready"}</p>
         </div>
         <p className="big">{seconds}<span className="spoken"> seconds</span></p>
+      </div>
+
+      <div className="next-up card">
+        <Figure
+          move={next.move}
+          easier={next.easier}
+          equipment={equipment}
+          position={still ? 1 : demoPosition((set.rest ?? REST_SECONDS) - secondsLeft, next.startsWith)}
+        />
+        <p>
+          <span className="minor">Next up{next.round !== set.round && ", round 2"}</span>
+          <b>{nextGuide.name}</b>
+          <span className="minor">{next.reps} guided reps. {nextGuide.setup}.</span>
+        </p>
       </div>
 
       <Choices
@@ -78,13 +99,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
         }}
       />
 
-      <p className="next card">
-        <span className="minor">Next{next.round !== set.round && ", round 2"}</span>
-        <b>{nextGuide.name}, {next.reps} guided reps</b>
-        <span className="minor">{nextGuide.setup}</span>
-      </p>
-
-      <div className="actions">
+      <div className={hurting ? "actions" : undefined}>
         <button
           type="button"
           className="primary"
@@ -96,7 +111,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
         >
           Start next move
         </button>
-        <button type="button" className="hurts" onClick={onHurts}>This hurts</button>
+        {hurting && <button type="button" className="hurts" onClick={onHurts}>This hurts</button>}
       </div>
     </main>
   );
