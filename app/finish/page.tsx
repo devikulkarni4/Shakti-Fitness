@@ -7,5 +7,9 @@ export const metadata: Metadata = { title: "Finish, sample | Shakti" };
 
 /** The finish screen for reviewers, without doing the workout. */
 export default function FinishPage() {
-  return <FinishedScreen session={newSession(WORKOUT)} plus={false} workoutsDone={1} hurt={false} sample />;
+  const session = {
+    ...newSession(WORKOUT),
+    nextTime: { chairStand: { change: 2, easier: false }, counterPushUp: { change: -2, easier: false } },
+  };
+  return <FinishedScreen session={session} plus={false} planned={false} workoutsDone={1} hurt={false} sample />;
 }

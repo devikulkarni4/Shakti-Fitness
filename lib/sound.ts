@@ -38,3 +38,47 @@ export function playTone(tone: Tone) {
   note.start(now);
   note.stop(now + 0.4);
 }
+
+/** Four soft chords, in turn. */
+const CHORDS = [[196, 246.94, 293.66], [174.61, 220, 261.63], [130.81, 196, 329.63], [146.83, 220, 293.66]];
+let music: GainNode | null = null;
+
+/** One chord that swells and fades over the given time. */
+export function playChord(turn: number, seconds: number) {
+  if (audio?.state !== "running") return;
+  const now = audio.currentTime;
+  if (!music) {
+    music = audio.createGain();
+    music.connect(audio.destination);
+  }
+  music.gain.cancelScheduledValues(now);
+  music.gain.setValueAtTime(1, now);
+  for (const pitch of CHORDS[turn % CHORDS.length]) {
+    const note = audio.createOscillator();
+    const volume = audio.createGain();
+    note.type = "triangle";
+    note.frequency.value = pitch;
+    volume.gain.setValueAtTime(0, now);
+    volume.gain.linearRampToValueAtTime(0.035, now + seconds * 0.4);
+    volume.gain.linearRampToValueAtTime(0, now + seconds);
+    note.connect(volume).connect(music);
+    note.start(now);
+    note.stop(now + seconds);
+  }
+}
+
+/** Says one line in the phone's own voice. Nothing is recorded or sent. */
+export function say(line: string) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const words = new SpeechSynthesisUtterance(line);
+  words.lang = "en-US";
+  words.rate = 0.95;
+  speechSynthesis.speak(words);
+}
+
+/** Stops the voice and the music at once, as when she pauses. */
+export function hush() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (audio && music) music.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+}

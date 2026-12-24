@@ -77,6 +77,11 @@ describe("timing", () => {
     expect(at(20.5, [row]).phase).toBe("done");
   });
 
+  test("her own break length is kept", () => {
+    const resting = at(20, [{ ...stand, rest: 45 }, push]);
+    expect(readClock(resting, [{ ...stand, rest: 45 }, push]).secondsLeft).toBeCloseTo(41);
+  });
+
   test("a finished workout stays finished", () => {
     const done = at(100);
     expect(advance(done, [stand], 60)).toEqual(done);

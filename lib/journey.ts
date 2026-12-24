@@ -2,13 +2,32 @@
 // she closes it. Nothing is sent anywhere.
 
 import { useMemo, useSyncExternalStore } from "react";
+import type { Track } from "./coach";
 import type { Equipment } from "./equipment";
+import type { Age } from "./good-level";
+import type { Tuned } from "./plan";
 import { freeLimits } from "./plans";
 import type { Plan } from "./plans";
+import type { RoutineId } from "./routines";
 import { scoreOf } from "./strength-score";
 import type { Check } from "./strength-score";
+import type { NextTime } from "./workout-session";
+
+export type Activity = "rarely" | "sometimes" | "often";
 
 export type Journey = {
+  /** What she tapped first: the test, or straight to a workout. */
+  start: "test" | "workout";
+  activity: Activity | null;
+  age: Age | null;
+  /** She said none of the health statements are true. The statements are not kept. */
+  cleared: boolean;
+  signedIn: boolean;
+  /** Her one free plan, or her latest one with Plus. */
+  tuned: Tuned | null;
+  nextTime: NextTime;
+  routine: RoutineId;
+  track: Track;
   equipment: Equipment;
   check: Check | null;
   /** True when a reviewer loaded the sample result. */
@@ -22,7 +41,11 @@ export type Journey = {
 };
 
 const KEY = "shakti";
-const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1, sound: true };
+const START: Journey = {
+  start: "test", activity: null, age: null, cleared: false, signedIn: false, tuned: null, nextTime: {},
+  routine: "standard", track: "music",
+  equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1, sound: true,
+};
 
 let saved: string | null = null;
 const listeners = new Set<() => void>();
@@ -55,10 +78,14 @@ function subscribe(listener: () => void) {
 }
 
 /** Her score and what is left of the free plan. */
-export function standing({ check, plan, workoutsDone }: Journey) {
-  const score = check && scoreOf(check);
-  return { score, ...freeLimits({ plan, workoutsDone, hasScore: score !== null }) };
+export function standing({ age, check, plan, workoutsDone }: Journey) {
+  const score = check && age && scoreOf(check, age);
+  return { score, ...freeLimits({ plan, workoutsDone, hasScore: Boolean(score) }) };
 }
+
+/** The safety questions always come before her first move. */
+export const workoutPath = ({ cleared }: Journey) => (cleared ? "/equipment" : "/health");
+export const testPath = ({ age, cleared }: Journey) => (!age ? "/about" : cleared ? "/check" : "/health");
 
 /** Null until the page has loaded in her browser. */
 export function useJourney(): Journey | null {

@@ -33,6 +33,19 @@ describe("her answers after a set", () => {
     expect(answer(during(0, withReps(4)), "right", "tooHard").sets[5].reps).toBe(4);
   });
 
+  test("next time starts from the reps she ended on", () => {
+    const first = answer(during(0), "right", "easy");
+    const second = { ...first, clock: goToSet(first.clock, first.sets, 5) };
+    expect(answer(second, "right", "justRight").nextTime.chairStand).toEqual({ change: 2, easier: false });
+    expect(answer(second, "joint", "tooHard").nextTime.chairStand).toEqual({ change: 0, easier: true });
+  });
+
+  test("an easier version that felt easy goes back to the usual one next time", () => {
+    const eased = during(0, WORKOUT.map((set) => ({ ...set, easier: true })));
+    expect(answer(eased, "right", "easy").nextTime.chairStand).toEqual({ change: 0, easier: false });
+    expect(answer(eased, "right", "justRight").nextTime.chairStand).toEqual({ change: 0, easier: true });
+  });
+
   test("answering lets the break end", () => {
     expect(answer(during(0), "right", "easy").clock.answered).toBe(true);
   });

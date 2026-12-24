@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { standing, updateJourney, useJourney } from "../lib/journey";
+import { standing, testPath, updateJourney, useJourney, workoutPath } from "../lib/journey";
 import { PLANS, WEEKLY_GOAL } from "../lib/plans";
+import { minutesOf, ROUTINES } from "../lib/routines";
+import { nextWorkout } from "../lib/plan";
 import { AREAS } from "../lib/strength-score";
 import { Figure } from "./figure";
+import { TabBar } from "./tab-bar";
 
 function PlanRow({ plan, onCancel }: { plan: keyof typeof PLANS; onCancel: () => void }) {
   const [asking, setAsking] = useState(false);
@@ -39,7 +42,7 @@ export function HomeScreen() {
   const heading = useRef<HTMLHeadingElement>(null);
   if (!journey) return <main className="score" />;
 
-  const { sample, plan, workoutsDone } = journey;
+  const { sample, plan, workoutsDone, tuned } = journey;
   const { score, workoutsUsed, recheckUsed } = standing(journey);
   const plus = plan !== "free";
   const cancelPlus = () => {
@@ -49,6 +52,7 @@ export function HomeScreen() {
   const goalMet = workoutsDone >= WEEKLY_GOAL;
 
   return (
+    <>
     <main className="score">
       <section className="total">
         <h1 ref={heading} tabIndex={-1}>Your week</h1>
@@ -70,16 +74,15 @@ export function HomeScreen() {
           <Figure move={score ? AREAS[score.focus].move : "chairStand"} position={score ? 1 : 0.6} />
           <p>
             <span>Next workout</span>
-            <b>{workoutsUsed ? "Opens Monday" : "About 14 minutes"}</b>
+            <b>{workoutsUsed ? "Opens Monday" : `${ROUTINES[plus ? journey.routine : "standard"].name}, ${minutesOf(nextWorkout(journey))} min`}</b>
             {workoutsUsed && "Free has two workouts a week. Plus has no limit."}
-            {!workoutsUsed && plus && "Week 1 of 12. "}
-            {!workoutsUsed && (score ? `Extra reps for ${AREAS[score.focus].name.toLowerCase()}.` : "Two rounds, at your pace.")}
+            {!workoutsUsed && (tuned ? "Your own reps and breaks." : "Two rounds, at your pace.")}
           </p>
         </div>
         {workoutsUsed ? (
           <Link className="primary" href="/plans">See Plus</Link>
         ) : (
-          <Link className="primary" href="/workout">Start workout</Link>
+          <Link className="primary" href={workoutPath(journey)}>Start workout</Link>
         )}
 
         <div className="rows card">
@@ -87,18 +90,14 @@ export function HomeScreen() {
             {score ? (
               <p>
                 <b>Strength score {score.total}{sample && " (sample)"}</b>{" "}
-                {plus ? "Check again any time" : recheckUsed ? "Next free check in 4 weeks" : "Your starting line"}
+                {plus ? "Test again any time" : recheckUsed ? "Next free test in 4 weeks" : "Your starting line"}
               </p>
             ) : (
-              <p><b>Strength check</b> Find your starting point</p>
+              <p><b>Strength test</b> Find your starting point</p>
             )}
-            <Link className="quiet" href={score && !plus ? "/score" : "/check"}>
-              {score && !plus ? "See score" : score ? "Check again" : "Start check"}
+            <Link className="quiet" href={score && !plus ? "/score" : testPath(journey)}>
+              {score && !plus ? "See result" : score ? "Test again" : "Start test"}
             </Link>
-          </div>
-          <div className="row">
-            <p><b>Week 4</b> What progress looks like, sample</p>
-            <Link className="quiet" href="/progress">Look ahead</Link>
           </div>
           {plan === "free" ? (
             <div className="row">
@@ -108,8 +107,14 @@ export function HomeScreen() {
           ) : (
             <PlanRow plan={plan} onCancel={cancelPlus} />
           )}
+          <div className="row">
+            <p><b>Give Shakti</b> 12 weeks for someone you love</p>
+            <Link className="quiet" href="/gift">Give</Link>
+          </div>
         </div>
       </section>
     </main>
+    <TabBar />
+    </>
   );
 }

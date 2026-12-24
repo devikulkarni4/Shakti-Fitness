@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Choices } from "./choices";
 import type { Equipment } from "../lib/equipment";
 import { guideFor, MOVE_GUIDE } from "../lib/move-guide";
 import type { GuidedSet } from "../lib/workout-clock";
@@ -25,34 +26,19 @@ function tipFor(feel: Feel, set: GuidedSet) {
   return set.easier || set.round === 2 ? warning : `${warning} Next round will be easier.`;
 }
 
-type ChoicesProps<T> = { question: string; options: [T, string][]; chosen: T | null; onChoose: (value: T) => void };
-
-function Choices<T extends string>({ question, options, chosen, onChoose }: ChoicesProps<T>) {
-  return (
-    <div className="question" role="group" aria-label={question}>
-      <h2>{question}</h2>
-      <div className={options.length === 3 ? "choices three" : "choices"}>
-        {options.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={chosen === value} onClick={() => onChoose(value)}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 type Props = {
   set: GuidedSet;
   next: GuidedSet;
   equipment: Equipment;
   secondsLeft: number;
+  /** The kind word or fact for this break. */
+  line: string | null;
   onAnswer: (feel: Feel, effort: Effort) => void;
   onNext: () => void;
   onHurts: () => void;
 };
 
-export function RestScreen({ set, next, equipment, secondsLeft, onAnswer, onNext, onHurts }: Props) {
+export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, onNext, onHurts }: Props) {
   const [feel, setFeel] = useState<Feel | null>(null);
   const [effort, setEffort] = useState<Effort | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -67,7 +53,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, onAnswer, onNext
       <div className="break">
         <div>
           <h1 ref={heading} tabIndex={-1} aria-live="polite">{seconds > 0 ? "Rest" : "Take your time"}</h1>
-          <p>{seconds > 0 ? "Breathe easy" : "Start when you're ready"}</p>
+          <p>{seconds > 0 ? (line ?? "Breathe easy") : "Start when you're ready"}</p>
         </div>
         <p className="big">{seconds} <span>seconds</span></p>
       </div>

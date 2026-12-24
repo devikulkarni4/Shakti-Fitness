@@ -7,7 +7,7 @@ export function PlusPlan({ focus }: { focus: Area | null }) {
   return (
     <section className="plus-plan" aria-label="Sample Plus plan">
       <h2>
-        {focus ? `Built for your focus: ${AREAS[focus].name.toLowerCase()}` : "Built from your strength check"}{" "}
+        {focus ? `Built for your focus: ${AREAS[focus].name.toLowerCase()}` : "Built from your strength test"}{" "}
         <span className="tag">Sample</span>
       </h2>
       <ol>

@@ -9,12 +9,12 @@ import { Icon } from "./icons";
 import { PlusPlan } from "./plus-plan";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
-  ["First strength check", true, true],
-  ["Guided workouts", "2 a week", "No limit"],
+  ["Standard workout", "2 a week", "No limit"],
   ["Form and safety tips", true, true],
-  ["Your 12-week plan", false, true],
-  ["Repeat your check after", "4 weeks", "Any time"],
-  ["Weight that builds up", false, true],
+  ["A plan made for you", "Once", "Every session"],
+  ["Strength test", "Monthly", "Any time"],
+  ["Kitchen, stairs and back routines", false, true],
+  ["Reps that build week by week", false, true],
 ];
 
 function Included({ value }: { value: string | boolean }) {
@@ -62,8 +62,9 @@ export function PlansScreen() {
         <h1 ref={heading} tabIndex={-1}>Welcome to Plus</h1>
         <p><b>This was a demo.</b> Nothing was charged and no card was taken.</p>
         <PlusPlan focus={focus} />
-        <p>It would update after every strength check.</p>
-        <Link className="primary" href="/home">Go to Home</Link>
+        <p>It changes with your answers after every session.</p>
+        <Link className="primary" href="/plan">Set up my plan</Link>
+        <Link className="secondary" href="/explore">See my new routines</Link>
       </main>
     );
   }
@@ -88,7 +89,8 @@ export function PlansScreen() {
           type="button"
           className="primary"
           onClick={() => {
-            updateJourney({ plan });
+            // Signed in from here, and starting from her latest test.
+            updateJourney({ plan, signedIn: true, tuned: journey.tuned ?? { reps: 0, rest: 30, focus } });
             setStage("paid");
           }}
         >
@@ -132,6 +134,7 @@ export function PlansScreen() {
       <Link className="secondary" href="/home" onClick={() => updateJourney({ plan: "free" })}>
         Stay on the free plan
       </Link>
+      <Link className="quiet" href="/gift">Give 12 weeks as a gift</Link>
     </main>
   );
 }

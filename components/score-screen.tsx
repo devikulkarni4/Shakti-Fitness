@@ -2,21 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { standing, useJourney } from "../lib/journey";
+import { SOURCES, womenAged } from "../lib/good-level";
+import { standing, testPath, useJourney, workoutPath } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
-import { AREAS, FOCUS_REPS } from "../lib/strength-score";
-import type { Area } from "../lib/strength-score";
+import { AREAS, counted } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
-import { MOVE_GUIDE } from "../lib/move-guide";
 import { Figure } from "./figure";
 
 const REVEAL_SECONDS = 1.4;
-
-function whatSheDid(area: Area, did: number) {
-  if (area === "balance") return did === 1 ? "1 second" : `${did} seconds`;
-  const count = did >= AREAS[area].full ? `${AREAS[area].full} or more` : did;
-  return `${count} ${area === "legs" ? "stand" : "push-up"}${did === 1 ? "" : "s"}`;
-}
 
 export function ScoreScreen() {
   const journey = useJourney();
@@ -30,9 +23,9 @@ export function ScoreScreen() {
   if (!score) {
     return (
       <main className="stopped">
-        <h1>No score yet</h1>
-        <p>The strength check takes about five minutes. You can skip any part.</p>
-        <Link className="primary" href="/check">Start the check</Link>
+        <h1>No result yet</h1>
+        <p>The strength test takes about five minutes. You can skip any part.</p>
+        <Link className="primary" href={testPath(journey)}>Test my strength</Link>
       </main>
     );
   }
@@ -40,7 +33,7 @@ export function ScoreScreen() {
   const left = 1 - Math.min(1, elapsed / REVEAL_SECONDS);
   const shown = revealing ? 1 - left ** 3 : 1;
   const focus = AREAS[score.focus];
-  const focusMove = MOVE_GUIDE[focus.move].name.toLowerCase();
+  const women = womenAged(journey.age!);
 
   return (
     <main className="score">
@@ -54,8 +47,8 @@ export function ScoreScreen() {
               <span aria-hidden="true">/100</span>
             </p>
             <p>
-              <b>Your starting line, not a grade.</b>
-              {score.strongest && ` ${AREAS[score.strongest].name} ${score.strongest === "legs" ? "are" : "is"} your strongest today.`}
+              <b>100 is a good level for {women}.</b>{" "}
+              {score.total === 100 ? "You're there." : "You can build toward it."}
             </p>
           </div>
           <Figure move="chairStand" position={1} alone />
@@ -64,35 +57,49 @@ export function ScoreScreen() {
 
       <section className="details">
         <ul className="parts">
-          {score.parts.map((part) => (
-            <li key={part.area} className={part.area === score.focus ? "card focus" : "card"}>
-              <h2>{AREAS[part.area].name}</h2>
-              <b>{part.score}</b>
-              <i><i style={{ width: `${part.score * shown}%` }} /></i>
-              <span>{whatSheDid(part.area, part.did)}</span>
+          {score.parts.map(({ area, did, good, score: part }) => (
+            <li key={area} className={area === score.focus ? "card focus" : "card"}>
+              <h2>{AREAS[area].name}</h2>
+              <b>{did}</b>
+              <i><i style={{ width: `${part * shown}%` }} /></i>
+              <span>{AREAS[area].short}<br />Good is {good}</span>
             </li>
           ))}
         </ul>
         <div className="focus-card card">
           <Figure move={focus.move} position={1} />
           <p>
-            <b>Your focus: {focus.name.toLowerCase()}</b>
-            We added {FOCUS_REPS} reps to your {focusMove}s in each round.
+            <span>Week 1 goal</span>
+            <b>{score.weekOneGoal ? counted(score.focus, score.weekOneGoal) : "Two workouts"}</b>
+            {score.weekOneGoal ? `One small step for your ${focus.name.toLowerCase()}.` : "Keep what you have, and build on it."}
           </p>
         </div>
         {workoutsUsed ? (
           <Link className="primary" href="/plans">See Plus</Link>
+        ) : journey.tuned ? (
+          <Link className="primary" href={workoutPath(journey)}>Start my workout</Link>
         ) : (
-          <Link className="primary" href="/workout">Start my workout</Link>
+          <>
+            <Link className="primary" href={journey.signedIn ? "/plan" : "/signin"}>Get my free plan</Link>
+            <Link className="secondary" href={workoutPath(journey)}>Start the standard workout</Link>
+          </>
         )}
         {recheckUsed ? (
           <p className="limit">
-            {workoutsUsed && "Your next free workout opens Monday. "}Next free check in 4 weeks.
+            {workoutsUsed && "Your next free workout opens Monday. "}Next free test in 4 weeks.
           </p>
         ) : (
-          <Link className="quiet" href="/check">Do the check again</Link>
+          <Link className="quiet" href="/check">Do the test again</Link>
         )}
-        <p className="review">Draft scoring. Needs a physiotherapist&apos;s review.</p>
+        <details className="sources">
+          <summary>Where &ldquo;good&rdquo; comes from</summary>
+          <ul>
+            {SOURCES.map(({ part, what, link }) => (
+              <li key={part}><b>{part}:</b> {what} {link && <a href={link} target="_blank" rel="noreferrer">See the {part.toLowerCase()} study</a>}</li>
+            ))}
+          </ul>
+          <p>A draft guide, not a medical test. Needs a physiotherapist&apos;s review.</p>
+        </details>
       </section>
     </main>
   );

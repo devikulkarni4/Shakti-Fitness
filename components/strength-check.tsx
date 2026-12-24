@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { standing, updateJourney, useJourney } from "../lib/journey";
+import { GOOD, womenAged } from "../lib/good-level";
+import type { Age } from "../lib/good-level";
+import { standing, updateJourney, useJourney, workoutPath } from "../lib/journey";
+import type { Journey } from "../lib/journey";
 import { allowSound, playTone } from "../lib/sound";
 import type { Tone } from "../lib/sound";
-import { SAMPLE_CHECK, scoreOf } from "../lib/strength-score";
+import { AREAS, counted, SAMPLE_AGE, SAMPLE_CHECK } from "../lib/strength-score";
 import type { Area, Check } from "../lib/strength-score";
+import { focusOf } from "../lib/plan";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { Demo } from "./demo";
@@ -42,7 +46,7 @@ const PARTS: Part[] = [
     area: "push",
     title: "Wall push-ups",
     shown: { pose: "counterPushUp", easier: true, startsWith: "return" },
-    how: ["Hands on a wall, feet a step back.", "Lower your chest, then push away.", "No timer. Stop when it gets hard, or at 20."],
+    how: ["Hands on a wall, feet a step back.", "Lower your chest, then push away.", "No timer. Stop when it gets hard."],
     doing: { cue: "Push away", hint: "Count each one out loud", stop: "I'm done" },
     question: "How many did you do?",
   },
@@ -53,21 +57,48 @@ const PARTS: Part[] = [
     how: ["Stand at the counter, phone on top.", "Lift one foot, hands just above the counter.", "Foot down or hand down? Tap to stop."],
     seconds: { from: "zero", length: 30 },
     doing: { cue: "Lift one foot", hint: "Look at one spot ahead", stop: "Foot down" },
-    question: "",
+    question: "How many seconds did you stand?",
   },
 ];
 
 const READY = 4;
-const COUNTS = Array.from({ length: 21 }, (_, i) => i);
+const MOST: Record<Area, number> = { legs: 60, push: 60, balance: 30 };
 
 type Stage = "intro" | "doing" | "answer" | "result" | "hurts";
 
-export function StrengthCheck() {
-  const journey = useJourney();
-  return journey ? <OpenCheck locked={standing(journey).recheckUsed} sound={journey.sound} /> : <main className="step" />;
+/** Her number beside the good level for her age group. */
+function Compared({ area, did, age }: { area: Area; did: number; age: Age }) {
+  const good = GOOD[age][area];
+  if (did >= good) return <p><b>That&apos;s a good level</b> for {womenAged(age)}.</p>;
+  return <p>A good level for {womenAged(age)} is <b>{counted(area, good)}</b>. You can build toward it.</p>;
 }
 
-function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
+export function StrengthCheck() {
+  const journey = useJourney();
+  return journey ? <OpenCheck locked={standing(journey).recheckUsed} journey={journey} /> : <main className="step" />;
+}
+
+/** She types her own number, from the timer or from a count she already has. */
+function NumberForm({ area, onAnswer }: { area: Area; onAnswer: (count: number) => void }) {
+  return (
+    <form
+      className="number"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onAnswer(Number(new FormData(event.currentTarget).get("count")));
+      }}
+    >
+      <label>
+        <input name="count" type="number" inputMode="numeric" min={0} max={MOST[area]} step={1} required autoComplete="off" placeholder="0" />
+        <span>{AREAS[area].unit[1]}</span>
+      </label>
+      <button type="submit" className="primary">Continue</button>
+    </form>
+  );
+}
+
+function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
+  const { sound, age, plan, tuned } = journey;
   // Decided as she arrives, so finishing a check never locks the screen she is on.
   const [lockedOnArrival] = useState(locked);
   const router = useRouter();
@@ -137,15 +168,17 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
       setStage("intro");
       return;
     }
-    updateJourney({ check: latest, sample: false });
-    router.push(scoreOf(latest) ? "/score" : "/workout");
+    const focus = focusOf(latest, age);
+    updateJourney({ check: latest, sample: false, ...(plan !== "free" && tuned && { tuned: { ...tuned, focus } }) });
+    if (Object.values(latest).every((did) => did === null)) router.push(workoutPath(journey));
+    else router.push(age ? "/score" : "/about");
   }
 
   function answer(count: number) {
     const latest = { ...check, [part.area]: count };
     setCheck(latest);
-    if (part.area === "legs") setStage("result");
-    else goOn(latest);
+    if (part.area === "push") goOn(latest);
+    else setStage("result");
   }
 
   const skip = () => goOn({ ...check, [part.area]: null });
@@ -207,14 +240,8 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
       <main className="step">
         <h1 ref={heading} tabIndex={-1}>{part.question}</h1>
         <p>Your best count is fine.</p>
-        <div className="counts">
-          {COUNTS.map((count) => (
-            <button key={count} type="button" onClick={() => answer(count)}>
-              {count === 20 ? "20+" : count}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="secondary" onClick={() => setStage("intro")}>Try again</button>
+        <NumberForm area={part.area} onAnswer={answer} />
+        <button type="button" className="secondary" onClick={() => setStage("intro")}>Go back</button>
       </main>
     );
   }
@@ -225,12 +252,9 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
     return (
       <main className="step doing">
         <div className="middle">
-          <h1 ref={heading} tabIndex={-1}>{legs ? "Your legs score" : "Time on one leg"}</h1>
-          <p className="huge">
-            {legs ? scoreOf({ ...check, push: null, balance: null })?.total : did}
-            <span>{legs ? "out of 100" : did === 1 ? "second" : "seconds"}</span>
-          </p>
-          {legs && <p>{did === 20 ? "20 or more" : did} chair stands. This is your own starting point.</p>}
+          <h1 ref={heading} tabIndex={-1}>{legs ? "Your legs" : "Your balance"}</h1>
+          <p className="huge">{did}<span>{AREAS[part.area].unit[did === 1 ? 0 : 1]}</span></p>
+          {age && <Compared area={part.area} did={did} age={age} />}
         </div>
         <button type="button" className="primary" onClick={() => goOn(check)}>
           {legs ? "Next: wall push-ups" : "See my score"}
@@ -244,7 +268,7 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
     <main className="step">
       <div className="ends">
       {index === 0 ? (
-        <Link className="round-button" href="/equipment" aria-label="Back"><Icon name="back" /></Link>
+        <Link className="round-button" href="/health" aria-label="Back"><Icon name="back" /></Link>
       ) : (
         <button type="button" className="round-button" aria-label="Back" onClick={() => { setIndex(index - 1); setStage("intro"); }}>
           <Icon name="back" />
@@ -253,7 +277,7 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
       <SoundButton sound={sound} />
       </div>
       <div>
-        <p className="soft">Strength check, part {index + 1} of {PARTS.length}</p>
+        <p className="soft">Part {index + 1} of {PARTS.length}. You count. No camera.</p>
         <h1 ref={heading} tabIndex={-1}>{part.title}</h1>
       </div>
       <Demo key={part.area} shown={[part.shown]} />
@@ -261,13 +285,14 @@ function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
         {part.how.map((line) => <li key={line}>{line}</li>)}
       </ol>
       <button type="button" className="primary" onClick={begin}>Start</button>
-      <button type="button" className="secondary" onClick={skip}>Skip this part</button>
+      <button type="button" className="secondary" onClick={() => setStage("answer")}>Type my number</button>
+      <button type="button" className="quiet" onClick={skip}>Skip this part</button>
       {index === 0 && (
         <button
           type="button"
           className="quiet reviewer"
           onClick={() => {
-            updateJourney({ check: SAMPLE_CHECK, sample: true });
+            updateJourney({ check: SAMPLE_CHECK, age: SAMPLE_AGE, sample: true });
             router.push("/score");
           }}
         >

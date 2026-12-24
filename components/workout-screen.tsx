@@ -5,11 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { standing, updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { guideFor } from "../lib/move-guide";
-import { allowSound, playTone, toneBetween } from "../lib/sound";
+import { breakLine, chordBetween, lineBetween, TRACKS } from "../lib/coach";
+import type { Track } from "../lib/coach";
+import { nextWorkout, remember } from "../lib/plan";
+import { allowSound, hush, playChord, playTone, say, toneBetween } from "../lib/sound";
 import { usePrefersStillPoses } from "../lib/still-poses";
 import { advance, goToSet, readClock, setPace, setPaused } from "../lib/workout-clock";
 import type { Clock, GuidedSet, Pace } from "../lib/workout-clock";
-import { workoutFor } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { answer, movesDone, newSession, skipMove, tryEasier } from "../lib/workout-session";
@@ -23,10 +25,19 @@ import { SoundButton } from "./sound-button";
 import { StoppedScreen } from "./stopped-screen";
 
 const PACES: Pace[] = ["slow", "steady", "brisk"];
-const TABS = ["Muscles", "Breathing", "Form", "Benefits"] as const;
+const TABS = ["Muscles", "Breathing", "Form", "Benefits", "Sound"] as const;
 type Tab = (typeof TABS)[number];
 
-function Guide({ tab, guide }: { tab: Tab; guide: ReturnType<typeof guideFor> }) {
+function Guide({ tab, guide, track }: { tab: Tab; guide: ReturnType<typeof guideFor>; track: Track }) {
+  if (tab === "Sound") {
+    return (
+      <div className="tracks" role="group" aria-label="What you hear">
+        {TRACKS.map(({ id, name }) => (
+          <button key={id} type="button" aria-pressed={track === id} onClick={() => updateJourney({ track: id })}>{name}</button>
+        ))}
+      </div>
+    );
+  }
   if (tab === "Muscles") {
     return (
       <ul className="muscles">
@@ -75,8 +86,9 @@ function Leaving({ onStay }: { onStay: () => void }) {
   );
 }
 
-function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound } }: { journey: Journey }) {
-  const [session, setSession] = useState(() => newSession(workoutFor(check)));
+function Workout({ journey }: { journey: Journey }) {
+  const { equipment, plan, workoutsDone, speed, sound, track } = journey;
+  const [session, setSession] = useState(() => newSession(nextWorkout(journey), journey.activity === "rarely" ? "slow" : "steady"));
   const [hurts, setHurts] = useState(false);
   const [hurtToday, setHurtToday] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -103,10 +115,21 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
   // Sound follows the clock. It keeps no time of its own.
   const heard = useRef<Clock>(clock);
   useEffect(() => {
-    const tone = running || done ? toneBetween(heard.current, clock, sets) : null;
+    const before = heard.current;
     heard.current = clock;
-    if (tone && sound) playTone(tone);
-  }, [clock, sets, sound, running, done]);
+    if (!sound || !(running || done)) return;
+    const tone = toneBetween(before, clock, sets);
+    if (tone) playTone(tone);
+    const chord = track === "music" && chordBetween(before, clock);
+    if (chord) playChord(clock.setIndex + clock.repsDone, chord / speed);
+    // Reviewers' fast speed leaves no time to talk.
+    const line = speed === 1 && lineBetween(before, clock, sets, track, equipment);
+    if (line) say(line);
+  }, [clock, sets, sound, running, done, track, speed, equipment]);
+
+  const quiet = !sound || !(running || done);
+  useEffect(() => { if (quiet) hush(); }, [quiet]);
+  useEffect(() => hush, []);
 
   // Leaving the app pauses her set, so she never comes back to missed reps.
   // A break carries on by itself when she returns.
@@ -125,8 +148,8 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
   useEffect(() => {
     if (!done || counted.current || movesDone(session).length === 0) return;
     counted.current = true;
-    updateJourney({ workoutsDone: workoutsDone + 1 });
-  }, [done, session, workoutsDone]);
+    updateJourney({ workoutsDone: workoutsDone + 1, nextTime: remember(journey.nextTime, session.nextTime) });
+  }, [done, session, workoutsDone, journey.nextTime]);
 
   // After a break or a stop, keyboard and screen reader users land on the new move.
   const heading = useRef<HTMLHeadingElement>(null);
@@ -151,7 +174,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
     return <StoppedScreen session={session} onEasier={carryOn(tryEasier)} onSkip={carryOn(skipMove)} />;
   }
 
-  if (clock.phase === "done") return <FinishedScreen session={session} plus={plan !== "free"} workoutsDone={workoutsDone} hurt={hurtToday} />;
+  if (clock.phase === "done") return <FinishedScreen session={session} plus={plan !== "free"} planned={journey.tuned !== null} workoutsDone={workoutsDone} hurt={hurtToday} />;
 
   if (leaving) return <Leaving onStay={() => setLeaving(false)} />;
 
@@ -162,6 +185,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
         next={sets[clock.setIndex + 1]}
         equipment={equipment}
         secondsLeft={secondsLeft}
+        line={breakLine(track, set, clock.setIndex)}
         onAnswer={(feel, effort) => setSession((s) => answer(s, feel, effort))}
         onNext={() => {
           allowSound();
@@ -231,7 +255,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound
             </button>
           ))}
         </div>
-        <div className="guide"><Guide tab={tab} guide={guide} /></div>
+        <div className="guide"><Guide tab={tab} guide={guide} track={track} /></div>
       </section>
 
       <section className="coach">

@@ -355,6 +355,7 @@ button {
 }
 
 .middle .huge {
+  font-size: min(12rem, 52vw);
   margin: 24px 0;
 }
 
@@ -368,25 +369,41 @@ button {
   color: var(--ink-soft);
 }
 
-.counts {
+.number,
+.number label {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 12px;
 }
 
-.counts button {
-  min-height: 60px;
+.number input {
+  width: 100%;
+  height: 176px;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--card);
   box-shadow: inset 0 0 0 1.5px var(--control);
-  font-size: 1.5rem;
+  color: var(--ink);
+  font: inherit;
+  font-size: 7rem;
   font-weight: 700;
+  letter-spacing: -0.05em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
 }
 
-.counts button:last-child {
-  grid-column: 1 / -1;
+.number input::placeholder {
+  color: var(--line);
+}
+
+.number input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.number span {
+  text-align: center;
+  color: var(--ink-soft);
 }
 
 /* Score */
@@ -772,6 +789,7 @@ button {
 }
 
 .compared {
+  overflow-x: auto;
   padding: 10px 6px 6px 16px;
 }
 
@@ -881,6 +899,7 @@ button {
 
 .order div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 0;
@@ -896,7 +915,7 @@ button {
 }
 
 .order .today dd {
-  font-size: 2.75rem;
+  font-size: min(2.75rem, 18vw);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1258,12 +1277,12 @@ h1:focus {
 
 .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, 40%)), 1fr));
   gap: 8px;
 }
 
 .choices.three {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 28%), 1fr));
 }
 
 .choices button {
@@ -1298,6 +1317,197 @@ h1:focus {
 
 .next b {
   font-size: 1.125rem;
+}
+
+/* Plans, moves and gifts */
+
+.primary:disabled {
+  background: var(--line);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 28px;
+  margin: -6px 0;
+}
+
+.gets {
+  display: grid;
+  padding: 4px 20px;
+  list-style: none;
+}
+
+.gets li {
+  padding: 12px 0;
+  color: var(--ink-soft);
+}
+
+.gets li + li {
+  border-top: 1px solid var(--line);
+}
+
+.gets b {
+  display: block;
+  color: var(--ink);
+}
+
+.reps-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reps-list span {
+  font-size: 1.0625rem;
+  color: var(--ink);
+}
+
+.reps-list small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.reps-list b {
+  white-space: nowrap;
+}
+
+.watch h1 {
+  outline: none;
+}
+
+.watch .demo {
+  height: 260px;
+}
+
+.details .options {
+  margin-top: 8px;
+}
+
+.options button > .tag {
+  margin-left: auto;
+}
+
+.tag.free {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--control);
+  color: var(--ink);
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.moves button {
+  overflow: hidden;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.moves button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2.5px var(--plum);
+}
+
+.moves .figure {
+  height: 92px;
+  min-height: 0;
+}
+
+.tracks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tracks button {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--control);
+  font-weight: 600;
+}
+
+.tracks button[aria-pressed="true"] {
+  background: var(--plum);
+  color: #fff;
+  box-shadow: none;
+}
+
+.share {
+  display: grid;
+  justify-items: center;
+}
+
+.sources summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--plum);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sources ul {
+  display: grid;
+  gap: 8px;
+  padding: 0 0 8px 18px;
+}
+
+.sources {
+  font-size: 0.9375rem;
+}
+
+.sources a {
+  color: var(--plum);
+}
+
+.tab-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 6px 8px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+
+.tab-bar a {
+  flex: 1 1 auto;
+  max-width: 140px;
+  padding: 0 6px;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tab-bar [aria-current] {
+  background: var(--page);
+  color: var(--plum);
 }
 
 /* Short phone screens, such as a browser with its bars showing */
@@ -1378,7 +1588,6 @@ h1:focus {
   }
 
   .reviewers {
-    flex-wrap: nowrap;
     justify-content: center;
     min-height: 48px;
     padding: 0 20px;
@@ -1438,6 +1647,15 @@ h1:focus {
   .total {
     grid-template-rows: auto 1fr;
     padding: 0;
+  }
+
+  .total.watch {
+    grid-template-rows: none;
+    align-content: start;
+  }
+
+  .watch .demo {
+    height: 460px;
   }
 
   .hero {
@@ -1516,5 +1734,12 @@ h1:focus {
 
   .seconds {
     font-size: 10rem;
+  }
+}
+
+/* With very large text the bar would cover half a small screen, so it scrolls away. */
+@media (max-width: 24rem) and (max-height: 600px) {
+  .tab-bar {
+    position: static;
   }
 }

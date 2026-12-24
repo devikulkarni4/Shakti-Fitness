@@ -16,6 +16,8 @@ export type GuidedSet = {
   /** One arm at a time, with a few seconds to change over halfway. */
   switchesArms?: boolean;
   easier?: boolean;
+  /** Her break after this set, in seconds. */
+  rest?: number;
 };
 
 export type Clock = {
@@ -39,9 +41,10 @@ const REP_SECONDS = {
   brisk: { effort: 1.2, hold: 0.5, return: 1.8 },
 };
 
-function phaseSeconds(phase: Phase, pace: Pace): number {
+/** How long one step takes. */
+export function stepSeconds(phase: Phase, pace: Pace, rest = REST_SECONDS): number {
   if (phase === "ready") return READY_SECONDS;
-  if (phase === "rest") return REST_SECONDS;
+  if (phase === "rest") return rest;
   if (phase === "done") return 0;
   return REP_SECONDS[pace][phase];
 }
@@ -81,7 +84,7 @@ export function advance(clock: Clock, sets: GuidedSet[], seconds: number): Clock
   if (clock.paused) return clock;
   let left = seconds;
   while (clock.phase !== "done") {
-    const length = phaseSeconds(clock.phase, clock.pace);
+    const length = stepSeconds(clock.phase, clock.pace, sets[clock.setIndex].rest);
     const toEnd = (1 - clock.progress) * length;
     if (left < toEnd) return { ...clock, progress: clock.progress + left / length };
     // A break that ran out while she was answering waits for her tap.
@@ -113,6 +116,6 @@ export function readClock(clock: Clock, sets: GuidedSet[]) {
     breath,
     repsLeft: set.reps - clock.repsDone,
     /** Left in this phase, at the current pace. */
-    secondsLeft: (1 - progress) * phaseSeconds(phase, clock.pace),
+    secondsLeft: (1 - progress) * stepSeconds(phase, clock.pace, set.rest),
   };
 }
