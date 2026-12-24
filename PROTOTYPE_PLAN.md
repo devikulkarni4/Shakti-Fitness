@@ -27,7 +27,7 @@ These are settled. They win over anything else in this folder, including the ass
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
-**Open questions for Devi:** which north star; keep the "good" comparison; two free workouts a week or no limit; the gift price; the hardest decision for the Loom.
+**Open questions for Devi:** keep the "good" comparison; two free workouts a week or no limit; the gift price; the hardest decision for the Loom.
 
 **Decided since:** one free recheck every four weeks, the legs result right after the chair test, and the 12-week plan preselected. **Not decided:** "Was this you?" when a score jumps.
 
@@ -161,7 +161,7 @@ At the base case, 100 payers need about 10,400 visits. A payer brings about $20 
 
 ## 6. For the deck
 
-- **North star:** women who finish two or more strength sessions in a week.
+- **North star (Devi, Dec 24):** paying women who finished a workout this week. Trials don't count until she pays. First-month target: 60 of the first 100 payers (guess).
 - **First month (guesses):** 100 payers, 60% of starters reach a score, 50% of those finish a first workout, 30% return in week one, 10% share.
 - **Stop rule, set now:** fewer than 15 of 500 people who see the price end up paying.
 - **First 100 buyers:** about 10 creators with a real story, filming "What's your mom's strength score?" with their mothers. Tagged links, paid per sale. Test both buyers: the woman herself, and the daughter who gifts it.
