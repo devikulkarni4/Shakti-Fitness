@@ -182,7 +182,9 @@ function Head({ at, turn }: { at: Point; turn: number }) {
   );
 }
 
-function Chair() {
+const CUSHION = 12;
+
+function Chair({ cushion }: { cushion: boolean }) {
   return (
     <>
       <g fill={COLOR.woodFar}>
@@ -192,6 +194,7 @@ function Chair() {
       <g fill={COLOR.wood}>
         <path d={`M92 168Q91 161 97 161Q102 161 103 167L108 264H99Z`} />
         <rect x={98} y={261} width={80} height={9} rx={4} />
+        {cushion && <rect x={104} y={261 - CUSHION} width={72} height={CUSHION + 1} rx={6} fill="#a8789a" />}
         <path d={`M100 268H108L105 ${FLOOR}H97Z`} />
         <path d={`M168 268H176L179 ${FLOOR}H171Z`} />
       </g>
@@ -199,8 +202,10 @@ function Chair() {
   );
 }
 
-export function ChairStandFigure({ position }: { position: number }) {
+export function ChairStandFigure({ position, cushion = false }: { position: number; cushion?: boolean }) {
   const t = position * position * (3 - 2 * position);
+  const lift = cushion ? CUSHION : 0;
+  const hipY = [KEYS.hipY[0] - lift, KEYS.hipY[1] - lift, KEYS.hipY[2], KEYS.hipY[3]];
   const lean = through(KEYS.lean, t);
   const [sin, cos] = [Math.sin((lean * Math.PI) / 180), Math.cos((lean * Math.PI) / 180)];
   const from = (base: Point, up: number, front: number): Point => [
@@ -208,7 +213,7 @@ export function ChairStandFigure({ position }: { position: number }) {
     base[1] - cos * up + sin * front,
   ];
 
-  const hip: Point = [through(KEYS.hipX, t), through(KEYS.hipY, t)];
+  const hip: Point = [through(KEYS.hipX, t), through(hipY, t)];
   const shoulder = from(hip, 84, 0);
   const hand = shift(shoulder, through(KEYS.handX, t), through(KEYS.handY, t));
   const knee = bend(hip, ANKLE, THIGH, SHIN, -1);
@@ -235,7 +240,7 @@ export function ChairStandFigure({ position }: { position: number }) {
       <rect x={-1000} y={FLOOR} width={2400} height={12} fill="#f0d5de" />
       <Arm shoulder={farShoulder} elbow={farElbow} hand={farHand} far />
       <Leg hip={farHip} knee={farKnee} ankle={farAnkle} far />
-      <Chair />
+      <Chair cushion={cushion} />
 
       <path
         d={shape(hip, chest, [
