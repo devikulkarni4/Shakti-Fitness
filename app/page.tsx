@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { Hero } from "../components/hero";
+import { Demo } from "../components/demo";
+import type { Shown } from "../components/demo";
+
+const SHOWN: Shown[] = [
+  { pose: "standAndPress" },
+  { pose: "counterPushUp", startsWith: "return" },
+  { pose: "chairStand" },
+  { pose: "heelRaise" },
+];
 
 export default function Welcome() {
   return (
     <main className="welcome">
-      <Hero />
+      <Demo shown={SHOWN} />
       <div className="promise">
         <p className="brand">Shakti</p>
         <h1>Get stronger at home in about 14 minutes</h1>

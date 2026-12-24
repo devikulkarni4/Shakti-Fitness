@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useJourney } from "../lib/journey";
+import { usePrefersStillPoses } from "../lib/still-poses";
+import { AREAS, FOCUS_REPS, scoreOf } from "../lib/strength-score";
+import type { Area } from "../lib/strength-score";
+import { useFrames } from "../lib/use-frames";
+import { MOVE_GUIDE } from "../lib/move-guide";
+import { Figure } from "./figure";
+
+const REVEAL_SECONDS = 1.4;
+
+function whatSheDid(area: Area, did: number) {
+  if (area === "balance") return did === 1 ? "1 second" : `${did} seconds`;
+  const count = did >= AREAS[area].full ? `${AREAS[area].full} or more` : did;
+  return `${count} ${area === "legs" ? "chair stand" : "wall push-up"}${did === 1 ? "" : "s"}`;
+}
+
+export function ScoreScreen() {
+  const journey = useJourney();
+  const still = usePrefersStillPoses();
+  const [elapsed, setElapsed] = useState(0);
+  const revealing = !still && elapsed < REVEAL_SECONDS;
+  useFrames(revealing && journey !== null, (seconds) => setElapsed((total) => total + seconds));
+
+  if (!journey) return <main className="step" />;
+  const score = journey.check && scoreOf(journey.check);
+  if (!score) {
+    return (
+      <main className="stopped">
+        <h1>No score yet</h1>
+        <p>The strength check takes about five minutes. You can skip any part.</p>
+        <Link className="primary" href="/check">Start the check</Link>
+      </main>
+    );
+  }
+
+  const left = 1 - Math.min(1, elapsed / REVEAL_SECONDS);
+  const shown = revealing ? 1 - left ** 3 : 1;
+  const focus = AREAS[score.focus];
+  const focusMove = MOVE_GUIDE[focus.move].name.toLowerCase();
+
+  return (
+    <main className="score">
+      <section className="total">
+        <h1>Your strength score{journey.sample && <span className="tag">Sample</span>}</h1>
+        <p className="huge">
+          <b aria-hidden="true">{Math.round(score.total * shown)}</b>
+          <b className="spoken">{score.total}</b>
+          <span>out of 100</span>
+        </p>
+        <p>
+          {score.strongest
+            ? `${AREAS[score.strongest].name} ${score.strongest === "legs" ? "are" : "is"} your strongest today.`
+            : "Your starting point. It only goes from here."}
+        </p>
+      </section>
+
+      <section className="details">
+        <ul className="bars">
+          {score.parts.map((part) => (
+            <li key={part.area} className={part.area === score.focus ? "focus" : undefined}>
+              <b>{AREAS[part.area].name}</b>
+              <span>{whatSheDid(part.area, part.did)}</span>
+              <b>{part.score}</b>
+              <i><i style={{ width: `${part.score * shown}%` }} /></i>
+            </li>
+          ))}
+        </ul>
+        <div className="focus-card">
+          <Figure move={focus.move} position={1} />
+          <p>
+            <span>Your focus</span>
+            <b>{focus.name}</b>
+            We added {FOCUS_REPS} reps to your {focusMove}s in each round.
+          </p>
+        </div>
+        <Link className="primary" href="/workout">Start my workout</Link>
+        <Link className="quiet" href="/check">Do the check again</Link>
+        <p className="review">Draft scoring. Needs a physiotherapist&apos;s review.</p>
+      </section>
+    </main>
+  );
+}

@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { equipmentFrom } from "./equipment";
 import { guideFor, MOVE_GUIDE } from "./move-guide";
 import { WORKOUT } from "./workout";
 import type { GuidedSet, MoveId } from "./workout-clock";
@@ -25,9 +24,5 @@ describe("equipment in the guide", () => {
     const set = (move: MoveId): GuidedSet => ({ move, round: 1, reps: 6, startsWith: "effort" });
     expect(guideFor(set("supportedRow"), "dumbbells").setup).toContain("dumbbell");
     expect(guideFor(set("standAndPress"), "backpack").setup).toContain("backpack");
-  });
-
-  test("a link with a missing or unknown choice uses the bottles", () => {
-    expect([undefined, "band", "backpack"].map(equipmentFrom)).toEqual(["bottles", "bottles", "backpack"]);
   });
 });

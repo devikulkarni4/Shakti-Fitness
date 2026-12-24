@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Equipment } from "../lib/equipment";
+import { useJourney } from "../lib/journey";
+import type { Journey } from "../lib/journey";
 import { guideFor } from "../lib/move-guide";
 import { allowSound, playTone, toneBetween } from "../lib/sound";
 import { usePrefersStillPoses } from "../lib/still-poses";
 import { advance, goToSet, readClock, setPace, setPaused } from "../lib/workout-clock";
 import type { Clock, GuidedSet, Pace } from "../lib/workout-clock";
-import { WORKOUT } from "../lib/workout";
+import { workoutFor } from "../lib/strength-score";
+import { useFrames } from "../lib/use-frames";
+import { useScreenAwake } from "../lib/use-screen-awake";
 import { answer, newSession, skipMove, tryEasier } from "../lib/workout-session";
 import type { Session } from "../lib/workout-session";
 import { Figure, MUSCLE } from "./figure";
@@ -18,15 +21,6 @@ import { StoppedScreen } from "./stopped-screen";
 const PACES: Pace[] = ["slow", "steady", "brisk"];
 const TABS = ["Muscles", "Breathing", "Form", "Benefits"] as const;
 type Tab = (typeof TABS)[number];
-
-/** Keeps the phone from going dark mid-set. Browsers allow it on secure links only. */
-function useScreenAwake(on: boolean) {
-  useEffect(() => {
-    if (!on || !("wakeLock" in navigator)) return;
-    const lock = navigator.wakeLock.request("screen").catch(() => null);
-    return () => void lock.then((held) => held?.release());
-  }, [on]);
-}
 
 function Guide({ tab, guide }: { tab: Tab; guide: ReturnType<typeof guideFor> }) {
   if (tab === "Muscles") {
@@ -66,8 +60,13 @@ function placeInWorkout(sets: GuidedSet[], index: number) {
   return `Round ${round} of 2, move ${inRound.indexOf(sets[index]) + 1} of ${inRound.length}`;
 }
 
-export function WorkoutScreen({ equipment }: { equipment: Equipment }) {
-  const [session, setSession] = useState(() => newSession(WORKOUT));
+export function WorkoutScreen() {
+  const journey = useJourney();
+  return journey ? <Workout journey={journey} /> : <main className="workout" />;
+}
+
+function Workout({ journey: { equipment, check } }: { journey: Journey }) {
+  const [session, setSession] = useState(() => newSession(workoutFor(check)));
   const [hurts, setHurts] = useState(false);
   const [sound, setSound] = useState(true);
   const [tab, setTab] = useState<Tab>("Muscles");
@@ -88,17 +87,7 @@ export function WorkoutScreen({ equipment }: { equipment: Equipment }) {
   useScreenAwake(running);
 
   // The only timer in the workout. It tells the clock how much time has passed.
-  useEffect(() => {
-    if (!running) return;
-    let last: number | null = null;
-    let id = requestAnimationFrame(function frame(now) {
-      const passed = last === null ? 0 : (now - last) / 1000;
-      last = now;
-      setSession((s) => ({ ...s, clock: advance(s.clock, s.sets, passed) }));
-      id = requestAnimationFrame(frame);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [running]);
+  useFrames(running, (passed) => changeClock((c, all) => advance(c, all, passed)));
 
   // Sound follows the clock. It keeps no time of its own.
   const heard = useRef<Clock>(clock);

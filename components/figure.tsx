@@ -2,11 +2,10 @@
 // poses.ts. `position` moves her: 0 is the start of a move, 1 is the far end.
 
 import type { Equipment } from "../lib/equipment";
-import type { MoveId } from "../lib/workout-clock";
 import {
   ankleAt, BALL, COUNTER_TOP, CUSHION, FLOOR, FOREARM, radians, SCENES, SHIN, shift, shoulderAt, THIGH, UPPER_ARM,
 } from "./poses";
-import type { Muscle, Point } from "./poses";
+import type { Muscle, Point, PoseId } from "./poses";
 
 const COLOR = {
   skin: "#b9785a",
@@ -89,19 +88,21 @@ function Shoe({ x, heel, color, sole }: { x: number; heel: number; color: string
   );
 }
 
-type LegProps = { hip: Point; knee: Point; ankle: Point; footX: number; heel: number; far?: boolean };
+type LegProps = { hip: Point; knee: Point; ankle: Point; footX: number; heel: number; lift?: number; far?: boolean };
 
-function Leg({ hip, knee, ankle, footX, heel, far }: LegProps) {
+function Leg({ hip, knee, ankle, footX, heel, lift = 0, far }: LegProps) {
   const color = far ? COLOR.leggingsFar : COLOR.leggings;
   return (
     <>
       <path d={limb(knee, ankle, 7, 6.5)} fill={far ? COLOR.skinFar : COLOR.skin} />
-      <Shoe
-        x={footX}
-        heel={heel}
-        color={far ? COLOR.shoeFar : COLOR.shoe}
-        sole={far ? COLOR.soleFar : COLOR.sole}
-      />
+      <g transform={`translate(${n(-lift * 0.6)} ${n(-lift)})`}>
+        <Shoe
+          x={footX}
+          heel={heel}
+          color={far ? COLOR.shoeFar : COLOR.shoe}
+          sole={far ? COLOR.soleFar : COLOR.sole}
+        />
+      </g>
       <path
         d={shape(knee, ankle, [
           [-7, 11], [8, 12.6], [22, 11], [40, 9], [61, 7.5], [61, -7], [44, -10], [24, -15], [6, -12],
@@ -224,15 +225,15 @@ function Backpack({ at, held }: { at: Point; held: "hanging" | "between" }) {
 }
 
 /** What each move happens at, drawn behind her or in front of her. */
-function Props({ move, easier }: { move: MoveId; easier: boolean }) {
+function Props({ move, easier }: { move: PoseId; easier: boolean }) {
   if (move === "counterPushUp") return easier ? <Wall x={266} /> : <Counter x={254} />;
-  if (move === "heelRaise") return <Counter x={186} />;
+  if (move === "heelRaise" || move === "oneLegStand") return <Counter x={186} />;
   if (move === "supportedRow") return <Chair x={152} />;
   return <Chair cushion={easier && move === "chairStand"} />;
 }
 
 type FigureProps = {
-  move: MoveId;
+  move: PoseId;
   position: number;
   equipment?: Equipment;
   easier?: boolean;
@@ -242,7 +243,7 @@ type FigureProps = {
 export function Figure({ move, position, equipment = "bottles", easier = false, mirrored = false }: FigureProps) {
   const scene = SCENES[move];
   const t = position * position * (3 - 2 * position);
-  const { hip, lean, hand, farHand, heel = 0 } = scene.pose(t, easier);
+  const { hip, lean, hand, farHand, heel = 0, lift = 0 } = scene.pose(t, easier);
   const footX = move === "counterPushUp" && easier ? 116 : scene.ankleX;
 
   const [sin, cos] = [Math.sin(radians(lean)), Math.cos(radians(lean))];
@@ -252,7 +253,7 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
   const elbow = bend(shoulder, hand, UPPER_ARM, FOREARM, 1);
 
   const farHip = shift(hip, 5, -2);
-  const farAnkle = shift(ankle, 10, -3);
+  const farAnkle = shift(ankle, 10 - lift * 0.6, -3 - lift);
   const farKnee = bend(farHip, farAnkle, THIGH, SHIN, -1);
   const farShoulder = shift(shoulder, 5, 1);
   const farHandAt = farHand ?? shift(hand, 7, -3);
@@ -279,7 +280,7 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
       <g transform={mirrored ? `translate(${2 * left + width} 0) scale(-1 1)` : undefined}>
         {!farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
         {Weight && move === "standAndPress" && <Weight at={farHandAt} />}
-        <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} far />
+        <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} lift={lift} far />
         <Props move={move} easier={easier} />
         {farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
 

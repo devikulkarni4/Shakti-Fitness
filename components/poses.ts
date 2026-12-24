@@ -3,6 +3,9 @@
 
 import type { MoveId } from "../lib/workout-clock";
 
+/** The five moves, and the balance part of the strength check. */
+export type PoseId = MoveId | "oneLegStand";
+
 export type Point = [x: number, y: number];
 export type Muscle =
   | "quads" | "glutes" | "hams" | "core" | "chest" | "triceps" | "shoulders" | "back" | "biceps" | "calves";
@@ -16,6 +19,8 @@ export type Pose = {
   farHand?: Point;
   /** Degrees the heels are lifted. */
   heel?: number;
+  /** How far the far foot is off the floor. */
+  lift?: number;
 };
 
 export type Scene = {
@@ -85,7 +90,14 @@ function plank(ankleX: number, lean: number, heel: number) {
   return { hip, lean, heel };
 }
 
-export const SCENES: Record<MoveId, Scene> = {
+export const SCENES: Record<PoseId, Scene> = {
+  oneLegStand: {
+    ankleX: 140,
+    view: [58, 8, 250, 334],
+    hardest: ["glutes"],
+    helping: ["core", "calves"],
+    pose: (t) => ({ hip: [141, 169], lean: 1, hand: [195, COUNTER_TOP - 5 - 16 * t], lift: 46 * t }),
+  },
   chairStand: {
     ankleX: 196,
     view: [58, 8, 224, 334],
