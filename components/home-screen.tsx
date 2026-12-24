@@ -20,8 +20,8 @@ function PlanRow({ plan, onCancel }: { plan: keyof typeof PLANS; onCancel: () =>
   }, [asking]);
   if (!asking) {
     return (
-      <div className="row">
-        <p><b>Plus, {PLANS[plan].name.toLowerCase()}</b> Demo, nothing is charged</p>
+      <div className="ends">
+        <p><b>Plus, {PLANS[plan].name.toLowerCase()}</b> <span className="minor">Demo, nothing is charged</span></p>
         <button ref={cancel} type="button" className="quiet" onClick={() => setAsking(true)}>Cancel Plus</button>
       </div>
     );
@@ -30,8 +30,8 @@ function PlanRow({ plan, onCancel }: { plan: keyof typeof PLANS; onCancel: () =>
     <div className="cancel" role="group" aria-label="Cancel Plus">
       <p><b>Cancel Plus?</b> You keep your score and the free plan.</p>
       <div className="actions">
-        <button type="button" className="secondary" onClick={onCancel}>Yes, cancel</button>
-        <button type="button" className="secondary" autoFocus onClick={() => setAsking(false)}>Keep Plus</button>
+        <button type="button" className="secondary filled" onClick={onCancel}>Yes, cancel</button>
+        <button type="button" className="secondary filled" autoFocus onClick={() => setAsking(false)}>Keep Plus</button>
       </div>
     </div>
   );
@@ -56,56 +56,35 @@ export function HomeScreen() {
     <main className="score">
       <section className="total">
         <h1 ref={heading} tabIndex={-1}>Your week</h1>
-        <div className="hero card">
-          <div>
-            <p className="huge">
-              <b className="spoken">{workoutsDone > WEEKLY_GOAL ? workoutsDone : `${workoutsDone} of ${WEEKLY_GOAL}`}</b>
-              <b aria-hidden="true">{workoutsDone}</b>
-              {workoutsDone <= WEEKLY_GOAL && <span aria-hidden="true">/{WEEKLY_GOAL}</span>}
-            </p>
-            <p><b>Workouts this week.</b> {goalMet ? "That's your goal for the week." : "Miss a day? Nothing resets."}</p>
-          </div>
-          <Figure move="chairStand" position={1} alone />
-        </div>
+        <p className="soft">
+          {goalMet
+            ? `${workoutsDone} workouts done. That's your goal for the week.`
+            : `${workoutsDone} of ${WEEKLY_GOAL} workouts. Miss a day? Nothing resets.`}
+        </p>
+        <i className="bar"><i style={{ width: `${Math.min(1, workoutsDone / WEEKLY_GOAL) * 100}%` }} /></i>
       </section>
 
       <section className="details">
-        <div className="focus-card card">
+        <div className="workout-card card">
           <Figure move={score ? AREAS[score.focus].move : "chairStand"} position={score ? 1 : 0.6} />
-          <p>
-            <span>Next workout</span>
-            <b>{ROUTINES[plus ? journey.routine : "standard"].name}, {minutesOf(nextWorkout(journey))} min</b>
-            {tuned ? "Your own reps and breaks." : "Two rounds, at your pace."}
-          </p>
+          <h2>{ROUTINES[plus ? journey.routine : "standard"].name}</h2>
+          <p className="minor">{minutesOf(nextWorkout(journey))} min{tuned && ", your own reps and breaks"}</p>
+          <Link className="primary" href={workoutPath(journey)}>Start workout</Link>
         </div>
-        <Link className="primary" href={workoutPath(journey)}>Start workout</Link>
 
-        <div className="rows card">
-          <div className="row">
-            {score ? (
-              <p>
-                <b>Strength score {score.total}{sample && " (sample)"}</b>{" "}
-                {plus ? "Test again any time" : recheckUsed ? "Next free test in 4 weeks" : "Your starting line"}
-              </p>
-            ) : (
-              <p><b>Strength test</b> Find your starting point</p>
-            )}
-            <Link className="quiet" href={score && !plus ? "/score" : testPath(journey)}>
-              {score && !plus ? "See result" : score ? "Test again" : "Start test"}
-            </Link>
-          </div>
-          {plan === "free" ? (
-            <div className="row">
-              <p><b>Free plan</b> The standard workout, no limit</p>
-              <Link className="quiet" href="/plans">See Plus</Link>
-            </div>
-          ) : (
-            <PlanRow plan={plan} onCancel={cancelPlus} />
-          )}
-          <div className="row">
-            <p><b>Give Shakti</b> 12 weeks for someone you love</p>
-            <Link className="quiet" href="/gift">Give</Link>
-          </div>
+        <Link className="row" href={score && !plus ? "/score" : testPath(journey)}>
+          <span>
+            {score ? "Strength score" : "Strength test"}
+            {score && !plus && recheckUsed && <span className="minor block">Next free test in 4 weeks</span>}
+          </span>
+          <span className="minor">
+            {score ? <><strong>{score.total}</strong>{sample && " sample"}{plus && ", test again"}</> : "Find your starting point"}
+          </span>
+        </Link>
+        {plan !== "free" && <PlanRow plan={plan} onCancel={cancelPlus} />}
+        <div className="ends">
+          {plan === "free" && <Link className="quiet minor" href="/plans">Free plan. See Plus</Link>}
+          <Link className="quiet minor" href="/gift">Give Shakti</Link>
         </div>
       </section>
     </main>

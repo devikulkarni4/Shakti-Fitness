@@ -104,7 +104,23 @@ export function PlansScreen() {
     <main className="step plans">
       <h1 ref={heading} tabIndex={-1}>12 weeks with Plus</h1>
       <PlusPlan focus={focus} />
-      <div className="compared card"><table>
+      <div className="prices" role="group" aria-label="Choose a plan">
+        {(["twelveWeeks", "monthly"] as const).map((id) => (
+          <button key={id} type="button" aria-pressed={plan === id} onClick={() => setPlan(id)}>
+            <span>{PLANS[id].name}</span>
+            <b>{PLANS[id].price}</b>
+            <span className="minor">{PLANS[id].trial ? `${TRIAL_DAYS} days free first` : "Pay today"}</span>
+          </button>
+        ))}
+      </div>
+      <Terms plan={plan} today={today} />
+      <button type="button" className="primary" onClick={() => setStage("pay")}>
+        {PLANS[plan].trial ? `Start ${TRIAL_DAYS} days free` : `Pay ${price} a month`}
+      </button>
+      <Link className="secondary filled" href="/home" onClick={() => updateJourney({ plan: "free" })}>
+        Stay on the free plan
+      </Link>
+      <div className="compared"><table>
         <thead>
           <tr><td /><th scope="col">Free</th><th scope="col">Plus</th></tr>
         </thead>
@@ -118,23 +134,7 @@ export function PlansScreen() {
           ))}
         </tbody>
       </table></div>
-      <div className="prices" role="group" aria-label="Choose a plan">
-        {(["twelveWeeks", "monthly"] as const).map((id) => (
-          <button key={id} type="button" aria-pressed={plan === id} onClick={() => setPlan(id)}>
-            <span>{PLANS[id].name}</span>
-            <b>{PLANS[id].price}</b>
-            <span>{PLANS[id].trial ? `${TRIAL_DAYS} days free first` : "Pay today"}</span>
-          </button>
-        ))}
-      </div>
-      <Terms plan={plan} today={today} />
-      <button type="button" className="primary" onClick={() => setStage("pay")}>
-        {PLANS[plan].trial ? `Start ${TRIAL_DAYS} days free` : `Pay ${price} a month`}
-      </button>
-      <Link className="secondary" href="/home" onClick={() => updateJourney({ plan: "free" })}>
-        Stay on the free plan
-      </Link>
-      <Link className="quiet" href="/gift">Give 12 weeks as a gift</Link>
+      <Link className="quiet minor" href="/gift">Give 12 weeks as a gift</Link>
     </main>
   );
 }

@@ -14,27 +14,31 @@ export function EquipmentPicker() {
   const router = useRouter();
   if (!journey) return <main className="step" />;
   const chosen = journey.equipment;
+  const track = TRACKS.find(({ id }) => id === journey.track)!;
   return (
     <main className="step">
       <button type="button" className="round-button" aria-label="Back" onClick={() => router.back()}><Icon name="back" /></button>
       <h1>What will you lift?</h1>
-      <div className="preview card"><Figure move="supportedRow" position={0.55} equipment={chosen} /></div>
+      <div className="preview"><Figure move="supportedRow" position={0.55} equipment={chosen} /></div>
       <div className="options" role="group" aria-label="What will you lift?">
         {EQUIPMENT.map(({ id, name, note }) => (
           <button key={id} type="button" aria-pressed={chosen === id} onClick={() => updateJourney({ equipment: id })}>
+            <span><b>{name}</b> <span className="minor">{note}</span></span>
             <i aria-hidden="true" />
-            <span><b>{name}</b> {note}</span>
           </button>
         ))}
       </div>
-      <p className="soft">You&apos;ll also need a sturdy chair against a wall, and a counter.</p>
-      <Choices
-        question="What will you hear?"
-        options={TRACKS.map(({ id, name }) => [id, name] as const)}
-        chosen={journey.track}
-        onChoose={(track) => updateJourney({ track })}
-      />
-      <p className="soft" aria-live="polite">{TRACKS.find(({ id }) => id === journey.track)!.note}</p>
+      <p className="minor">You&apos;ll also need a sturdy chair against a wall, and a counter.</p>
+      <details className="more">
+        <summary><b>Sound</b><span className="minor">{track.name}</span></summary>
+        <Choices
+          question="What will you hear?"
+          options={TRACKS.map(({ id, name }) => [id, name] as const)}
+          chosen={journey.track}
+          onChoose={(id) => updateJourney({ track: id })}
+        />
+        <p className="minor" aria-live="polite">{track.note}</p>
+      </details>
       <Link className="primary" href="/workout">Continue</Link>
     </main>
   );

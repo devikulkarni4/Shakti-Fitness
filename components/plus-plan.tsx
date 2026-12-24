@@ -6,10 +6,10 @@ import type { Area } from "../lib/strength-score";
 export function PlusPlan({ focus }: { focus: Area | null }) {
   return (
     <section className="plus-plan" aria-label="Sample Plus plan">
-      <h2>
-        {focus ? `Built for your focus: ${AREAS[focus].name.toLowerCase()}` : "Built from your strength test"}{" "}
+      <div className="heading">
+        <h2>{focus ? `Built for your focus: ${AREAS[focus].name.toLowerCase()}` : "Built from your strength test"}</h2>
         <span className="tag">Sample</span>
-      </h2>
+      </div>
       <ol>
         {PLUS_PLAN[focus ?? "legs"].map(({ reps, what }, i) => (
           <li key={PLUS_WEEKS[i]}>

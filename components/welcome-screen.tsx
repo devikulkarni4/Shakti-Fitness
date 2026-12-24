@@ -15,23 +15,19 @@ const SHOWN: Shown[] = [
 export function WelcomeScreen() {
   return (
     <main className="welcome">
+      <header className="ends">
+        <p className="brand">Shakti</p>
+        <Link className="quiet" href="/signin">Sign in</Link>
+      </header>
       <Demo shown={SHOWN} />
       <div className="promise">
-        <p className="brand">Shakti</p>
         <h1>Know your strength. Then build it.</h1>
-        <p>
-          For women in midlife and beyond. A five-minute test, then guided workouts at home. No
-          camera.
-        </p>
+        <p className="soft">A five-minute test for women in midlife and beyond.</p>
         <Link className="primary" href="/about" onClick={() => updateJourney({ start: "test" })}>Test my strength</Link>
         <Link className="secondary" href="/health" onClick={() => updateJourney({ start: "workout" })}>
           Start a free workout
         </Link>
-        <p className="links">
-          <Link className="quiet" href="/explore">See every move</Link>
-          <Link className="quiet" href="/signin">Sign in</Link>
-        </p>
-        <p className="price">Free to start. Plus is $24.99 every 12 weeks.</p>
+        <p className="minor">Free to start. Plus is $24.99 every 12 weeks.</p>
       </div>
     </main>
   );

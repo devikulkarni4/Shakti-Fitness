@@ -46,7 +46,7 @@ function OpenPlan({ journey }: { journey: Journey }) {
     <>
       <main className="step">
         <h1>{fixed ? "Your plan" : "Make it yours"}</h1>
-        <p>
+        <p className="soft">
           {draft.focus
             ? `Two extra reps for your focus: ${AREAS[draft.focus].name.toLowerCase()}. `
             : check ? "" : "Take the strength test first and we'll add extra where you need it. "}
@@ -58,14 +58,17 @@ function OpenPlan({ journey }: { journey: Journey }) {
             <Choices question="Breaks" options={RESTS} chosen={draft.rest} onChoose={(rest) => setDraft({ ...draft, rest })} />
           </>
         )}
-        <div className="practiced card">
-          <h2>Two rounds, about {minutesOf(sets)} minutes</h2>
+        <details className="more card" open={fixed}>
+          <summary>
+            <span><b>About {minutesOf(sets)} minutes</b><span className="minor">{firstRound.length} moves, two rounds</span></span>
+            <span className="minor">See moves</span>
+          </summary>
           <ul className="reps-list">
             {firstRound.map(({ move, reps, easier }) => (
               <li key={move}><span>{MOVE_GUIDE[move].name}{easier && ", easier"}</span><b>{reps} reps</b></li>
             ))}
           </ul>
-        </div>
+        </details>
         {fixed ? (
           <>
             <Link className="primary" href={workoutPath(journey)}>Start my workout</Link>

@@ -25,24 +25,12 @@ const COLOR = {
   weight: "#8c6f93",
   pack: "#5fa3a8",
   packDark: "#427f86",
-  counter: "#e6cbd6",
-  counterTop: "#a8789a",
+  counter: "#e4dfe2",
+  counterDoor: "#d6cfd3",
+  counterTop: "#a3989e",
 };
 
-export const MUSCLE = { hardest: "#ff4f79", helping: "#ffb765", edge: "#35102b" };
-
-const NAMES: Partial<Record<Muscle, string>> = {
-  quads: "Front thighs",
-  glutes: "Buttocks",
-  calves: "Calves",
-  chest: "Chest",
-  back: "Upper back",
-  triceps: "Back of arms",
-  shoulders: "Shoulders",
-};
-
-/** The picture when she stands alone. */
-const ALONE = [150, 6, 84, 330];
+export const MUSCLE = { hardest: "#ff4f79", helping: "#ffb765" };
 
 /** Where a knee or elbow sits between two joints. `side` picks which way it bends. */
 function bend(from: Point, to: Point, a: number, b: number, side: 1 | -1): Point {
@@ -198,15 +186,15 @@ function Chair({ x = 0, cushion = false }: { x?: number; cushion?: boolean }) {
 function Counter({ x }: { x: number }) {
   return (
     <>
-      <rect x={x + 8} y={COUNTER_TOP} width={400} height={FLOOR - COUNTER_TOP} fill={COLOR.counter} />
-      <rect x={x + 30} y={COUNTER_TOP + 26} width={60} height={FLOOR - COUNTER_TOP - 44} rx={5} fill="#d8b5c4" />
-      <rect x={x} y={COUNTER_TOP} width={408} height={10} rx={3} fill={COLOR.counterTop} />
+      <rect x={x + 8} y={COUNTER_TOP} width={106} height={FLOOR - COUNTER_TOP} fill={COLOR.counter} />
+      <rect x={x + 30} y={COUNTER_TOP + 26} width={62} height={FLOOR - COUNTER_TOP - 44} rx={5} fill={COLOR.counterDoor} />
+      <rect x={x} y={COUNTER_TOP} width={122} height={10} rx={3} fill={COLOR.counterTop} />
     </>
   );
 }
 
 const Wall = ({ x }: { x: number }) => (
-  <rect x={x} y={-400} width={600} height={FLOOR + 400} fill={COLOR.counter} />
+  <rect x={x} y={20} width={16} height={FLOOR - 20} rx={3} fill={COLOR.counter} />
 );
 
 function Bottle({ at }: { at: Point }) {
@@ -239,6 +227,11 @@ function Backpack({ at, held }: { at: Point; held: "hanging" | "between" }) {
   );
 }
 
+/** A soft shadow where something stands. There is no floor line to cut across a card. */
+const Shadow = ({ from, to }: { from: number; to: number }) => (
+  <ellipse cx={(from + to) / 2} cy={FLOOR} rx={(to - from) / 2 + 14} ry={4} fill="#ddd7da" />
+);
+
 /** What each move happens at, drawn behind her or in front of her. */
 function Props({ move, easier }: { move: PoseId; easier: boolean }) {
   if (move === "counterPushUp") return easier ? <Wall x={266} /> : <Counter x={254} />;
@@ -247,19 +240,24 @@ function Props({ move, easier }: { move: PoseId; easier: boolean }) {
   return <Chair cushion={easier && move === "chairStand"} />;
 }
 
+/** The left and right edge of what she is using, where it meets the ground. */
+function propEdges(move: PoseId, easier: boolean): Point {
+  if (move === "counterPushUp") return easier ? [266, 282] : [262, 368];
+  if (move === "heelRaise" || move === "oneLegStand") return [194, 300];
+  return move === "supportedRow" ? [249, 331] : [97, 179];
+}
+
 type FigureProps = {
   move: PoseId;
   position: number;
   equipment?: Equipment;
   easier?: boolean;
   mirrored?: boolean;
-  /** Points a name at each muscle that works hardest. */
-  named?: boolean;
-  /** Just her, without the chair or the floor. */
-  alone?: boolean;
+  /** Lights the muscles she is using. Only where the words beside her name them. */
+  muscles?: boolean;
 };
 
-export function Figure({ move, position, equipment = "bottles", easier = false, mirrored = false, named, alone }: FigureProps) {
+export function Figure({ move, position, equipment = "bottles", easier = false, mirrored = false, muscles = false }: FigureProps) {
   const scene = SCENES[move];
   const t = position * position * (3 - 2 * position);
   const { hip, lean, hand, farHand, heel = 0, lift = 0 } = scene.pose(t, easier);
@@ -282,42 +280,27 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
   const headLean = radians(lean * 0.7);
   const head = shift(neck, 5 + Math.sin(headLean) * 30, -Math.cos(headLean) * 27);
   const chest = shift(hip, sin * 100, -cos * 100);
+  const [propLeft, propRight] = propEdges(move, easier);
 
   const lit = (muscle: Muscle) =>
-    scene.hardest.includes(muscle) ? MUSCLE.hardest : scene.helping.includes(muscle) ? MUSCLE.helping : null;
+    !muscles ? null : scene.hardest.includes(muscle) ? MUSCLE.hardest : scene.helping.includes(muscle) ? MUSCLE.helping : null;
   const paint = (muscle: Muscle, path: string) => {
     const color = lit(muscle);
-    return color && <path d={path} fill={color} stroke={MUSCLE.edge} strokeWidth={1.3} />;
+    return color && <path d={path} fill={color} />;
   };
 
   const lifting = move === "standAndPress" || (move === "supportedRow" && !easier);
   const Weight = { bottles: Bottle, dumbbells: Dumbbell, backpack: null, nothing: null }[equipment];
-  const [left, y, width, height] = alone ? ALONE : scene.view;
-  const across = (x: number) => (mirrored ? 2 * left + width - x : x);
-
-  // The middle of each muscle that can be named.
-  const middles: Partial<Record<Muscle, Point>> = {
-    quads: beside(hip, knee, [42, 10]),
-    glutes: beside(hip, chest, [2, -13], true),
-    calves: beside(knee, ankle, [26, -8]),
-    chest: beside(hip, chest, [66, 12], true),
-    back: beside(hip, chest, [60, -8], true),
-    triceps: beside(shoulder, elbow, [28, -5]),
-    shoulders: shoulder,
-  };
-  const names = named ? (Object.keys(scene.names) as Muscle[]).map((muscle) => ({
-    muscle,
-    from: scene.names[muscle]!,
-    to: middles[muscle]!,
-  })) : [];
-
-  const drawing = (
+  const [left, y, width, height] = scene.view;
+  return (
     <svg className="figure" viewBox={`${left} ${y} ${width} ${height}`} aria-hidden="true">
       <g transform={mirrored ? `translate(${2 * left + width} 0) scale(-1 1)` : undefined}>
+        <Shadow from={propLeft} to={propRight} />
+        <Shadow from={footX - 12} to={footX + 44} />
         {!farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
         {Weight && move === "standAndPress" && <Weight at={farHandAt} />}
         <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} lift={lift} far />
-        {!alone && <Props move={move} easier={easier} />}
+        <Props move={move} easier={easier} />
         {farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
 
         <path
@@ -351,32 +334,8 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
         <Arm shoulder={shoulder} elbow={elbow} hand={hand} />
         {paint("triceps", shape(shoulder, elbow, [[14, -1], [28, 0], [44, -1], [43, -6.5], [28, -9], [14, -8.5]]))}
         {paint("biceps", shape(shoulder, elbow, [[14, 1], [28, 0], [44, 1], [43, 6.5], [28, 9], [14, 8.5]]))}
-        {lit("shoulders") && <circle cx={shoulder[0]} cy={shoulder[1]} r={9} fill={lit("shoulders")!} stroke={MUSCLE.edge} strokeWidth={1.3} />}
+        {lit("shoulders") && <circle cx={shoulder[0]} cy={shoulder[1]} r={9} fill={lit("shoulders")!} />}
       </g>
-      {!alone && <rect x={-2000} y={FLOOR} width={4400} height={12} fill="#f0d5de" />}
-      {names.map(({ muscle, from, to }) => (
-        <line key={muscle} x1={across(from[0])} y1={from[1]} x2={across(to[0])} y2={to[1]} />
-      ))}
     </svg>
-  );
-  if (!named) return drawing;
-
-  // The names are page text, so they keep their size however big she is drawn.
-  const unit = `min(100cqw / ${width}, 100cqh / ${height})`;
-  return (
-    <div className="pointed" aria-hidden="true">
-      {drawing}
-      {names.map(({ muscle, from }) => (
-        <span
-          key={muscle}
-          style={{
-            left: `clamp(4.25rem, 50% + ${across(from[0]) - left - width / 2} * ${unit}, 100% - 4.25rem)`,
-            top: `calc(50% + ${from[1] - y - height / 2} * ${unit})`,
-          }}
-        >
-          {NAMES[muscle]}
-        </span>
-      ))}
-    </div>
   );
 }

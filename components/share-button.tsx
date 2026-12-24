@@ -16,8 +16,8 @@ export function ShareButton({ words }: { words: string }) {
   }
   return (
     <div className="share">
-      <button type="button" className="quiet" onClick={share}>Share my progress</button>
-      <p className="soft" aria-live="polite">{note}</p>
+      <button type="button" className="quiet minor" onClick={share}>Share my progress</button>
+      <p className="minor" aria-live="polite">{note}</p>
     </div>
   );
 }

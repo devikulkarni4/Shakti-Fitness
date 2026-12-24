@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { updateJourney, useJourney } from "../lib/journey";
-import { Figure } from "./figure";
 import { Icon } from "./icons";
 
 export function SignInScreen() {
@@ -13,7 +12,6 @@ export function SignInScreen() {
     <main className="step">
       <Link className="round-button" href="/" aria-label="Back"><Icon name="back" /></Link>
       <h1>Save your result. Get your own plan.</h1>
-      <div className="preview card"><Figure move="chairStand" position={1} /></div>
       <ul className="gets card">
         <li><b>One plan made for you, free</b> Your reps, your breaks, your focus</li>
         <li><b>Your result, kept</b> See how far you&apos;ve come at your next test</li>

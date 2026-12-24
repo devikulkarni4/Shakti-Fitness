@@ -39,11 +39,11 @@ export function ExploreScreen() {
     <>
       <main className="score">
         <section className="total watch">
-          <Demo key={JSON.stringify(chosen)} shown={moves.map((move) => ({ pose: move, startsWith: startOf(move) }))} />
+          <Demo muscles={!routine} key={JSON.stringify(chosen)} shown={moves.map((move) => ({ pose: move, startsWith: startOf(move) }))} />
           <h1 ref={heading} tabIndex={-1}>{routine ? routine.name : guide.name}</h1>
           {"routine" in chosen ? (
             <>
-              <p>{moves.map((move) => MOVE_GUIDE[move].name).join(", ")}. About {minutesOf(ROUTINES[chosen.routine].sets)} minutes.</p>
+              <p className="soft">{moves.length} moves, about {minutesOf(ROUTINES[chosen.routine].sets)} minutes</p>
               {locked ? (
                 <Link className="primary" href="/plans">Unlock with Plus</Link>
               ) : (
@@ -59,8 +59,8 @@ export function ExploreScreen() {
 
         <section className="details">
           {"routine" in chosen && (
-            <div className="practiced card">
-              <h2>All steps {locked && <span className="tag">Locked</span>}</h2>
+            <details className="more card" open={locked}>
+              <summary><b>All steps</b><span className="minor">{locked ? "Locked" : "See moves"}</span></summary>
               <ol className="reps-list">
                 {firstRound(chosen.routine).map(({ move, reps, switchesArms }) => (
                   <li key={move}>
@@ -69,16 +69,17 @@ export function ExploreScreen() {
                   </li>
                 ))}
               </ol>
-              <p>Then once more from the top.</p>
-            </div>
+              <p className="minor">Then once more from the top.</p>
+            </details>
           )}
           <div>
             <h2>Workouts</h2>
             <div className="options">
               {ROUTINE_IDS.map((id) => (
                 <button key={id} type="button" aria-pressed={"routine" in chosen && chosen.routine === id} onClick={() => choose({ routine: id })}>
-                  <span><b>{ROUTINES[id].name}</b> {ROUTINES[id].what}</span>
-                  <span className={ROUTINES[id].free ? "tag free" : "tag"}>{ROUTINES[id].free ? "Free" : "Plus"}</span>
+                  <span><b>{ROUTINES[id].name}</b> <span className="minor">{ROUTINES[id].what}</span></span>
+                  <i aria-hidden="true" />
+                  <span className="tag">{ROUTINES[id].free ? "Free" : "Plus"}</span>
                 </button>
               ))}
             </div>
