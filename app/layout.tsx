@@ -16,11 +16,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <div className="app">
-          {children}
-          <footer className="watermark">
-            © 2026 Devi Kulkarni. Made for 8x&apos;s hiring review only.
-          </footer>
+        <div className="phone">
+          <div className="app">
+            {children}
+            <footer className="watermark">
+              © 2026 Devi Kulkarni. Made for 8x&apos;s hiring review only.
+            </footer>
+          </div>
         </div>
         <ReviewerBar />
       </body>

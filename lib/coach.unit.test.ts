@@ -18,21 +18,23 @@ function hear(track: Track) {
   return { lines, chords };
 }
 
+const isBreak = (line: string) => /^(And rest|Take a breather)\./.test(line);
+
 test("the coach says each move once, where to feel it, and when two are left", () => {
   const { lines } = hear("none");
   expect(lines.slice(0, 4)).toEqual([
-    "Chair stand. Sturdy chair, against a wall.",
+    "Let's start with the chair stand. Sturdy chair, against a wall.",
     "You should feel this in your front thighs and buttocks.",
     "Two more.",
-    "Rest.",
+    "And rest.",
   ]);
-  expect(lines.filter((line) => line.startsWith("Rest."))).toHaveLength(9);
-  expect(lines.filter((line) => line === "Switch arms.")).toHaveLength(2);
-  expect(lines.at(-1)).toBe("That's your workout.");
+  expect(lines.filter(isBreak)).toHaveLength(9);
+  expect(lines.filter((line) => line === "Now switch arms.")).toHaveLength(2);
+  expect(lines.at(-1)).toBe("And that's your workout.");
 });
 
 test.each(["affirmations", "facts"] as const)("%s adds a different line to every break", (track) => {
-  const breaks = hear(track).lines.filter((line) => line.startsWith("Rest. "));
+  const breaks = hear(track).lines.filter(isBreak);
   expect(new Set(breaks).size).toBe(9);
 });
 

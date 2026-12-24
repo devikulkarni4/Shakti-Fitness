@@ -94,7 +94,7 @@ export function ScoreScreen() {
               <li key={part}><b>{part}:</b> {what} {link && <a href={link} target="_blank" rel="noreferrer">See the {part.toLowerCase()} study</a>}</li>
             ))}
           </ul>
-          <p>A draft guide, not a medical test. Needs a physiotherapist&apos;s review.</p>
+          <p>A guide, not a medical test.</p>
         </details>
       </section>
     </main>

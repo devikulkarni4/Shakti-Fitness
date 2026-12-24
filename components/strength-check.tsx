@@ -9,7 +9,7 @@ import { standing, updateJourney, useJourney, workoutPath } from "../lib/journey
 import type { Journey } from "../lib/journey";
 import { allowSound, playTone } from "../lib/sound";
 import type { Tone } from "../lib/sound";
-import { AREAS, counted, SAMPLE_AGE, SAMPLE_CHECK } from "../lib/strength-score";
+import { AREAS, counted } from "../lib/strength-score";
 import type { Area, Check } from "../lib/strength-score";
 import { focusOf } from "../lib/plan";
 import { useFrames } from "../lib/use-frames";
@@ -287,18 +287,6 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
       <button type="button" className="primary" onClick={begin}>Start</button>
       <button type="button" className="secondary" onClick={() => setStage("answer")}>Type my number</button>
       <button type="button" className="quiet" onClick={skip}>Skip this part</button>
-      {index === 0 && (
-        <button
-          type="button"
-          className="quiet reviewer"
-          onClick={() => {
-            updateJourney({ check: SAMPLE_CHECK, age: SAMPLE_AGE, sample: true });
-            router.push("/score");
-          }}
-        >
-          Reviewing? Use a sample result
-        </button>
-      )}
     </main>
   );
 }

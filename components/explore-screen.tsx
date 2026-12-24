@@ -28,7 +28,7 @@ export function ExploreScreen() {
   const choose = (next: Chosen) => {
     setChosen(next);
     heading.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0 });
+    heading.current?.closest("main")?.scrollIntoView();
   };
   const routine = "routine" in chosen ? ROUTINES[chosen.routine] : null;
   const moves = "routine" in chosen ? firstRound(chosen.routine).map((set) => set.move) : [chosen.move];
@@ -94,7 +94,6 @@ export function ExploreScreen() {
               ))}
             </div>
           </div>
-          <p className="review">Drafts. Need a physiotherapist&apos;s review before real use.</p>
         </section>
       </main>
       <TabBar />

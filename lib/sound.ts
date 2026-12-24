@@ -23,6 +23,8 @@ let audio: AudioContext | null = null;
 export function allowSound() {
   audio ??= new AudioContext();
   void audio.resume();
+  // Some browsers only load their voices once asked.
+  if ("speechSynthesis" in window) speechSynthesis.getVoices();
 }
 
 export function playTone(tone: Tone) {
@@ -67,14 +69,37 @@ export function playChord(turn: number, seconds: number) {
   }
 }
 
-/** Says one line in the phone's own voice. Nothing is recorded or sent. */
+type Voice = Pick<SpeechSynthesisVoice, "name" | "voiceURI" | "lang" | "localService">;
+
+/** Warm, clear voices, best first. Natural versions of any voice beat all of these. */
+const WARM = ["ava", "zoe", "allison", "samantha", "susan", "jenny", "aria", "zira"];
+
+/** The most natural American voice on this device. Never one that sends the words away. */
+export function bestVoice<V extends Voice>(voices: V[]): V | null {
+  const points = ({ name, voiceURI }: V) => {
+    const all = `${name} ${voiceURI}`.toLowerCase();
+    const quality = /natural|neural|premium/.test(all) ? 200 : all.includes("enhanced") ? 100 : 0;
+    const warm = WARM.findIndex((known) => all.includes(known));
+    return quality + (warm < 0 ? 0 : WARM.length - warm);
+  };
+  const [best] = voices
+    .filter(({ lang, localService }) => localService && /^en[-_]US/i.test(lang))
+    .sort((a, b) => points(b) - points(a));
+  return best && points(best) > 0 ? best : null;
+}
+
+/** Says one line in the phone's own voice, with a breath between sentences. */
 export function say(line: string) {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  const words = new SpeechSynthesisUtterance(line);
-  words.lang = "en-US";
-  words.rate = 0.95;
-  speechSynthesis.speak(words);
+  const voice = bestVoice(speechSynthesis.getVoices());
+  for (const sentence of line.match(/[^.?!]+[.?!]/g) ?? [line]) {
+    const words = new SpeechSynthesisUtterance(sentence.trim());
+    words.lang = "en-US";
+    words.voice = voice;
+    words.rate = 0.95;
+    speechSynthesis.speak(words);
+  }
 }
 
 /** Stops the voice and the music at once, as when she pauses. */

@@ -31,7 +31,8 @@ export function ReviewerBar() {
 
   return (
     <nav className="reviewers" aria-label="For reviewers">
-      <b>For reviewers</b>
+      <h2>For reviewers</h2>
+      <p>Tap through as a new user, with sound on. Short on time? Tap Result to skip the test with a sample.</p>
       {SCREENS.map(([href, name]) => (
         <Link
           key={href}
@@ -50,6 +51,10 @@ export function ReviewerBar() {
         4× speed {fast ? "on" : "off"}
       </button>
       <Link href="/" onClick={restartJourney}>Start over</Link>
+      <p className="small">
+        Sign-in, payment and gifts are demos. The health questions, exercises and good levels are drafts that need a
+        physiotherapist&apos;s review before real use.
+      </p>
     </nav>
   );
 }

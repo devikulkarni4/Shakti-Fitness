@@ -97,11 +97,13 @@ button {
 
 .app {
   min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
 }
 
-/* Below the app on a phone, along the bottom on a laptop */
+/* Below the app on a phone, beside the framed phone on a laptop */
 
 .reviewers {
   display: flex;
@@ -114,8 +116,18 @@ button {
   font-size: 0.9375rem;
 }
 
-.reviewers b {
+.reviewers h2,
+.reviewers p {
   width: 100%;
+}
+
+.reviewers h2 {
+  font-size: 1.0625rem;
+}
+
+.reviewers .small {
+  padding: 4px 0;
+  font-size: 0.8125rem;
 }
 
 .reviewers a,
@@ -331,12 +343,6 @@ button {
   margin-top: 4px;
 }
 
-.reviewer {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  margin: -8px 0 -6px;
-}
-
 .middle {
   flex: 1;
   display: grid;
@@ -355,7 +361,7 @@ button {
 }
 
 .middle .huge {
-  font-size: min(12rem, 52vw);
+  font-size: min(12rem, 52cqw);
   margin: 24px 0;
 }
 
@@ -445,7 +451,7 @@ button {
 
 .hero .huge {
   margin-bottom: 14px;
-  font-size: min(7rem, 34vw);
+  font-size: min(7rem, 34cqw);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -922,7 +928,7 @@ button {
 }
 
 .order .today dd {
-  font-size: min(2.75rem, 18vw);
+  font-size: min(2.75rem, 18cqw);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1193,12 +1199,6 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-}
-
-.review {
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--ink-soft);
 }
 
 .stopped {
@@ -1519,7 +1519,7 @@ h1:focus {
 
 /* Short phone screens, such as a browser with its bars showing */
 
-@media (max-height: 690px) and (max-width: 799px) {
+@media (max-height: 690px) and (max-width: 599px) {
   .pointed {
     min-height: 140px;
   }
@@ -1580,7 +1580,7 @@ h1:focus {
 
   .hero .huge {
     margin-bottom: 8px;
-    font-size: min(5.5rem, 34vw);
+    font-size: min(5.5rem, 34cqw);
   }
 
   .hero .figure {
@@ -1589,158 +1589,74 @@ h1:focus {
   }
 }
 
-@media (min-width: 1100px) {
+/* On a laptop the app sits inside a phone, and shrinks to fit a short window. */
+@media (min-width: 600px) and (min-height: 480px) {
+  body {
+    --fit: clamp(0.7, tan(atan2(100dvh - 40px, 900px)), 1);
+    min-height: 100dvh;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 20px 64px;
+    padding: 20px;
+    background: #ecd9e1;
+  }
+
+  .phone {
+    position: relative;
+    flex: none;
+    width: calc(440px * var(--fit));
+    height: calc(900px * var(--fit));
+  }
+
+  .phone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/phone.webp") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
   .app {
-    min-height: calc(100dvh - 48px);
+    position: absolute;
+    top: calc(22px * var(--fit));
+    left: calc(23px * var(--fit));
+    width: 394px;
+    height: 856px;
+    min-height: 0;
+    transform: scale(var(--fit));
+    transform-origin: 0 0;
+    container-type: inline-size;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    border-radius: 60px;
+    background: var(--page);
+  }
+
+  /* Keeps the page clear of the camera at the top of the frame. */
+  .app::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: 0 0 52px;
+    background: var(--page);
+  }
+
+  .app > main {
+    flex: 1 0 auto;
+    scroll-margin-top: 52px;
+  }
+
+  .watermark {
+    padding-bottom: 20px;
   }
 
   .reviewers {
-    justify-content: center;
-    min-height: 48px;
-    padding: 0 20px;
-    white-space: nowrap;
-  }
-
-  .reviewers b {
-    width: auto;
-  }
-}
-
-@media (min-width: 800px) {
-  .welcome,
-  .score,
-  .workout {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 48px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 32px 48px 8px;
-  }
-
-  .welcome .demo {
-    margin: 0;
-    padding: 48px 0 0;
-  }
-
-  .brand {
-    top: 58px;
-    left: 76px;
-  }
-
-  .promise,
-  .details,
-  .coach {
-    align-content: center;
-    gap: 18px;
-    padding: 0;
-  }
-
-  .promise {
-    text-align: left;
-  }
-
-  .promise h1 {
-    font-size: 3.5rem;
-    line-height: 1.04;
-    letter-spacing: -0.035em;
-  }
-
-  .promise .price {
-    text-align: center;
-  }
-
-  .total {
-    grid-template-rows: auto 1fr;
-    padding: 0;
-  }
-
-  .total.watch {
-    grid-template-rows: none;
-    align-content: start;
-  }
-
-  .watch .demo {
-    height: 460px;
-  }
-
-  .hero {
-    padding: 32px 48px 0 40px;
-  }
-
-  .hero > div {
-    padding-bottom: 32px;
-  }
-
-  .hero .huge {
-    margin-bottom: 24px;
-    font-size: 13rem;
-  }
-
-  .hero .figure {
-    width: 150px;
-    height: 460px;
-  }
-
-  .step .demo {
-    flex: 0 0 320px;
-  }
-
-  .middle {
-    flex: none;
-  }
-
-  .step {
-    justify-content: center;
-    gap: 16px;
-  }
-
-  .step .primary {
-    margin-top: 8px;
-  }
-
-  .rest {
-    gap: 20px;
-  }
-
-  .break .big {
-    font-size: 10.5rem;
-  }
-
-  .stage header {
-    padding: 0 0 12px;
-  }
-
-  .tabs {
-    justify-content: center;
-  }
-
-  .tabs button {
-    flex: none;
-    padding: 0 18px;
-  }
-
-  .guide {
-    min-height: 5.5rem;
-    font-size: 1.0625rem;
-  }
-
-  .now {
-    gap: 18px;
-    padding: 28px;
-  }
-
-  .now > div:first-child {
-    min-height: 9.5rem;
-  }
-
-  .cue strong {
-    font-size: 2.5rem;
-  }
-
-  .seconds {
-    font-size: 10rem;
+    width: 300px;
+    padding: 24px;
+    border-radius: 24px;
   }
 }
 

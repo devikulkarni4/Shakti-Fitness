@@ -61,18 +61,22 @@ export function breakLine(track: Track, set: GuidedSet, setIndex: number): strin
 export function lineBetween(before: Clock, after: Clock, sets: GuidedSet[], track: Track, equipment: Equipment): string | null {
   const set = sets[after.setIndex];
   const feelIt = MOVE_GUIDE[set.move].hardest.toLowerCase().replace(/, ([^,]*)$/, " and $1");
+  const again = set.round === 2;
   if (after.phase === "ready" && after.repsDone === 0) {
     const justStarted = after.progress > 0 && (before.phase !== "ready" || before.progress === 0);
-    return justStarted ? guideFor(set, equipment).name + ". " + guideFor(set, equipment).setup + "." : null;
+    if (!justStarted) return null;
+    const { name, setup } = guideFor(set, equipment);
+    const opener = after.setIndex === 0 ? "Let's start with" : again ? "Once more," : "Next,";
+    return `${opener} the ${name.toLowerCase()}. ${setup}.`;
   }
   if (after.phase === "rest" && before.phase !== "rest") {
-    return ["Rest.", breakLine(track, set, after.setIndex)].filter(Boolean).join(" ");
+    return [again ? "Take a breather." : "And rest.", breakLine(track, set, after.setIndex)].filter(Boolean).join(" ");
   }
-  if (after.phase === "done" && before.phase !== "done") return "That's your workout.";
+  if (after.phase === "done" && before.phase !== "done") return "And that's your workout.";
   if (after.repsDone === before.repsDone) return null;
-  if (after.phase === "ready") return "Switch arms.";
-  if (after.repsDone === Math.floor(set.reps / 2)) return `You should feel this in your ${feelIt}.`;
-  if (after.repsDone === set.reps - 2) return "Two more.";
+  if (after.phase === "ready") return "Now switch arms.";
+  if (after.repsDone === Math.floor(set.reps / 2)) return again ? `Nice and slow. Think about your ${feelIt}.` : `You should feel this in your ${feelIt}.`;
+  if (after.repsDone === set.reps - 2) return again ? "Last two. Keep breathing." : "Two more.";
   return null;
 }
 

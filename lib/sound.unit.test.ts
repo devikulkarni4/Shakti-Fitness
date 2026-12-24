@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { toneBetween } from "./sound";
+import { bestVoice, toneBetween } from "./sound";
 import type { Tone } from "./sound";
 import { advance, setPaused, startClock } from "./workout-clock";
 import type { GuidedSet } from "./workout-clock";
@@ -31,4 +31,15 @@ test("pausing and carrying on make no sound", () => {
   const paused = setPaused(moving, true);
   expect(toneBetween(moving, paused, oneRep)).toBeNull();
   expect(toneBetween(paused, moving, oneRep)).toBeNull();
+});
+
+const voice = (name: string, localService = true, lang = "en-US") => ({ name, voiceURI: name, lang, localService });
+
+test.each([
+  ["a premium voice beats a basic one", [voice("Samantha"), voice("Zoe (Premium)")], "Zoe (Premium)"],
+  ["a warm voice beats a novelty one", [voice("Bells"), voice("Samantha")], "Samantha"],
+  ["a voice that sends the words away is never used", [voice("Aria Online (Natural)", false), voice("Samantha")], "Samantha"],
+  ["nothing it knows leaves the choice to the phone", [voice("Zarvox"), voice("Karen", true, "en-AU")], undefined],
+])("%s", (_, voices, expected) => {
+  expect(bestVoice(voices)?.name).toBe(expected);
 });

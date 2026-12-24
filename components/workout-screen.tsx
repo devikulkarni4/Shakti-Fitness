@@ -292,7 +292,6 @@ function Workout({ journey }: { journey: Journey }) {
             This hurts
           </button>
         </div>
-        <p className="review">Exercises need a physiotherapist&apos;s review before real use.</p>
       </section>
     </main>
   );
