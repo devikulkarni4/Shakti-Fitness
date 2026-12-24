@@ -29,7 +29,7 @@ const COLOR = {
   counterTop: "#a8789a",
 };
 
-export const MUSCLE = { hardest: "#ff4f79", helping: "#ffb765" };
+export const MUSCLE = { hardest: "#ff4f79", helping: "#ffb765", edge: "#35102b" };
 
 /** Where a knee or elbow sits between two joints. `side` picks which way it bends. */
 function bend(from: Point, to: Point, a: number, b: number, side: 1 | -1): Point {
@@ -268,7 +268,7 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
     scene.hardest.includes(muscle) ? MUSCLE.hardest : scene.helping.includes(muscle) ? MUSCLE.helping : null;
   const paint = (muscle: Muscle, path: string) => {
     const color = lit(muscle);
-    return color && <path d={path} fill={color} />;
+    return color && <path d={path} fill={color} stroke={MUSCLE.edge} strokeWidth={1.3} />;
   };
 
   const lifting = move === "standAndPress" || (move === "supportedRow" && !easier);
@@ -315,7 +315,7 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
         <Arm shoulder={shoulder} elbow={elbow} hand={hand} />
         {paint("triceps", shape(shoulder, elbow, [[14, -1], [28, 0], [44, -1], [43, -6.5], [28, -9], [14, -8.5]]))}
         {paint("biceps", shape(shoulder, elbow, [[14, 1], [28, 0], [44, 1], [43, 6.5], [28, 9], [14, 8.5]]))}
-        {lit("shoulders") && <circle cx={shoulder[0]} cy={shoulder[1]} r={9} fill={lit("shoulders")!} />}
+        {lit("shoulders") && <circle cx={shoulder[0]} cy={shoulder[1]} r={9} fill={lit("shoulders")!} stroke={MUSCLE.edge} strokeWidth={1.3} />}
       </g>
       <rect x={-2000} y={FLOOR} width={4400} height={12} fill="#f0d5de" />
     </svg>

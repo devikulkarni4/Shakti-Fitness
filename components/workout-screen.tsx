@@ -18,6 +18,7 @@ import { Figure, MUSCLE } from "./figure";
 import { FinishedScreen } from "./finished-screen";
 import { LockedScreen } from "./locked-screen";
 import { RestScreen } from "./rest-screen";
+import { SoundButton } from "./sound-button";
 import { StoppedScreen } from "./stopped-screen";
 
 const PACES: Pace[] = ["slow", "steady", "brisk"];
@@ -79,12 +80,11 @@ function Leaving({ onStay }: { onStay: () => void }) {
   );
 }
 
-function Workout({ journey: { equipment, check, plan, workoutsDone, speed } }: { journey: Journey }) {
+function Workout({ journey: { equipment, check, plan, workoutsDone, speed, sound } }: { journey: Journey }) {
   const [session, setSession] = useState(() => newSession(workoutFor(check)));
   const [hurts, setHurts] = useState(false);
   const [hurtToday, setHurtToday] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [sound, setSound] = useState(true);
   const [tab, setTab] = useState<Tab>("Muscles");
   const stillPoses = usePrefersStillPoses();
 
@@ -189,6 +189,11 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed } }: {
   else if (breath) hint = `Breathe ${breath}`;
   else if (otherArm) hint = "Same move, other side";
 
+  // The tones already mark each rep, so a screen reader speaks every cue only
+  // when the sound is off. Otherwise it would never stop talking.
+  const betweenReps = clock.paused || clock.phase === "ready";
+  const spoken = betweenReps ? `${cue}. ${hint}` : sound ? "" : cue;
+
   return (
     <main className="workout">
       <section className="stage" aria-label="Demonstration">
@@ -197,16 +202,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed } }: {
             <h1 ref={heading} tabIndex={-1}>{guide.name}</h1>
             <p>{placeInWorkout(sets, clock.setIndex)}</p>
           </div>
-          <button
-            type="button"
-            aria-pressed={sound}
-            onClick={() => {
-              allowSound();
-              setSound(!sound);
-            }}
-          >
-            Sound {sound ? "on" : "off"}
-          </button>
+          <SoundButton sound={sound} />
           {notStarted && clock.setIndex === 0 ? (
             <Link href="/home">Close</Link>
           ) : (
@@ -241,7 +237,8 @@ function Workout({ journey: { equipment, check, plan, workoutsDone, speed } }: {
       </section>
 
       <section className="coach">
-        <div className="cue" aria-live="polite">
+        <p className="spoken" aria-live="polite">{spoken}</p>
+        <div className="cue">
           <strong>{cue}</strong>
           <span>{hint}</span>
         </div>

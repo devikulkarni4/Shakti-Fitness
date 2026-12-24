@@ -14,6 +14,7 @@ import { Demo } from "./demo";
 import type { Shown } from "./demo";
 import { LockedScreen } from "./locked-screen";
 import { SafetyStop } from "./safety-stop";
+import { SoundButton } from "./sound-button";
 
 type Part = {
   area: Area;
@@ -48,7 +49,7 @@ const PARTS: Part[] = [
     area: "balance",
     title: "Stand on one leg",
     shown: { pose: "oneLegStand" },
-    how: ["Stand at the counter, phone on top.", "Lift one foot. Hold on any time you need to.", "Tap when your foot comes down or you hold on."],
+    how: ["Stand at the counter, phone on top.", "Lift one foot, hands just above the counter.", "Foot down or hand down? Tap to stop."],
     seconds: { from: "zero", length: 30 },
     doing: { cue: "Lift one foot", hint: "Look at one spot ahead", stop: "Foot down" },
     question: "",
@@ -62,10 +63,10 @@ type Stage = "intro" | "doing" | "answer" | "result" | "hurts";
 
 export function StrengthCheck() {
   const journey = useJourney();
-  return journey ? <OpenCheck locked={standing(journey).recheckUsed} /> : <main className="step" />;
+  return journey ? <OpenCheck locked={standing(journey).recheckUsed} sound={journey.sound} /> : <main className="step" />;
 }
 
-function OpenCheck({ locked }: { locked: boolean }) {
+function OpenCheck({ locked, sound }: { locked: boolean; sound: boolean }) {
   // Decided as she arrives, so finishing a check never locks the screen she is on.
   const [lockedOnArrival] = useState(locked);
   const router = useRouter();
@@ -74,7 +75,6 @@ function OpenCheck({ locked }: { locked: boolean }) {
   const [elapsed, setElapsed] = useState(0);
   // Kept beside the state so a slow phone never loses a moment between frames.
   const time = useRef(0);
-  const [sound, setSound] = useState(true);
   const [check, setCheck] = useState<Check>({ legs: null, push: null, balance: null });
 
   const part = PARTS[index];
@@ -178,12 +178,10 @@ function OpenCheck({ locked }: { locked: boolean }) {
       <main className="step doing">
         <div className="ends">
           <button type="button" className="quiet" onClick={() => setStage("intro")}>Stop and go back</button>
-          <button type="button" className="quiet" onClick={() => setSound(!sound)}>
-            Sound {sound ? "on" : "off"}
-          </button>
+          <SoundButton sound={sound} />
         </div>
         <div className="middle">
-          <h1 ref={heading} tabIndex={-1}>{gettingReady ? "Get ready" : doing.cue}</h1>
+          <h1 ref={heading} tabIndex={-1} aria-live="polite">{gettingReady ? "Get ready" : doing.cue}</h1>
           <p>{doing.hint}</p>
           {seconds && <p className="huge">{shownSeconds}<span>seconds</span></p>}
         </div>
@@ -241,6 +239,7 @@ function OpenCheck({ locked }: { locked: boolean }) {
 
   return (
     <main className="step">
+      <div className="ends">
       {index === 0 ? (
         <Link className="quiet" href="/equipment">Back</Link>
       ) : (
@@ -248,6 +247,8 @@ function OpenCheck({ locked }: { locked: boolean }) {
           Back
         </button>
       )}
+      <SoundButton sound={sound} />
+      </div>
       <div>
         <p className="soft">Strength check, part {index + 1} of {PARTS.length}</p>
         <h1 ref={heading} tabIndex={-1}>{part.title}</h1>

@@ -3,6 +3,8 @@
   --background: #fffafb;
   --stage: #fbf0f4;
   --line: #ecd9e1;
+  /* Borders of things she can tap. At least 3 to 1 on every background. */
+  --control: #a07a90;
   --ink: #35102b;
   --ink-soft: #6d4a60;
   --plum: #5b2a4c;
@@ -16,7 +18,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--ink);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.4;
 }
 
@@ -39,6 +41,12 @@ button {
 :focus-visible {
   outline: 3px solid var(--plum);
   outline-offset: 3px;
+}
+
+/* These sit against an edge that would cut the ring off. */
+.stage :focus-visible,
+.demo :focus-visible {
+  outline-offset: -3px;
 }
 
 .primary {
@@ -86,7 +94,7 @@ a.secondary {
   padding: 8px 20px;
   background: var(--ink);
   color: #fff;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .reviewers b {
@@ -120,7 +128,7 @@ a.secondary {
 .watermark {
   padding: 8px 12px;
   text-align: center;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
@@ -134,7 +142,7 @@ a.secondary {
   padding: 0;
   border: 0;
   background: none;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink-soft);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -173,13 +181,13 @@ a.secondary {
 }
 
 .brand {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 900;
   color: var(--plum);
 }
 
 .promise h1 {
-  font-size: 40px;
+  font-size: 2.5rem;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -192,7 +200,7 @@ a.secondary {
 
 .price {
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink-soft);
 }
 
@@ -214,7 +222,7 @@ a.secondary {
 }
 
 .step h1 {
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -247,11 +255,11 @@ a.secondary {
   gap: 14px;
   min-height: 60px;
   padding: 8px 14px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control);
   border-radius: 16px;
   background: #fff;
   text-align: left;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.3;
 }
 
@@ -323,7 +331,7 @@ a.secondary {
 }
 
 .huge {
-  font-size: 208px;
+  font-size: 13rem;
   font-weight: 900;
   line-height: 0.85;
   letter-spacing: -0.05em;
@@ -338,7 +346,7 @@ a.secondary {
 .huge span {
   display: block;
   margin-top: 16px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
@@ -354,10 +362,10 @@ a.secondary {
 .counts button {
   min-height: 60px;
   padding: 0;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control);
   border-radius: 14px;
   background: #fff;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 700;
 }
 
@@ -386,12 +394,12 @@ a.secondary {
 }
 
 .total h1 {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
 }
 
 .total .huge {
-  font-size: 150px;
+  font-size: 9.375rem;
 }
 
 .total .huge span {
@@ -404,7 +412,7 @@ a.secondary {
   border-radius: 99px;
   background: var(--plum);
   color: #fff;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .spoken {
@@ -474,19 +482,19 @@ a.secondary {
 
 .focus-card p {
   padding: 6px 14px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.3;
 }
 
 .focus-card span {
   display: block;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--ink-soft);
 }
 
 .focus-card b {
   display: block;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .details .quiet {
@@ -496,7 +504,7 @@ a.secondary {
 /* Finish */
 
 .details h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
@@ -514,11 +522,11 @@ a.secondary {
 
 .practiced b {
   display: block;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .practiced span {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--ink-soft);
 }
 
@@ -542,14 +550,14 @@ a.secondary {
 }
 
 .row p {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.3;
   color: var(--ink-soft);
 }
 
 .row b {
   display: block;
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--ink);
 }
 
@@ -579,7 +587,7 @@ a.secondary {
 
 .weeks {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
   gap: 8px;
   margin: 6px 0;
   padding: 0;
@@ -591,13 +599,13 @@ a.secondary {
   border-radius: 12px;
   background: var(--stage);
   text-align: center;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--ink-soft);
 }
 
 .weeks b {
   display: block;
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 900;
   line-height: 1.05;
   color: var(--ink);
@@ -605,7 +613,7 @@ a.secondary {
 
 .limit {
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink-soft);
 }
 
@@ -620,14 +628,14 @@ a.secondary {
 }
 
 .plus-plan h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
 .plus-plan .tag {
   margin-left: 4px;
   padding: 1px 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .plus-plan ol {
@@ -643,7 +651,7 @@ a.secondary {
   padding: 8px 10px;
   border-radius: 14px;
   background: var(--stage);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.2;
 }
 
@@ -654,7 +662,7 @@ a.secondary {
 
 .plus-plan li b {
   display: block;
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -668,13 +676,13 @@ a.secondary {
 
 .step.plans > h1 {
   margin-top: 8px;
-  font-size: 32px;
+  font-size: 2rem;
 }
 
 .plans table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.25;
 }
 
@@ -700,8 +708,7 @@ a.secondary {
 .plans tbody td {
   width: 72px;
   text-align: center;
-  font-size: 15px;
-  white-space: nowrap;
+  font-size: 0.9375rem;
 }
 
 .plans tr > :last-child {
@@ -729,18 +736,18 @@ a.secondary {
 
 .prices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: 8px;
 }
 
 .prices button {
   display: grid;
   padding: 8px 14px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control);
   border-radius: 16px;
   background: #fff;
   text-align: left;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.25;
 }
 
@@ -751,7 +758,7 @@ a.secondary {
 }
 
 .prices b {
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -762,7 +769,7 @@ a.secondary {
 }
 
 .terms {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.3;
 }
 
@@ -798,7 +805,7 @@ a.secondary {
 }
 
 .order .today dd {
-  font-size: 44px;
+  font-size: 2.75rem;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -844,13 +851,13 @@ a.secondary {
 }
 
 .place h1 {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .place p {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.2;
   color: var(--ink-soft);
 }
@@ -866,7 +873,7 @@ a.secondary {
   padding: 0 6px;
   border: 0;
   background: none;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink-soft);
 }
 
@@ -880,7 +887,7 @@ a.secondary {
 .guide {
   min-height: 80px;
   padding: 4px 20px 8px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.3;
 }
 
@@ -900,6 +907,7 @@ a.secondary {
 }
 
 .muscles i {
+  border: 1.5px solid var(--ink);
   flex: none;
   width: 16px;
   height: 16px;
@@ -919,7 +927,7 @@ a.secondary {
 
 .cue strong {
   display: block;
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -941,7 +949,7 @@ a.secondary {
 }
 
 .numbers dd {
-  font-size: 84px;
+  font-size: 5.25rem;
   font-weight: 900;
   line-height: 0.85;
   letter-spacing: -0.05em;
@@ -951,7 +959,7 @@ a.secondary {
 .numbers dt {
   order: 1;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--ink-soft);
 }
 
@@ -969,7 +977,7 @@ a.secondary {
   border: 0;
   border-radius: 12px;
   background: none;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .paces button[aria-pressed="true"] {
@@ -986,7 +994,7 @@ a.secondary {
 
 .review {
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
@@ -1002,7 +1010,7 @@ a.secondary {
 }
 
 .stopped h1 {
-  font-size: 44px;
+  font-size: 2.75rem;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1033,7 +1041,7 @@ h1:focus {
 }
 
 .rest h1 {
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -1045,7 +1053,7 @@ h1:focus {
 }
 
 .break .big {
-  font-size: 104px;
+  font-size: 6.5rem;
   font-weight: 900;
   line-height: 0.85;
   letter-spacing: -0.05em;
@@ -1057,7 +1065,7 @@ h1:focus {
   display: block;
   margin-top: 8px;
   line-height: 1.2;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--ink-soft);
@@ -1065,7 +1073,7 @@ h1:focus {
 
 .question h2 {
   margin-bottom: 6px;
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 700;
 }
 
@@ -1082,10 +1090,10 @@ h1:focus {
 .choices button {
   min-height: 48px;
   padding: 0 4px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control);
   border-radius: 14px;
   background: #fff;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .choices button[aria-pressed="true"] {
@@ -1096,7 +1104,7 @@ h1:focus {
 
 .tip {
   min-height: 44px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.35;
 }
 
@@ -1105,12 +1113,12 @@ h1:focus {
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--stage);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.35;
 }
 
 .next b {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 /* Short phone screens, such as a browser with its bars showing */
@@ -1127,7 +1135,7 @@ h1:focus {
   .guide {
     min-height: 66px;
     padding-bottom: 4px;
-    font-size: 16px;
+    font-size: 1rem;
   }
 
   .coach {
@@ -1136,7 +1144,7 @@ h1:focus {
   }
 
   .numbers dd {
-    font-size: 60px;
+    font-size: 3.75rem;
   }
 
   .numbers dt {
@@ -1158,7 +1166,7 @@ h1:focus {
   }
 
   .total .huge {
-    font-size: 110px;
+    font-size: 6.875rem;
   }
 }
 
@@ -1198,7 +1206,7 @@ h1:focus {
   }
 
   .promise h1 {
-    font-size: 60px;
+    font-size: 3.75rem;
   }
 
   .score {
@@ -1207,7 +1215,7 @@ h1:focus {
   }
 
   .total .huge {
-    font-size: 280px;
+    font-size: 17.5rem;
   }
 
   .details {
@@ -1240,7 +1248,7 @@ h1:focus {
   }
 
   .break .big {
-    font-size: 168px;
+    font-size: 10.5rem;
   }
 
   .workout {
@@ -1274,10 +1282,10 @@ h1:focus {
   }
 
   .cue strong {
-    font-size: 48px;
+    font-size: 3rem;
   }
 
   .numbers dd {
-    font-size: 168px;
+    font-size: 10.5rem;
   }
 }

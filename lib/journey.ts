@@ -16,12 +16,13 @@ export type Journey = {
   plan: Plan;
   /** Guided workouts finished since she opened this tab. */
   workoutsDone: number;
+  sound: boolean;
   /** Reviewers can run the workout four times faster. */
   speed: 1 | 4;
 };
 
 const KEY = "shakti";
-const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1 };
+const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1, sound: true };
 
 let saved: string | null = null;
 const listeners = new Set<() => void>();

@@ -66,7 +66,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, onAnswer, onNext
     <main className="rest">
       <div className="break">
         <div>
-          <h1 ref={heading} tabIndex={-1}>{seconds > 0 ? "Rest" : "Take your time"}</h1>
+          <h1 ref={heading} tabIndex={-1} aria-live="polite">{seconds > 0 ? "Rest" : "Take your time"}</h1>
           <p>{seconds > 0 ? "Breathe easy" : "Start when you're ready"}</p>
         </div>
         <p className="big">{seconds} <span>seconds</span></p>

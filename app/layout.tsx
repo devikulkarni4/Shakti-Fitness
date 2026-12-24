@@ -9,6 +9,8 @@ const figtree = Figtree({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Shakti",
   description: "Get stronger at home with a chair, a counter and two water bottles.",
+  openGraph: { title: "Shakti", description: "Guided strength training for women in midlife and beyond." },
+  robots: { index: false },
 };
 
 export const viewport: Viewport = { themeColor: "#fffafb" };

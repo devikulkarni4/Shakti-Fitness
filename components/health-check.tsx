@@ -37,13 +37,19 @@ export function HealthCheck() {
   const router = useRouter();
   const [yes, setYes] = useState<string[]>([]);
   const [stopped, setStopped] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const wasStopped = useRef(false);
+  useEffect(() => {
+    if (wasStopped.current && !stopped) heading.current?.focus();
+    wasStopped.current = stopped;
+  }, [stopped]);
 
   if (stopped) return <SeeDoctor onBack={() => setStopped(false)} />;
 
   return (
     <main className="step">
       <Link className="quiet" href="/">Back</Link>
-      <h1>First, let&apos;s keep you safe</h1>
+      <h1 ref={heading} tabIndex={-1}>First, let&apos;s keep you safe</h1>
       <p>Tap anything that is true for you. Your answers aren&apos;t saved.</p>
       <div className="options" role="group" aria-label="True for me">
         {STATEMENTS.map((statement) => (
