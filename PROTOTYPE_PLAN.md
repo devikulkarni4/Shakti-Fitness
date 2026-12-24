@@ -37,7 +37,7 @@ These are settled. They win over anything else in this folder, including the ass
 |---|---|---|---|---|
 | 1 | **Welcome** | Taps one button | The promise, a moving figure, and "Free to start. Plus is $24.99 every 12 weeks" | A new person can say what this is in 10 seconds |
 | 2 | **Health check** | Checks four statements | A clear stop or go | Any yes says to check with a doctor first |
-| 3 | **Equipment** | Picks bottles, backpack, dumbbells, band or nothing yet | A plan that uses what she owns | Her choice shows up in the workout |
+| 3 | **Equipment** | Picks bottles, dumbbells, backpack or nothing yet | A plan that uses what she owns | Her choice shows up in the workout |
 | 4 | **Strength check** | Chair stands in 30 seconds, wall push-ups, one-leg balance | A test she can pass | Each part can be skipped, repeated or stopped |
 | 5 | **Score** | Watches it appear | A total, three bars and her focus area on a body map | It feels like a win at 20 or at 80 |
 | 6 | **Workout** | Follows five guided moves | Muscles, pace, breathing, form, countdown | She could follow it without help |

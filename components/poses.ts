@@ -112,7 +112,8 @@ export const SCENES: Record<MoveId, Scene> = {
     view: [50, 8, 290, 334],
     hardest: ["back"],
     helping: ["biceps", "core"],
-    pose(t) {
+    pose(full, easier) {
+      const t = easier ? full * 0.55 : full;
       const hip: Point = [98, 179];
       const [x, y] = shoulderAt(hip, 64);
       return {

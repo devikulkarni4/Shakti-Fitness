@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { Equipment } from "../lib/equipment";
 import { guideFor, MOVE_GUIDE } from "../lib/move-guide";
 import type { GuidedSet } from "../lib/workout-clock";
 import { hurtSomewhere } from "../lib/workout-session";
@@ -44,13 +45,14 @@ function Choices<T extends string>({ question, options, chosen, onChoose }: Choi
 type Props = {
   set: GuidedSet;
   next: GuidedSet;
+  equipment: Equipment;
   secondsLeft: number;
   onAnswer: (feel: Feel, effort: Effort) => void;
   onNext: () => void;
   onHurts: () => void;
 };
 
-export function RestScreen({ set, next, secondsLeft, onAnswer, onNext, onHurts }: Props) {
+export function RestScreen({ set, next, equipment, secondsLeft, onAnswer, onNext, onHurts }: Props) {
   const [feel, setFeel] = useState<Feel | null>(null);
   const [effort, setEffort] = useState<Effort | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -58,7 +60,7 @@ export function RestScreen({ set, next, secondsLeft, onAnswer, onNext, onHurts }
 
   const seconds = Math.ceil(secondsLeft);
   const tip = feel && tipFor(feel, set);
-  const nextGuide = guideFor(next);
+  const nextGuide = guideFor(next, equipment);
 
   return (
     <main className="rest">

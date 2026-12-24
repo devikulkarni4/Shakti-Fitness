@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Equipment } from "../lib/equipment";
 import { guideFor } from "../lib/move-guide";
 import { allowSound, playTone, toneBetween } from "../lib/sound";
+import { usePrefersStillPoses } from "../lib/still-poses";
 import { advance, goToSet, readClock, setPace, setPaused } from "../lib/workout-clock";
 import type { Clock, GuidedSet, Pace } from "../lib/workout-clock";
 import { WORKOUT } from "../lib/workout";
@@ -17,20 +19,6 @@ const PACES: Pace[] = ["slow", "steady", "brisk"];
 const TABS = ["Muscles", "Breathing", "Form", "Benefits"] as const;
 type Tab = (typeof TABS)[number];
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function usePrefersStillPoses() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(REDUCED_MOTION);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
-}
-
 /** Keeps the phone from going dark mid-set. Browsers allow it on secure links only. */
 function useScreenAwake(on: boolean) {
   useEffect(() => {
@@ -40,8 +28,7 @@ function useScreenAwake(on: boolean) {
   }, [on]);
 }
 
-function Guide({ tab, set }: { tab: Tab; set: GuidedSet }) {
-  const guide = guideFor(set);
+function Guide({ tab, guide }: { tab: Tab; guide: ReturnType<typeof guideFor> }) {
   if (tab === "Muscles") {
     return (
       <ul className="muscles">
@@ -79,7 +66,7 @@ function placeInWorkout(sets: GuidedSet[], index: number) {
   return `Round ${round} of 2, move ${inRound.indexOf(sets[index]) + 1} of ${inRound.length}`;
 }
 
-export function WorkoutScreen() {
+export function WorkoutScreen({ equipment }: { equipment: Equipment }) {
   const [session, setSession] = useState(() => newSession(WORKOUT));
   const [hurts, setHurts] = useState(false);
   const [sound, setSound] = useState(true);
@@ -88,7 +75,7 @@ export function WorkoutScreen() {
 
   const { clock, sets } = session;
   const set = sets[clock.setIndex];
-  const guide = guideFor(set);
+  const guide = guideFor(set, equipment);
   const { position, breath, repsLeft, secondsLeft } = readClock(clock, sets);
   const done = clock.phase === "done";
   const running = !done && !clock.paused && !hurts;
@@ -162,6 +149,7 @@ export function WorkoutScreen() {
       <RestScreen
         set={set}
         next={sets[clock.setIndex + 1]}
+        equipment={equipment}
         secondsLeft={secondsLeft}
         onAnswer={(feel, effort) => setSession((s) => answer(s, feel, effort))}
         onNext={() => {
@@ -183,7 +171,7 @@ export function WorkoutScreen() {
   let hint = guide.setup;
   if (clock.paused && !notStarted) hint = "Paused";
   else if (breath) hint = `Breathe ${breath}`;
-  else if (otherArm) hint = set.easier ? "Now the other arm" : "Bottle in your other hand";
+  else if (otherArm) hint = "Same move, other side";
 
   return (
     <main className="workout">
@@ -209,6 +197,7 @@ export function WorkoutScreen() {
         <Figure
           move={set.move}
           position={stillPoses ? stillPosition : position}
+          equipment={equipment}
           easier={set.easier}
           mirrored={otherArm}
         />
@@ -220,7 +209,7 @@ export function WorkoutScreen() {
             </button>
           ))}
         </div>
-        <div className="guide"><Guide tab={tab} set={set} /></div>
+        <div className="guide"><Guide tab={tab} guide={guide} /></div>
       </section>
 
       <section className="coach">

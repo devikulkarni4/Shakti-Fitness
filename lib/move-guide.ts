@@ -1,6 +1,7 @@
 // What she can read and what the coach says during each move. Needs a
 // physiotherapist's review before real use.
 
+import type { Equipment } from "./equipment";
 import type { GuidedSet, MoveId } from "./workout-clock";
 
 type Cues = { effort: string; hold: string; return: string };
@@ -48,27 +49,30 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
   },
   supportedRow: {
     name: "Supported row",
-    setup: "One hand on the chair, bottle in the other",
+    setup: "One hand on the chair",
     cues: { effort: "Pull to your hip", hold: "Squeeze", return: "Lower slowly" },
     hardest: "Upper back",
     helping: "Front of arms, core",
     breathing: ["Out as you pull.", "In as you lower.", NEVER_HOLD],
     form: ["Chair steady, against a wall.", "Lean from your hips, back long.", "Shoulder away from your ear."],
     benefits: ["Practice for carrying groceries and sitting taller."],
-    easier: { how: "Do it without the bottle.", setup: "One hand on the chair, no bottle" },
+    easier: {
+      how: "Do it with an empty hand, and pull only halfway.",
+      setup: "One hand on the chair, other hand empty",
+    },
   },
   standAndPress: {
     name: "Stand and press",
-    setup: "Sit tall, bottles at your shoulders",
+    setup: "Sit tall",
     cues: { effort: "Stand, then press", hold: "Reach tall", return: "Lower, then sit" },
     hardest: "Thighs, buttocks, shoulders",
     helping: "Back of arms, core",
     breathing: ["Out as you stand and press.", "In as you lower and sit.", NEVER_HOLD],
-    form: ["Stand all the way up before you press.", "Ribs down, don't arch your back.", "Bottles down before you sit."],
+    form: ["Stand all the way up before you press.", "Ribs down, don't arch your back.", "Hands back to your shoulders, then sit."],
     benefits: ["Practice for lifting a bag onto a shelf."],
     easier: {
-      how: "Keep the bottles at your shoulders and leave out the press.",
-      setup: "Bottles stay at your shoulders",
+      how: "Leave out the press. Just stand up and sit down.",
+      setup: "Sit tall, no press this time",
       cues: { effort: "Stand up", hold: "Stand tall", return: "Sit down slowly" },
     },
   },
@@ -85,10 +89,30 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
   },
 };
 
+/** The set-up for the two moves that use weight. */
+const HOLDING: Record<Equipment, Partial<Record<MoveId, string>>> = {
+  bottles: {
+    supportedRow: "Lean on the chair, hold the bottle",
+    standAndPress: "Sit tall, bottles at your shoulders",
+  },
+  dumbbells: {
+    supportedRow: "Lean on the chair, hold the dumbbell",
+    standAndPress: "Sit tall, dumbbells at your shoulders",
+  },
+  backpack: {
+    supportedRow: "Lean on the chair, hold the backpack",
+    standAndPress: "Sit tall, backpack held at your chest",
+  },
+  nothing: {
+    supportedRow: "Lean on the chair, other arm hanging",
+    standAndPress: "Sit tall, hands at your shoulders",
+  },
+};
+
 /** The name, set-up and cues for the version of the move she is doing. */
-export function guideFor({ move, easier }: GuidedSet) {
+export function guideFor({ move, easier }: GuidedSet, equipment: Equipment) {
   const guide = MOVE_GUIDE[move];
-  if (!easier) return guide;
+  if (!easier) return { ...guide, setup: HOLDING[equipment][move] ?? guide.setup };
   return {
     ...guide,
     name: `Easier ${guide.name.toLowerCase()}`,

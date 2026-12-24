@@ -1,6 +1,7 @@
 // The woman and what she trains with, drawn from the side. Her poses are in
 // poses.ts. `position` moves her: 0 is the start of a move, 1 is the far end.
 
+import type { Equipment } from "../lib/equipment";
 import type { MoveId } from "../lib/workout-clock";
 import {
   ankleAt, BALL, COUNTER_TOP, CUSHION, FLOOR, FOREARM, radians, SCENES, SHIN, shift, shoulderAt, THIGH, UPPER_ARM,
@@ -22,6 +23,9 @@ const COLOR = {
   soleFar: "#74506a",
   wood: "#cf9b6d",
   woodFar: "#b17f54",
+  weight: "#8c6f93",
+  pack: "#5fa3a8",
+  packDark: "#427f86",
   counter: "#e6cbd6",
   counterTop: "#a8789a",
 };
@@ -198,6 +202,27 @@ function Bottle({ at }: { at: Point }) {
   );
 }
 
+function Dumbbell({ at }: { at: Point }) {
+  return (
+    <g transform={`translate(${n(at[0])} ${n(at[1])})`} fill={COLOR.weight}>
+      <rect x={-14} y={-2.5} width={28} height={5} rx={2.5} fill={COLOR.sole} />
+      {[-21, 11].map((x) => <rect key={x} x={x} y={-9} width={10} height={18} rx={3.5} />)}
+    </g>
+  );
+}
+
+/** Held by its top loop in one hand, or between both hands. */
+function Backpack({ at, held }: { at: Point; held: "hanging" | "between" }) {
+  const [x, y] = held === "hanging" ? at : shift(at, 6, -24);
+  return (
+    <g transform={`translate(${n(x)} ${n(y)})`}>
+      <path d="M-8 8Q-8 -3 0 -3Q8 -3 8 8" fill="none" stroke={COLOR.packDark} strokeWidth={3.5} />
+      <rect x={-18} y={5} width={36} height={43} rx={11} fill={COLOR.pack} />
+      <rect x={-12} y={25} width={24} height={17} rx={5} fill={COLOR.packDark} />
+    </g>
+  );
+}
+
 /** What each move happens at, drawn behind her or in front of her. */
 function Props({ move, easier }: { move: MoveId; easier: boolean }) {
   if (move === "counterPushUp") return easier ? <Wall x={266} /> : <Counter x={254} />;
@@ -206,9 +231,15 @@ function Props({ move, easier }: { move: MoveId; easier: boolean }) {
   return <Chair cushion={easier && move === "chairStand"} />;
 }
 
-type FigureProps = { move: MoveId; position: number; easier?: boolean; mirrored?: boolean };
+type FigureProps = {
+  move: MoveId;
+  position: number;
+  equipment?: Equipment;
+  easier?: boolean;
+  mirrored?: boolean;
+};
 
-export function Figure({ move, position, easier = false, mirrored = false }: FigureProps) {
+export function Figure({ move, position, equipment = "bottles", easier = false, mirrored = false }: FigureProps) {
   const scene = SCENES[move];
   const t = position * position * (3 - 2 * position);
   const { hip, lean, hand, farHand, heel = 0 } = scene.pose(t, easier);
@@ -239,14 +270,15 @@ export function Figure({ move, position, easier = false, mirrored = false }: Fig
     return color && <path d={path} fill={color} />;
   };
 
-  const bottles = move === "standAndPress" ? 2 : move === "supportedRow" && !easier ? 1 : 0;
+  const lifting = move === "standAndPress" || (move === "supportedRow" && !easier);
+  const Weight = { bottles: Bottle, dumbbells: Dumbbell, backpack: null, nothing: null }[equipment];
   const [left, y, width, height] = scene.view;
 
   return (
     <svg className="figure" viewBox={`${left} ${y} ${width} ${height}`} aria-hidden="true">
       <g transform={mirrored ? `translate(${2 * left + width} 0) scale(-1 1)` : undefined}>
         {!farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
-        {bottles === 2 && <Bottle at={farHandAt} />}
+        {Weight && move === "standAndPress" && <Weight at={farHandAt} />}
         <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} far />
         <Props move={move} easier={easier} />
         {farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
@@ -275,7 +307,10 @@ export function Figure({ move, position, easier = false, mirrored = false }: Fig
         {paint("chest", shape(hip, chest, [[54, 19], [66, 19], [78, 11], [76, 1], [64, 3], [54, 8]], true))}
         {paint("back", shape(hip, chest, [[38, -3], [56, 0], [76, -2], [80, -11], [62, -15.5], [42, -11.5]], true))}
         <Head at={head} turn={lean * 0.35} />
-        {bottles > 0 && <Bottle at={hand} />}
+        {lifting && Weight && <Weight at={hand} />}
+        {lifting && equipment === "backpack" && (
+          <Backpack at={hand} held={move === "supportedRow" ? "hanging" : "between"} />
+        )}
         <Arm shoulder={shoulder} elbow={elbow} hand={hand} />
         {paint("triceps", shape(shoulder, elbow, [[14, -1], [28, 0], [44, -1], [43, -6.5], [28, -9], [14, -8.5]]))}
         {paint("biceps", shape(shoulder, elbow, [[14, 1], [28, 0], [44, 1], [43, 6.5], [28, 9], [14, 8.5]]))}
