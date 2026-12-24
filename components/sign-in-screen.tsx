@@ -9,7 +9,7 @@ export function SignInScreen() {
   const router = useRouter();
   const tuned = useJourney()?.tuned;
   return (
-    <main className="step">
+    <main className="step roomy">
       <Link className="round-button" href="/" aria-label="Back"><Icon name="back" /></Link>
       <h1>Save your result. Get your own plan.</h1>
       <ul className="gets card">

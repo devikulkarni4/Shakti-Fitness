@@ -179,12 +179,12 @@ h1:focus {
 /* Lines the arrow or cross up with the text below it. */
 .step > .round-button,
 .ends > .round-button:first-child,
-.stage .round-button:first-child {
+.stage header .round-button:first-child {
   margin-left: -12px;
 }
 
 .ends > .round-button:last-child,
-.stage .round-button:last-child {
+.stage header .round-button:last-child {
   margin-right: -12px;
 }
 
@@ -438,14 +438,28 @@ h1:focus {
   min-height: 150px;
 }
 
-.preview {
-  display: flex;
-  height: 132px;
-  overflow: hidden;
+/* The questions and the test get more air than the rest. */
+.roomy {
+  gap: 24px;
+  padding-bottom: 12px;
 }
 
-.preview .figure {
-  min-height: 0;
+.roomy h1 + p {
+  margin-top: -14px;
+}
+
+.roomy .options button {
+  min-height: 68px;
+  padding: 12px 0;
+}
+
+.roomy .how {
+  gap: 10px;
+}
+
+.ends .steps {
+  flex: 1;
+  max-width: 120px;
 }
 
 /* A list to choose from */
@@ -497,7 +511,11 @@ h1:focus {
   background: var(--plum) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
 
-/* She can pick more than one, so each has its own empty circle. */
+/* She can pick more than one, so each has its own empty box. */
+.options.many i {
+  border-radius: 7px;
+}
+
 .options.many [aria-pressed="false"] i {
   border: 1.5px solid var(--control);
 }
@@ -737,6 +755,107 @@ h1:focus {
   padding: 14px 20px;
 }
 
+.next-up,
+.more-for-you a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.next-up {
+  gap: 24px;
+  padding: 14px 20px;
+}
+
+.next-up .figure {
+  flex: none;
+  width: 104px;
+  height: 116px;
+  min-height: 0;
+}
+
+.next-up b,
+.next-up .minor,
+.more-for-you b,
+.more-for-you .minor {
+  display: block;
+}
+
+.habit {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 4px;
+}
+
+.habit b {
+  font-size: 1.375rem;
+}
+
+.habit ol {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-bottom: 5px;
+}
+
+.habit li {
+  display: grid;
+  gap: 4px;
+}
+
+/* Dots fill from the bottom. This week is the solid one. */
+.habit li i {
+  order: -1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.habit li .done {
+  order: 0;
+  background: var(--teal-soft);
+}
+
+.habit li:last-child .done {
+  background: var(--teal);
+}
+
+.more-for-you a {
+  min-height: 76px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.more-for-you a + a {
+  border-top: 1px solid var(--line);
+}
+
+.more-for-you .figure {
+  flex: none;
+  width: 64px;
+  height: 60px;
+  min-height: 0;
+}
+
+.more-for-you a > span:nth-child(2) {
+  flex: 1;
+}
+
+.more-for-you .tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.more-for-you .tag svg {
+  width: 14px;
+  height: 14px;
+}
+
 .workout-card {
   display: grid;
   gap: 2px;
@@ -744,7 +863,7 @@ h1:focus {
 }
 
 .workout-card .figure {
-  height: 200px;
+  height: 160px;
   margin-bottom: 14px;
 }
 
@@ -1128,10 +1247,9 @@ h1:focus {
 .now {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 6.5rem;
 }
 
 .cue {
@@ -1148,6 +1266,7 @@ h1:focus {
 }
 
 .cue span {
+  text-wrap: balance;
   display: block;
   margin-top: 6px;
   line-height: 1.3;
@@ -1155,37 +1274,54 @@ h1:focus {
 }
 
 /* She reads this from across the room, so it stays heavy. */
-.seconds {
+.ring {
+  position: relative;
   flex: none;
-  font-size: 6.5rem;
+  display: grid;
+  place-items: center;
+  width: 9.25rem;
+  height: 9.25rem;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+}
+
+.ring .filled {
+  stroke: var(--teal);
+}
+
+.ring p {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.ring b {
+  display: block;
+  font-size: 4.25rem;
   font-weight: 700;
-  line-height: 0.85;
+  line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
-}
-
-.reps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-}
-
-.reps b {
-  font-size: 1.375rem;
   color: var(--ink);
 }
 
 .pace {
+  justify-self: start;
   min-height: 44px;
+  margin: -8px 0;
   padding: 0;
   border: 0;
   background: none;
-}
-
-.coach .steps {
-  margin-top: -12px;
 }
 
 /* Stopped, locked and finished steps */
@@ -1338,11 +1474,24 @@ h1:focus {
     padding-top: 8px;
   }
 
-  .now {
-    min-height: 5rem;
+  .ring {
+    width: 7.75rem;
+    height: 7.75rem;
   }
 
-  .seconds,
+  .ring b {
+    font-size: 3.25rem;
+  }
+
+  .roomy h1 + p {
+    margin-top: -6px;
+  }
+
+  .roomy .options button {
+    min-height: 60px;
+    padding: 8px 0;
+  }
+
   .break .big,
   .total .huge {
     font-size: 5rem;
@@ -1351,10 +1500,6 @@ h1:focus {
   .step,
   .rest {
     gap: 12px;
-  }
-
-  .preview {
-    height: 96px;
   }
 
   .primary,
@@ -1372,7 +1517,7 @@ h1:focus {
   }
 
   .workout-card .figure {
-    height: 150px;
+    height: 130px;
   }
 }
 

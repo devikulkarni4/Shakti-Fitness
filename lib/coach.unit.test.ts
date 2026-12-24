@@ -24,7 +24,7 @@ test("the coach says each move once, where to feel it, and when two are left", (
   const { lines } = hear("none");
   expect(lines.slice(0, 4)).toEqual([
     "Let's start with the chair stand. Sturdy chair, against a wall.",
-    "You should feel this in your front thighs and buttocks.",
+    "You should feel this in your quads and glutes.",
     "Two more.",
     "And rest.",
   ]);

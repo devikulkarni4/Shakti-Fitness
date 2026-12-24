@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { SAMPLE_WEEKS } from "../lib/habit";
 import { useJourney, workoutPath } from "../lib/journey";
 import { PLUS_PLAN } from "../lib/plus-plan";
 import { AREAS, SAMPLE_AGE, SAMPLE_CHECK, sampleWeekFour, scoreOf } from "../lib/strength-score";
 import { ShareButton } from "./share-button";
 import { TabBar } from "./tab-bar";
-
-// Made up, and labeled so on screen.
-const SAMPLE_WORKOUTS = [2, 1, 2, 2];
 
 export function ProgressScreen() {
   const journey = useJourney();
@@ -19,7 +17,7 @@ export function ProgressScreen() {
   const first = scoreOf(start, age)!;
   const latest = scoreOf(sampleWeekFour(start), age)!;
   const next = PLUS_PLAN[first.focus][1];
-  const total = SAMPLE_WORKOUTS.reduce((a, b) => a + b);
+  const total = SAMPLE_WEEKS.reduce((a, b) => a + b);
 
   return (
     <>
@@ -50,7 +48,7 @@ export function ProgressScreen() {
         <div>
           <h2>{total} workouts in four weeks</h2>
           <ol className="weeks">
-            {SAMPLE_WORKOUTS.map((count, i) => (
+            {SAMPLE_WEEKS.map((count, i) => (
               <li key={i}><b>{count}</b> Week {i + 1}</li>
             ))}
           </ol>

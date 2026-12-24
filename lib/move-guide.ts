@@ -27,8 +27,8 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     name: "Chair stand",
     setup: "Sturdy chair, against a wall",
     cues: { effort: "Stand up", hold: "Squeeze", return: "Sit down slowly" },
-    hardest: "Front thighs, buttocks",
-    helping: "Back thighs, core",
+    hardest: "Quads, glutes",
+    helping: "Hamstrings, core",
     breathing: ["Out as you stand up.", "In as you sit down.", NEVER_HOLD],
     form: ["Feet flat, hip-width apart.", "Lean forward from your hips.", "Knees point the same way as your toes."],
     everyday: "Stairs, low sofas and getting out of a car",
@@ -41,7 +41,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     name: "Counter push-up",
     setup: "Hands on the counter edge, feet back",
     cues: { effort: "Push away", hold: "Pause", return: "Lower your chest" },
-    hardest: "Chest, back of arms",
+    hardest: "Chest, triceps",
     helping: "Shoulders, core",
     breathing: ["In as you lower.", "Out as you push away.", NEVER_HOLD],
     form: ["Hands just wider than your shoulders.", "One straight line, head to heels.", "Elbows angled back, not out wide."],
@@ -53,7 +53,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     setup: "One hand on the chair",
     cues: { effort: "Pull to your hip", hold: "Squeeze", return: "Lower slowly" },
     hardest: "Upper back",
-    helping: "Front of arms, core",
+    helping: "Biceps, core",
     breathing: ["Out as you pull.", "In as you lower.", NEVER_HOLD],
     form: ["Chair steady, against a wall.", "Lean from your hips, back long.", "Shoulder away from your ear."],
     everyday: "Carrying groceries and sitting taller",
@@ -66,8 +66,8 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     name: "Stand and press",
     setup: "Sit tall",
     cues: { effort: "Stand, then press", hold: "Reach tall", return: "Lower, then sit" },
-    hardest: "Thighs, buttocks, shoulders",
-    helping: "Back of arms, core",
+    hardest: "Quads, glutes, shoulders",
+    helping: "Triceps, core",
     breathing: ["Out as you stand and press.", "In as you lower and sit.", NEVER_HOLD],
     form: ["Stand all the way up before you press.", "Ribs down, don't arch your back.", "Hands back to your shoulders, then sit."],
     everyday: "Lifting a bag onto a shelf",
@@ -89,6 +89,18 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     easier: { how: "Rise halfway, with both hands on the counter.", setup: "Both hands on the counter, rise halfway" },
   },
 };
+
+const PLAIN: Record<string, string> = {
+  quads: "front of thighs",
+  glutes: "buttocks",
+  hamstrings: "back of thighs",
+  triceps: "back of arms",
+  biceps: "front of arms",
+};
+
+/** "Quads (front of thighs)", for when she opens the details to look a name up. */
+export const inPlainWords = (muscles: string) =>
+  muscles.split(", ").map((name) => (PLAIN[name.toLowerCase()] ? `${name} (${PLAIN[name.toLowerCase()]})` : name)).join(", ");
 
 /** The set-up for the two moves that use weight. */
 const HOLDING: Record<Equipment, Partial<Record<MoveId, string>>> = {

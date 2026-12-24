@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { standing, testPath, updateJourney, useJourney, workoutPath } from "../lib/journey";
-import { PLANS, WEEKLY_GOAL } from "../lib/plans";
-import { minutesOf, ROUTINES } from "../lib/routines";
+import { PLANS } from "../lib/plans";
+import { minutesOf, ROUTINE_IDS, ROUTINES } from "../lib/routines";
 import { nextWorkout } from "../lib/plan";
 import { AREAS } from "../lib/strength-score";
 import { Figure } from "./figure";
+import { Habit } from "./habit";
+import { Icon } from "./icons";
 import { TabBar } from "./tab-bar";
 
 function PlanRow({ plan, onCancel }: { plan: keyof typeof PLANS; onCancel: () => void }) {
@@ -49,19 +51,13 @@ export function HomeScreen() {
     heading.current?.focus();
     updateJourney({ plan: "free" });
   };
-  const goalMet = workoutsDone >= WEEKLY_GOAL;
 
   return (
     <>
     <main className="score">
       <section className="total">
         <h1 ref={heading} tabIndex={-1}>Your week</h1>
-        <p className="soft">
-          {goalMet
-            ? `${workoutsDone} workouts done. That's your goal for the week.`
-            : `${workoutsDone} of ${WEEKLY_GOAL} workouts. Miss a day? Nothing resets.`}
-        </p>
-        <i className="bar"><i style={{ width: `${Math.min(1, workoutsDone / WEEKLY_GOAL) * 100}%` }} /></i>
+        <Habit thisWeek={workoutsDone} />
       </section>
 
       <section className="details">
@@ -82,6 +78,16 @@ export function HomeScreen() {
           </span>
         </Link>
         {plan !== "free" && <PlanRow plan={plan} onCancel={cancelPlus} />}
+        <div className="more-for-you">
+          <h2>More for you</h2>
+          {ROUTINE_IDS.filter((id) => !ROUTINES[id].free).map((id) => (
+            <Link key={id} href={`/explore?show=${id}`}>
+              <Figure move={ROUTINES[id].sets[0].move} position={ROUTINES[id].sets[0].move === "chairStand" ? 0.6 : 1} />
+              <span><b>{ROUTINES[id].name}</b><span className="minor">{minutesOf(ROUTINES[id].sets)} min</span></span>
+              {!plus && <span className="tag"><Icon name="lock" />Plus</span>}
+            </Link>
+          ))}
+        </div>
         <div className="ends">
           {plan === "free" && <Link className="quiet minor" href="/plans">Free plan. See Plus</Link>}
           <Link className="quiet minor" href="/gift">Give Shakti</Link>

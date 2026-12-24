@@ -29,7 +29,7 @@ const AFFIRMATIONS = [
 
 const FACTS: Record<MoveId, [string, string]> = {
   chairStand: [
-    "Your front thighs do most of the work when you stand up from a chair.",
+    "Your quads, the front of your thighs, do most of the work when you stand up from a chair.",
     "Researchers use chair stands to test leg strength. You just practiced the test.",
   ],
   counterPushUp: [
