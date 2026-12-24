@@ -53,8 +53,8 @@ export function HealthCheck() {
     <main className="step">
       <Link className="round-button" href={start === "workout" ? "/" : "/about"} aria-label="Back"><Icon name="back" /></Link>
       <h1 ref={heading} tabIndex={-1}>First, let&apos;s keep you safe</h1>
-      <p>Tap anything that is true for you. Your answers aren&apos;t saved.</p>
-      <div className="options" role="group" aria-label="True for me">
+      <p className="soft">Tap anything that is true for you. Your answers aren&apos;t saved.</p>
+      <div className="options many" role="group" aria-label="True for me">
         {STATEMENTS.map((statement) => (
           <button
             key={statement}
@@ -64,8 +64,8 @@ export function HealthCheck() {
               setYes(yes.includes(statement) ? yes.filter((s) => s !== statement) : [...yes, statement])
             }
           >
-            <i aria-hidden="true" />
             <span>{statement}</span>
+            <i aria-hidden="true" />
           </button>
         ))}
       </div>

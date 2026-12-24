@@ -14,7 +14,7 @@ export type Shown = { pose: PoseId; easier?: boolean; startsWith?: GuidedSet["st
 const SECONDS_EACH = 12;
 
 /** Two steady reps of each pose, over and over, with a pause button. */
-export function Demo({ shown }: { shown: Shown[] }) {
+export function Demo({ shown, muscles }: { shown: Shown[]; muscles?: boolean }) {
   const [elapsed, setElapsed] = useState(0);
   const [paused, setPaused] = useState(false);
   const still = usePrefersStillPoses();
@@ -26,8 +26,8 @@ export function Demo({ shown }: { shown: Shown[] }) {
   const clock = advance(startClock(), sets, READY_SECONDS + (elapsed % SECONDS_EACH));
 
   return (
-    <div className="demo card">
-      <Figure move={pose} easier={easier} position={still ? 1 : readClock(clock, sets).position} />
+    <div className="demo">
+      <Figure muscles={muscles} move={pose} easier={easier} position={still ? 1 : readClock(clock, sets).position} />
       {!still && (
         <button type="button" className="round-button" aria-label={paused ? "Play" : "Pause"} onClick={() => setPaused(!paused)}>
           <Icon name={paused ? "play" : "pause"} />

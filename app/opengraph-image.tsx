@@ -16,15 +16,15 @@ export default function PreviewImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#fbf0f4",
-          color: "#35102b",
+          background: "#f5f3f4",
+          color: "#241a21",
         }}
       >
         <div style={{ fontSize: 44, color: "#5b2a4c" }}>Shakti</div>
         <div style={{ display: "flex", fontSize: 104, lineHeight: 1.05, letterSpacing: "-0.04em" }}>
           Get stronger at home in about 14 minutes
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#6d4a60" }}>
+        <div style={{ display: "flex", fontSize: 26, color: "#665d63" }}>
           © 2026 Devi Kulkarni. Made for 8x&apos;s hiring review only.
         </div>
       </div>

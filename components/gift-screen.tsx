@@ -40,15 +40,15 @@ export function GiftScreen() {
         chosen={who}
         onChoose={setWho}
       />
-      <div className="focus-card card gift">
+      <div className="gift card">
         <Figure move="standAndPress" position={1} />
-        <p><b>{FOR[who].card}</b> Shakti Plus, 12 weeks</p>
+        <p><b>{FOR[who].card}</b><span className="minor">Shakti Plus, 12 weeks</span></p>
       </div>
       <dl className="order card">
         <div className="today"><dt>One payment</dt><dd>{PLANS.twelveWeeks.price}</dd></div>
         <div><dt>Renews</dt><dd>Never</dd></div>
       </dl>
-      <p className="soft">For a team, one order could cover every retirement in the year.</p>
+      <p className="minor">For a team, one order could cover every retirement in the year.</p>
       <p className="demo-note"><b>Demo payment.</b> No card needed. Nothing will be charged or sent.</p>
       <button type="button" className="primary" onClick={() => setSent(true)}>Finish the demo gift</button>
     </main>

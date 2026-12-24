@@ -29,8 +29,6 @@ export type Scene = {
   ankleX: number;
   /** Left edge, top edge, width and height of the picture. */
   view: [number, number, number, number];
-  /** Where the name of each hardest muscle sits, clear of her body. */
-  names: Partial<Record<Muscle, Point>>;
   hardest: Muscle[];
   helping: Muscle[];
 };
@@ -96,7 +94,6 @@ export const SCENES: Record<PoseId, Scene> = {
   oneLegStand: {
     ankleX: 140,
     view: [58, 8, 250, 334],
-    names: {},
     hardest: ["glutes"],
     helping: ["core", "calves"],
     pose: (t) => ({ hip: [141, 169], lean: 1, hand: [195, COUNTER_TOP - 5 - 16 * t], lift: 46 * t }),
@@ -104,7 +101,6 @@ export const SCENES: Record<PoseId, Scene> = {
   chairStand: {
     ankleX: 196,
     view: [68, 0, 224, 342],
-    names: { glutes: [12, 105], quads: [352, 262] },
     hardest: ["quads", "glutes"],
     helping: ["hams", "core"],
     pose(t, easier) {
@@ -116,7 +112,6 @@ export const SCENES: Record<PoseId, Scene> = {
   counterPushUp: {
     ankleX: 74,
     view: [40, 8, 300, 334],
-    names: { chest: [185, 282], triceps: [352, 225] },
     hardest: ["chest", "triceps"],
     helping: ["shoulders", "core"],
     pose(t, easier) {
@@ -127,7 +122,6 @@ export const SCENES: Record<PoseId, Scene> = {
   supportedRow: {
     ankleX: 122,
     view: [50, 8, 290, 334],
-    names: { back: [56, 70] },
     hardest: ["back"],
     helping: ["biceps", "core"],
     pose(full, easier) {
@@ -145,7 +139,6 @@ export const SCENES: Record<PoseId, Scene> = {
   standAndPress: {
     ankleX: 196,
     view: [62, -40, 244, 382],
-    names: { shoulders: [330, 60], glutes: [12, 105], quads: [352, 262] },
     hardest: ["quads", "glutes", "shoulders"],
     helping: ["triceps", "core"],
     pose(t, easier) {
@@ -158,7 +151,6 @@ export const SCENES: Record<PoseId, Scene> = {
   heelRaise: {
     ankleX: 140,
     view: [58, -12, 250, 354],
-    names: { calves: [28, 215] },
     hardest: ["calves"],
     helping: ["core"],
     pose(t, easier) {

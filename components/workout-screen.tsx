@@ -24,13 +24,14 @@ import { SoundButton } from "./sound-button";
 import { StoppedScreen } from "./stopped-screen";
 
 const PACES: Pace[] = ["slow", "steady", "brisk"];
+const nameOf = (pace: Pace) => pace[0].toUpperCase() + pace.slice(1);
 const TABS = ["Muscles", "Breathing", "Form", "Benefits", "Sound"] as const;
 type Tab = (typeof TABS)[number];
 
 function Guide({ tab, guide, track }: { tab: Tab; guide: ReturnType<typeof guideFor>; track: Track }) {
   if (tab === "Sound") {
     return (
-      <div className="tracks" role="group" aria-label="What you hear">
+      <div className="tabs" role="group" aria-label="What you hear">
         {TRACKS.map(({ id, name }) => (
           <button key={id} type="button" aria-pressed={track === id} onClick={() => updateJourney({ track: id })}>{name}</button>
         ))}
@@ -39,9 +40,9 @@ function Guide({ tab, guide, track }: { tab: Tab; guide: ReturnType<typeof guide
   }
   if (tab === "Muscles") {
     return (
-      <ul className="muscles">
-        <li className="hardest"><i style={{ background: MUSCLE.hardest }} /><b>Hardest:</b> {guide.hardest.toLowerCase()}</li>
-        <li><i style={{ background: MUSCLE.helping }} /><b>Helping:</b> {guide.helping.toLowerCase()}</li>
+      <ul>
+        <li><i className="dot" style={{ background: MUSCLE.hardest }} /><b>Hardest:</b> {guide.hardest.toLowerCase()}</li>
+        <li><i className="dot" style={{ background: MUSCLE.helping }} /><b>Helping:</b> {guide.helping.toLowerCase()}</li>
       </ul>
     );
   }
@@ -81,6 +82,7 @@ function Workout({ journey }: { journey: Journey }) {
   const [hurtToday, setHurtToday] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [tab, setTab] = useState<Tab>("Muscles");
+  const [choosingPace, setChoosingPace] = useState(false);
   const stillPoses = usePrefersStillPoses();
 
   const { clock, sets } = session;
@@ -222,7 +224,7 @@ function Workout({ journey }: { journey: Journey }) {
           )}
           <div className="place">
             <h1 ref={heading} tabIndex={-1}>{guide.name}</h1>
-            <p>{placeInWorkout(sets, clock.setIndex)}</p>
+            <p className="minor">{placeInWorkout(sets, clock.setIndex)}</p>
           </div>
           <SoundButton sound={sound} />
         </header>
@@ -233,44 +235,52 @@ function Workout({ journey }: { journey: Journey }) {
           equipment={equipment}
           easier={set.easier}
           mirrored={otherArm}
-          named
+          muscles
         />
 
-        <div className="tabs" role="group" aria-label="About this move">
+        <details className="more about">
+          <summary className="minor">
+            <span><i className="dot" style={{ background: MUSCLE.hardest }} />{guide.hardest}</span>
+            <span>About this move</span>
+          </summary>
+          <div className="tabs" role="group" aria-label="About this move">
           {TABS.map((name) => (
             <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
               {name}
             </button>
           ))}
         </div>
-        <div className="guide"><Guide tab={tab} guide={guide} track={track} /></div>
+          <div className="guide"><Guide tab={tab} guide={guide} track={track} /></div>
+        </details>
       </section>
 
       <section className="coach">
         <p className="spoken" aria-live="polite">{spoken}</p>
-        <div className="now card">
-          <div>
-            <p className="cue">
-              <strong>{cue}</strong>
-              <span>{hint}</span>
-            </p>
-            <p className="seconds">{Math.max(1, Math.ceil(secondsLeft))}<span>sec</span></p>
-          </div>
-          <div className="reps">
-            <div className="steps" aria-hidden="true">
-              {Array.from({ length: set.reps }, (_, i) => <i key={i} className={i < set.reps - repsLeft ? "past" : undefined} />)}
-            </div>
-            <p><b>{repsLeft}</b> guided reps left</p>
-          </div>
+        <div className="now">
+          <p className="cue">
+            <strong>{cue}</strong>
+            <span>{hint}</span>
+          </p>
+          <p className="seconds">{Math.max(1, Math.ceil(secondsLeft))}<span className="spoken"> seconds</span></p>
         </div>
-
-        <div className="paces" role="group" aria-label="Pace">
-          {PACES.map((pace) => (
-            <button key={pace} type="button" aria-pressed={clock.pace === pace} onClick={() => changeClock((c) => setPace(c, pace))}>
-              {pace[0].toUpperCase() + pace.slice(1)}
-            </button>
-          ))}
+        <div className="reps">
+          <p className="minor"><b>{repsLeft}</b> guided reps left</p>
+          <button type="button" className="pace minor" aria-expanded={choosingPace} onClick={() => setChoosingPace(!choosingPace)}>
+            {nameOf(clock.pace)} pace
+          </button>
         </div>
+        <div className="steps" aria-hidden="true">
+          {Array.from({ length: set.reps }, (_, i) => <i key={i} className={i < set.reps - repsLeft ? "past" : undefined} />)}
+        </div>
+        {choosingPace && (
+          <div className="choices three" role="group" aria-label="Pace">
+            {PACES.map((pace) => (
+              <button key={pace} type="button" aria-pressed={clock.pace === pace} onClick={() => changeClock((c) => setPace(c, pace))}>
+                {nameOf(pace)}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="actions">
           <button
@@ -286,7 +296,7 @@ function Workout({ journey }: { journey: Journey }) {
           </button>
           <button
             type="button"
-            className="secondary"
+            className="hurts"
             onClick={stopForPain}
           >
             This hurts

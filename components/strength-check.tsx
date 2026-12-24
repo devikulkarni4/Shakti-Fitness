@@ -230,7 +230,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
             {doing.stop}
           </button>
         )}
-        <button type="button" className="secondary" onClick={() => setStage("hurts")}>This hurts</button>
+        <button type="button" className="hurts" onClick={() => setStage("hurts")}>This hurts</button>
       </main>
     );
   }
@@ -277,7 +277,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
       <SoundButton sound={sound} />
       </div>
       <div>
-        <p className="soft">Part {index + 1} of {PARTS.length}. You count. No camera.</p>
+        <p className="minor">Part {index + 1} of {PARTS.length}. You count. No camera.</p>
         <h1 ref={heading} tabIndex={-1}>{part.title}</h1>
       </div>
       <Demo key={part.area} shown={[part.shown]} />
@@ -285,8 +285,10 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
         {part.how.map((line) => <li key={line}>{line}</li>)}
       </ol>
       <button type="button" className="primary" onClick={begin}>Start</button>
-      <button type="button" className="secondary" onClick={() => setStage("answer")}>Type my number</button>
-      <button type="button" className="quiet" onClick={skip}>Skip this part</button>
+      <div className="links">
+        <button type="button" className="quiet" onClick={() => setStage("answer")}>Type my number</button>
+        <button type="button" className="quiet" onClick={skip}>Skip this part</button>
+      </div>
     </main>
   );
 }

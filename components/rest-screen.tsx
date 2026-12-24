@@ -55,7 +55,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
           <h1 ref={heading} tabIndex={-1} aria-live="polite">{seconds > 0 ? "Rest" : "Take your time"}</h1>
           <p>{seconds > 0 ? (line ?? "Breathe easy") : "Start when you're ready"}</p>
         </div>
-        <p className="big">{seconds} <span>seconds</span></p>
+        <p className="big">{seconds}<span className="spoken"> seconds</span></p>
       </div>
 
       <Choices
@@ -79,9 +79,9 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
       />
 
       <p className="next card">
-        <span>Next{next.round !== set.round && ", round 2"}</span>
+        <span className="minor">Next{next.round !== set.round && ", round 2"}</span>
         <b>{nextGuide.name}, {next.reps} guided reps</b>
-        <span>{nextGuide.setup}</span>
+        <span className="minor">{nextGuide.setup}</span>
       </p>
 
       <div className="actions">
@@ -96,7 +96,7 @@ export function RestScreen({ set, next, equipment, secondsLeft, line, onAnswer, 
         >
           Start next move
         </button>
-        <button type="button" className="secondary" onClick={onHurts}>This hurts</button>
+        <button type="button" className="hurts" onClick={onHurts}>This hurts</button>
       </div>
     </main>
   );
