@@ -19,7 +19,7 @@ export function ScoreScreen() {
   useFrames(revealing && journey !== null, (seconds) => setElapsed((total) => total + seconds));
 
   if (!journey) return <main className="step" />;
-  const { score, workoutsUsed, recheckUsed } = standing(journey);
+  const { score, recheckUsed } = standing(journey);
   if (!score) {
     return (
       <main className="stopped">
@@ -74,9 +74,7 @@ export function ScoreScreen() {
             {score.weekOneGoal ? `One small step for your ${focus.name.toLowerCase()}.` : "Keep what you have, and build on it."}
           </p>
         </div>
-        {workoutsUsed ? (
-          <Link className="primary" href="/plans">See Plus</Link>
-        ) : journey.tuned ? (
+        {journey.tuned ? (
           <Link className="primary" href={workoutPath(journey)}>Start my workout</Link>
         ) : (
           <>
@@ -85,9 +83,7 @@ export function ScoreScreen() {
           </>
         )}
         {recheckUsed ? (
-          <p className="limit">
-            {workoutsUsed && "Your next free workout opens Monday. "}Next free test in 4 weeks.
-          </p>
+          <p className="limit">Next free test in 4 weeks.</p>
         ) : (
           <Link className="quiet" href="/check">Do the test again</Link>
         )}

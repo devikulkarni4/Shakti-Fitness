@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { standing, updateJourney, useJourney } from "../lib/journey";
+import { updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { guideFor } from "../lib/move-guide";
 import { breakLine, chordBetween, lineBetween, TRACKS } from "../lib/coach";
@@ -19,7 +19,6 @@ import type { Session } from "../lib/workout-session";
 import { Figure, MUSCLE } from "./figure";
 import { FinishedScreen } from "./finished-screen";
 import { Icon } from "./icons";
-import { LockedScreen } from "./locked-screen";
 import { RestScreen } from "./rest-screen";
 import { SoundButton } from "./sound-button";
 import { StoppedScreen } from "./stopped-screen";
@@ -59,18 +58,7 @@ function placeInWorkout(sets: GuidedSet[], index: number) {
 
 export function WorkoutScreen() {
   const journey = useJourney();
-  return journey ? <OpenWorkout journey={journey} /> : <main className="workout" />;
-}
-
-function OpenWorkout({ journey }: { journey: Journey }) {
-  // Decided as she arrives, so finishing her last free workout never locks it.
-  const [locked] = useState(() => standing(journey).workoutsUsed);
-  if (!locked) return <Workout journey={journey} />;
-  return (
-    <LockedScreen title="Opens Monday">
-      You&apos;ve done this week&apos;s two free workouts. Plus has no limit.
-    </LockedScreen>
-  );
+  return journey ? <Workout journey={journey} /> : <main className="workout" />;
 }
 
 function Leaving({ onStay }: { onStay: () => void }) {

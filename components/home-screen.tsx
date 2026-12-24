@@ -43,7 +43,7 @@ export function HomeScreen() {
   if (!journey) return <main className="score" />;
 
   const { sample, plan, workoutsDone, tuned } = journey;
-  const { score, workoutsUsed, recheckUsed } = standing(journey);
+  const { score, recheckUsed } = standing(journey);
   const plus = plan !== "free";
   const cancelPlus = () => {
     heading.current?.focus();
@@ -59,9 +59,9 @@ export function HomeScreen() {
         <div className="hero card">
           <div>
             <p className="huge">
-              <b className="spoken">{workoutsDone} of {WEEKLY_GOAL}</b>
+              <b className="spoken">{workoutsDone > WEEKLY_GOAL ? workoutsDone : `${workoutsDone} of ${WEEKLY_GOAL}`}</b>
               <b aria-hidden="true">{workoutsDone}</b>
-              <span aria-hidden="true">/{WEEKLY_GOAL}</span>
+              {workoutsDone <= WEEKLY_GOAL && <span aria-hidden="true">/{WEEKLY_GOAL}</span>}
             </p>
             <p><b>Workouts this week.</b> {goalMet ? "That's your goal for the week." : "Miss a day? Nothing resets."}</p>
           </div>
@@ -74,16 +74,11 @@ export function HomeScreen() {
           <Figure move={score ? AREAS[score.focus].move : "chairStand"} position={score ? 1 : 0.6} />
           <p>
             <span>Next workout</span>
-            <b>{workoutsUsed ? "Opens Monday" : `${ROUTINES[plus ? journey.routine : "standard"].name}, ${minutesOf(nextWorkout(journey))} min`}</b>
-            {workoutsUsed && "Free has two workouts a week. Plus has no limit."}
-            {!workoutsUsed && (tuned ? "Your own reps and breaks." : "Two rounds, at your pace.")}
+            <b>{ROUTINES[plus ? journey.routine : "standard"].name}, {minutesOf(nextWorkout(journey))} min</b>
+            {tuned ? "Your own reps and breaks." : "Two rounds, at your pace."}
           </p>
         </div>
-        {workoutsUsed ? (
-          <Link className="primary" href="/plans">See Plus</Link>
-        ) : (
-          <Link className="primary" href={workoutPath(journey)}>Start workout</Link>
-        )}
+        <Link className="primary" href={workoutPath(journey)}>Start workout</Link>
 
         <div className="rows card">
           <div className="row">
@@ -101,8 +96,8 @@ export function HomeScreen() {
           </div>
           {plan === "free" ? (
             <div className="row">
-              <p><b>Free plan</b> Two workouts a week</p>
-              {!workoutsUsed && <Link className="quiet" href="/plans">See Plus</Link>}
+              <p><b>Free plan</b> The standard workout, no limit</p>
+              <Link className="quiet" href="/plans">See Plus</Link>
             </div>
           ) : (
             <PlanRow plan={plan} onCancel={cancelPlus} />

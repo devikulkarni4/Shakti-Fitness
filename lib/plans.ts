@@ -6,16 +6,11 @@ export type Plan = "free" | PaidPlan;
 
 /** Strength work on two days a week is the common public health advice. */
 export const WEEKLY_GOAL = 2;
-export const FREE_WORKOUTS_A_WEEK = 2;
 
 export const TRIAL_DAYS = 7;
-/** What a free user has used up. Her first check stays open until her first workout. */
+/** The standard workout is free with no limit. Her first check stays open until her first workout. */
 export function freeLimits({ plan, workoutsDone, hasScore }: { plan: Plan; workoutsDone: number; hasScore: boolean }) {
-  const free = plan === "free";
-  return {
-    workoutsUsed: free && workoutsDone >= FREE_WORKOUTS_A_WEEK,
-    recheckUsed: free && hasScore && workoutsDone > 0,
-  };
+  return { recheckUsed: plan === "free" && hasScore && workoutsDone > 0 };
 }
 
 const REMINDER_DAYS_BEFORE = 2;

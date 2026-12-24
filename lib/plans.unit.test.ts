@@ -21,13 +21,13 @@ describe("payment dates", () => {
 
 describe("free limits", () => {
   test.each([
-    ["free", 0, true, false, false],
-    ["free", 1, true, false, true],
-    ["free", 1, false, false, false],
-    ["free", 2, true, true, true],
-    ["monthly", 5, true, false, false],
-    ["twelveWeeks", 5, true, false, false],
-  ] as const)("%s, %i workouts done, has a score: %s", (plan, workoutsDone, hasScore, workoutsUsed, recheckUsed) => {
-    expect(freeLimits({ plan, workoutsDone, hasScore })).toEqual({ workoutsUsed, recheckUsed });
+    ["free", 0, true, false],
+    ["free", 1, true, true],
+    ["free", 1, false, false],
+    ["free", 5, true, true],
+    ["monthly", 5, true, false],
+    ["twelveWeeks", 5, true, false],
+  ] as const)("%s, %i workouts done, has a score: %s", (plan, workoutsDone, hasScore, recheckUsed) => {
+    expect(freeLimits({ plan, workoutsDone, hasScore })).toEqual({ recheckUsed });
   });
 });

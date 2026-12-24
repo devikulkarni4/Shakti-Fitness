@@ -24,10 +24,10 @@ These are settled. They win over anything else in this folder, including the ass
 13. **Gifts:** 12 weeks for $24.99, never renews. Also for employers giving retirement gifts.
 14. **US first, India later.** Only name rivals with significant downloads.
 15. **Code and hosting:** a GitHub repo called Shakti-Fitness under devikulkarni4, put online with Vercel from there.
-
-**How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 16. **The "good" level for her age group stays.** This replaces the older "never compare her with an age group" rule.
 17. **The standard workout is free with no limit,** always the same steps. New workouts are the reason to subscribe. Until then she sees every step of them, locked. New animation for them can wait. The free test stays once every 4 weeks.
+
+**How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
 **Open questions for Devi:** the gift price; the hardest decision for the Loom.
 

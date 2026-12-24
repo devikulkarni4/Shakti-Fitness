@@ -614,7 +614,10 @@ button {
 }
 
 
-.practiced ul {
+.practiced ul,
+.practiced ol {
+  margin: 0;
+  padding: 0;
   display: grid;
   list-style: none;
 }
@@ -638,6 +641,10 @@ button {
 .practiced span {
   font-size: 0.9375rem;
   color: var(--ink-soft);
+}
+
+.practiced .tag {
+  color: #fff;
 }
 
 /* Home and progress */

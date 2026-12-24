@@ -9,11 +9,11 @@ import { Icon } from "./icons";
 import { PlusPlan } from "./plus-plan";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
-  ["Standard workout", "2 a week", "No limit"],
+  ["Standard workout, no limit", true, true],
   ["Form and safety tips", true, true],
+  ["Kitchen, stairs and back workouts", "Preview", true],
   ["A plan made for you", "Once", "Every session"],
   ["Strength test", "Monthly", "Any time"],
-  ["Kitchen, stairs and back routines", false, true],
   ["Reps that build week by week", false, true],
 ];
 
@@ -64,7 +64,7 @@ export function PlansScreen() {
         <PlusPlan focus={focus} />
         <p>It changes with your answers after every session.</p>
         <Link className="primary" href="/plan">Set up my plan</Link>
-        <Link className="secondary" href="/explore">See my new routines</Link>
+        <Link className="secondary" href="/explore">See my new workouts</Link>
       </main>
     );
   }

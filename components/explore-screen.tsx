@@ -17,7 +17,7 @@ type Chosen = { routine: RoutineId } | { move: MoveId };
 const firstRound = (id: RoutineId) => ROUTINES[id].sets.filter((set) => set.round === 1);
 const startOf = (move: MoveId): GuidedSet["startsWith"] => (move === "counterPushUp" ? "return" : "effort");
 
-/** Every move and routine can be watched before she pays or signs in. */
+/** Every move, and every step of every workout, can be seen before she pays or signs in. */
 export function ExploreScreen() {
   const journey = useJourney();
   const [chosen, setChosen] = useState<Chosen>({ routine: "standard" });
@@ -58,6 +58,20 @@ export function ExploreScreen() {
         </section>
 
         <section className="details">
+          {"routine" in chosen && (
+            <div className="practiced card">
+              <h2>All steps {locked && <span className="tag">Locked</span>}</h2>
+              <ol className="reps-list">
+                {firstRound(chosen.routine).map(({ move, reps, switchesArms }) => (
+                  <li key={move}>
+                    <span>{MOVE_GUIDE[move].name}<small>{MOVE_GUIDE[move].hardest}</small></span>
+                    <b>{switchesArms ? `${reps / 2} reps each arm` : `${reps} reps`}</b>
+                  </li>
+                ))}
+              </ol>
+              <p>Then once more from the top.</p>
+            </div>
+          )}
           <div>
             <h2>Workouts</h2>
             <div className="options">
