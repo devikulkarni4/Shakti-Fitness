@@ -15,7 +15,8 @@ type MoveGuide = {
   helping: string;
   breathing: string[];
   form: string[];
-  benefits: string[];
+  /** The part of her day this move is practice for. */
+  everyday: string;
   easier: { how: string; setup: string; cues?: Cues };
 };
 
@@ -30,7 +31,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     helping: "Back thighs, core",
     breathing: ["Out as you stand up.", "In as you sit down.", NEVER_HOLD],
     form: ["Feet flat, hip-width apart.", "Lean forward from your hips.", "Knees point the same way as your toes."],
-    benefits: ["Practice for stairs, low sofas and getting out of a car."],
+    everyday: "Stairs, low sofas and getting out of a car",
     easier: {
       how: "Put a firm cushion on the seat, or push lightly with your hands.",
       setup: "Add a firm cushion, chair against a wall",
@@ -44,7 +45,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     helping: "Shoulders, core",
     breathing: ["In as you lower.", "Out as you push away.", NEVER_HOLD],
     form: ["Hands just wider than your shoulders.", "One straight line, head to heels.", "Elbows angled back, not out wide."],
-    benefits: ["Practice for heavy doors and getting up off the floor."],
+    everyday: "Heavy doors and getting up off the floor",
     easier: { how: "Do it against a wall instead of the counter.", setup: "Hands on a wall, feet a step back" },
   },
   supportedRow: {
@@ -55,7 +56,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     helping: "Front of arms, core",
     breathing: ["Out as you pull.", "In as you lower.", NEVER_HOLD],
     form: ["Chair steady, against a wall.", "Lean from your hips, back long.", "Shoulder away from your ear."],
-    benefits: ["Practice for carrying groceries and sitting taller."],
+    everyday: "Carrying groceries and sitting taller",
     easier: {
       how: "Do it with an empty hand, and pull only halfway.",
       setup: "One hand on the chair, other hand empty",
@@ -69,7 +70,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     helping: "Back of arms, core",
     breathing: ["Out as you stand and press.", "In as you lower and sit.", NEVER_HOLD],
     form: ["Stand all the way up before you press.", "Ribs down, don't arch your back.", "Hands back to your shoulders, then sit."],
-    benefits: ["Practice for lifting a bag onto a shelf."],
+    everyday: "Lifting a bag onto a shelf",
     easier: {
       how: "Leave out the press. Just stand up and sit down.",
       setup: "Sit tall, no press this time",
@@ -84,7 +85,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     helping: "Core",
     breathing: ["Out as you rise.", "In as you lower.", NEVER_HOLD],
     form: ["Feet hip-width apart.", "Weight over your big toes.", "Go straight up, not forward."],
-    benefits: ["Practice for pushing off as you walk."],
+    everyday: "Pushing off as you walk",
     easier: { how: "Rise halfway, with both hands on the counter.", setup: "Both hands on the counter, rise halfway" },
   },
 };

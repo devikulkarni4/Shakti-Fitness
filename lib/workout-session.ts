@@ -2,9 +2,14 @@
 // Her own answers are what change the sets.
 
 import { goToSet, setPace, setPaused, startClock } from "./workout-clock";
-import type { Clock, GuidedSet } from "./workout-clock";
+import type { Clock, GuidedSet, MoveId } from "./workout-clock";
 
-export type Session = { clock: Clock; sets: GuidedSet[] };
+export type Session = {
+  clock: Clock;
+  sets: GuidedSet[];
+  /** Moves she left before finishing one set of them. */
+  leftOut: MoveId[];
+};
 export type Feel = "right" | "joint" | "lowerBack" | "notSure";
 export type Effort = "easy" | "justRight" | "tooHard";
 
@@ -15,7 +20,12 @@ const clampReps = (reps: number) => Math.min(MAX_REPS, Math.max(MIN_REPS, reps))
 export const hurtSomewhere = (feel: Feel) => feel === "joint" || feel === "lowerBack";
 
 export function newSession(sets: GuidedSet[]): Session {
-  return { clock: setPaused(startClock(), true), sets };
+  return { clock: setPaused(startClock(), true), sets, leftOut: [] };
+}
+
+/** The moves she finished at least one guided set of, in order. */
+export function movesDone({ sets, leftOut }: Session): MoveId[] {
+  return [...new Set(sets.map((set) => set.move))].filter((move) => !leftOut.includes(move));
 }
 
 /** Changes the same move in the next round, if there is one. */
@@ -30,6 +40,7 @@ export function answer(session: Session, feel: Feel, effort: Effort): Session {
   const hurt = hurtSomewhere(feel);
   const step = effort === "tooHard" ? -2 : effort === "easy" && !hurt ? 2 : 0;
   return {
+    ...session,
     clock: { ...clock, answered: true },
     sets: changeNextRound(sets, clock.setIndex, {
       reps: clampReps(set.reps + step),
@@ -39,21 +50,29 @@ export function answer(session: Session, feel: Feel, effort: Effort): Session {
 }
 
 /** After "This hurts": the same move again, easier, shorter and slow, when she is ready. */
-export function tryEasier({ clock, sets }: Session): Session {
+export function tryEasier(session: Session): Session {
+  const { clock, sets } = session;
   const index = clock.setIndex;
   const change = { easier: true, reps: clampReps(sets[index].reps - 2) };
   const easierSets = changeNextRound(sets, index, change).map((set, i) =>
     i === index ? { ...set, ...change } : set,
   );
   return {
+    ...session,
     clock: setPaused(setPace(goToSet(clock, easierSets, index), "slow"), true),
     sets: easierSets,
   };
 }
 
 /** After "This hurts": leaves this move out of the rest of the workout. */
-export function skipMove({ clock, sets }: Session): Session {
+export function skipMove({ clock, sets, leftOut }: Session): Session {
   const index = clock.setIndex;
   const kept = sets.filter((set, i) => i <= index || set.move !== sets[index].move);
-  return { clock: setPaused(goToSet(clock, kept, index + 1), true), sets: kept };
+  const { move, round, reps } = sets[index];
+  const finishedOne = round === 2 || clock.repsDone >= reps;
+  return {
+    clock: setPaused(goToSet(clock, kept, index + 1), true),
+    sets: kept,
+    leftOut: finishedOne ? leftOut : [...leftOut, move],
+  };
 }

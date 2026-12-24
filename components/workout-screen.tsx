@@ -15,6 +15,7 @@ import { useScreenAwake } from "../lib/use-screen-awake";
 import { answer, newSession, skipMove, tryEasier } from "../lib/workout-session";
 import type { Session } from "../lib/workout-session";
 import { Figure, MUSCLE } from "./figure";
+import { FinishedScreen } from "./finished-screen";
 import { RestScreen } from "./rest-screen";
 import { StoppedScreen } from "./stopped-screen";
 
@@ -37,20 +38,8 @@ function Guide({ tab, guide }: { tab: Tab; guide: ReturnType<typeof guideFor> })
       </ul>
     );
   }
-  const lines = { Breathing: guide.breathing, Form: guide.form, Benefits: guide.benefits }[tab];
+  const lines = { Breathing: guide.breathing, Form: guide.form, Benefits: [`Practice for: ${guide.everyday[0].toLowerCase()}${guide.everyday.slice(1)}.`] }[tab];
   return <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>;
-}
-
-function Finished() {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
-  return (
-    <main className="stopped">
-      <h1 ref={heading} tabIndex={-1}>Workout finished</h1>
-      <p>That&apos;s everything for today.</p>
-      <Link className="primary" href="/">Done</Link>
-    </main>
-  );
 }
 
 /** "Round 1 of 2, move 2 of 5", counting only the moves still in her workout. */
@@ -131,7 +120,7 @@ function Workout({ journey: { equipment, check } }: { journey: Journey }) {
     return <StoppedScreen session={session} onEasier={carryOn(tryEasier)} onSkip={carryOn(skipMove)} />;
   }
 
-  if (clock.phase === "done") return <Finished />;
+  if (clock.phase === "done") return <FinishedScreen session={session} />;
 
   if (clock.phase === "rest") {
     return (

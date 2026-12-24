@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { WORKOUT } from "./workout";
-import { answer, newSession, skipMove, tryEasier } from "./workout-session";
+import { answer, movesDone, newSession, skipMove, tryEasier } from "./workout-session";
 import type { Effort, Feel, Session } from "./workout-session";
 import { goToSet } from "./workout-clock";
 
 const during = (setIndex: number, sets = WORKOUT): Session => {
-  const { clock } = newSession(sets);
-  return { clock: goToSet(clock, sets, setIndex), sets };
+  const session = newSession(sets);
+  return { ...session, clock: goToSet(session.clock, sets, setIndex) };
 };
 
 describe("her answers after a set", () => {
@@ -57,5 +57,25 @@ describe("this hurts", () => {
 
   test("skipping the last move finishes the workout", () => {
     expect(skipMove(during(9)).clock.phase).toBe("done");
+  });
+});
+
+describe("what the finish screen says she did", () => {
+  const all = ["chairStand", "counterPushUp", "supportedRow", "standAndPress", "heelRaise"];
+  const withoutPushUps = all.filter((move) => move !== "counterPushUp");
+
+  test("a full workout lists all five moves once", () => {
+    expect(movesDone(during(9))).toEqual(all);
+  });
+
+  test("a move she skipped partway through round one is not listed", () => {
+    expect(movesDone(skipMove(during(1)))).toEqual(withoutPushUps);
+  });
+
+  test("a move is listed if she finished one set, then skipped it", () => {
+    const session = during(1);
+    const afterSet = { ...session, clock: { ...session.clock, phase: "rest" as const, repsDone: 8 } };
+    expect(movesDone(skipMove(afterSet))).toEqual(all);
+    expect(movesDone(skipMove(during(6)))).toEqual(all);
   });
 });

@@ -3,6 +3,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { Equipment } from "./equipment";
+import type { Plan } from "./plans";
 import type { Check } from "./strength-score";
 
 export type Journey = {
@@ -10,10 +11,11 @@ export type Journey = {
   check: Check | null;
   /** True when a reviewer loaded the sample result. */
   sample: boolean;
+  plan: Plan;
 };
 
 const KEY = "shakti";
-const START: Journey = { equipment: "bottles", check: null, sample: false };
+const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free" };
 
 let saved: string | null = null;
 const listeners = new Set<() => void>();
@@ -46,5 +48,5 @@ function subscribe(listener: () => void) {
 /** Null until the page has loaded in her browser. */
 export function useJourney(): Journey | null {
   const text = useSyncExternalStore(subscribe, read, () => null);
-  return useMemo(() => text && JSON.parse(text), [text]);
+  return useMemo(() => text && { ...START, ...JSON.parse(text) }, [text]);
 }
