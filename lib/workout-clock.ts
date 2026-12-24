@@ -5,11 +5,17 @@
 export type Pace = "slow" | "steady" | "brisk";
 export type Phase = "ready" | "effort" | "hold" | "return" | "rest" | "done";
 
+export type MoveId = "chairStand" | "counterPushUp" | "supportedRow" | "standAndPress" | "heelRaise";
+
 export type GuidedSet = {
-  move: string;
+  move: MoveId;
+  round: 1 | 2;
   reps: number;
   /** A counter push-up goes down before the effort. A chair stand starts with it. */
   startsWith: "effort" | "return";
+  /** One arm at a time, with a few seconds to change over halfway. */
+  switchesArms?: boolean;
+  easier?: boolean;
 };
 
 export type Clock = {
@@ -20,6 +26,8 @@ export type Clock = {
   progress: number;
   pace: Pace;
   paused: boolean;
+  /** Her break ends by itself only if she answered in time, so she is never rushed. */
+  answered: boolean;
 };
 
 export const READY_SECONDS = 4;
@@ -39,11 +47,17 @@ function phaseSeconds(phase: Phase, pace: Pace): number {
 }
 
 export function startClock(pace: Pace = "steady"): Clock {
-  return { setIndex: 0, repsDone: 0, phase: "ready", progress: 0, pace, paused: false };
+  return { setIndex: 0, repsDone: 0, phase: "ready", progress: 0, pace, paused: false, answered: false };
 }
 
 export const setPaused = (clock: Clock, paused: boolean): Clock => ({ ...clock, paused });
 export const setPace = (clock: Clock, pace: Pace): Clock => ({ ...clock, pace });
+
+/** Goes to the get-ready moment of a set, or finishes if there is no such set. */
+export function goToSet(clock: Clock, sets: GuidedSet[], setIndex: number): Clock {
+  if (setIndex >= sets.length) return { ...clock, phase: "done", progress: 0 };
+  return { ...clock, setIndex, repsDone: 0, phase: "ready", progress: 0, answered: false };
+}
 
 function nextPhase(clock: Clock, sets: GuidedSet[]): Clock {
   const set = sets[clock.setIndex];
@@ -51,13 +65,12 @@ function nextPhase(clock: Clock, sets: GuidedSet[]): Clock {
   const next = { ...clock, progress: 0 };
 
   if (clock.phase === "ready") return { ...next, phase: set.startsWith };
-  if (clock.phase === "rest") {
-    return { ...next, phase: "ready", setIndex: clock.setIndex + 1, repsDone: 0 };
-  }
+  if (clock.phase === "rest") return goToSet(clock, sets, clock.setIndex + 1);
   if (clock.phase === "hold") return { ...next, phase: last };
   if (clock.phase === set.startsWith) return { ...next, phase: "hold" };
 
   const repsDone = clock.repsDone + 1;
+  if (set.switchesArms && repsDone === set.reps / 2) return { ...next, repsDone, phase: "ready" };
   if (repsDone < set.reps) return { ...next, repsDone, phase: set.startsWith };
   const isLastSet = clock.setIndex === sets.length - 1;
   return { ...next, repsDone, phase: isLastSet ? "done" : "rest" };
@@ -71,6 +84,9 @@ export function advance(clock: Clock, sets: GuidedSet[], seconds: number): Clock
     const length = phaseSeconds(clock.phase, clock.pace);
     const toEnd = (1 - clock.progress) * length;
     if (left < toEnd) return { ...clock, progress: clock.progress + left / length };
+    // A break that ran out while she was answering waits for her tap.
+    const waiting = clock.phase === "rest" && (!clock.answered || clock.progress === 1);
+    if (waiting) return { ...clock, progress: 1 };
     left -= toEnd;
     clock = nextPhase(clock, sets);
   }

@@ -1,0 +1,98 @@
+// What she can read and what the coach says during each move. Needs a
+// physiotherapist's review before real use.
+
+import type { GuidedSet, MoveId } from "./workout-clock";
+
+type Cues = { effort: string; hold: string; return: string };
+
+type MoveGuide = {
+  name: string;
+  /** What to get into place before the first rep. */
+  setup: string;
+  cues: Cues;
+  hardest: string;
+  helping: string;
+  breathing: string[];
+  form: string[];
+  benefits: string[];
+  easier: { how: string; setup: string; cues?: Cues };
+};
+
+const NEVER_HOLD = "Never hold your breath.";
+
+export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
+  chairStand: {
+    name: "Chair stand",
+    setup: "Sturdy chair, against a wall",
+    cues: { effort: "Stand up", hold: "Squeeze", return: "Sit down slowly" },
+    hardest: "Front thighs, buttocks",
+    helping: "Back thighs, core",
+    breathing: ["Out as you stand up.", "In as you sit down.", NEVER_HOLD],
+    form: ["Feet flat, hip-width apart.", "Lean forward from your hips.", "Knees point the same way as your toes."],
+    benefits: ["Practice for stairs, low sofas and getting out of a car."],
+    easier: {
+      how: "Put a firm cushion on the seat, or push lightly with your hands.",
+      setup: "Add a firm cushion, chair against a wall",
+    },
+  },
+  counterPushUp: {
+    name: "Counter push-up",
+    setup: "Hands on the counter edge, feet back",
+    cues: { effort: "Push away", hold: "Pause", return: "Lower your chest" },
+    hardest: "Chest, back of arms",
+    helping: "Shoulders, core",
+    breathing: ["In as you lower.", "Out as you push away.", NEVER_HOLD],
+    form: ["Hands just wider than your shoulders.", "One straight line, head to heels.", "Elbows angled back, not out wide."],
+    benefits: ["Practice for heavy doors and getting up off the floor."],
+    easier: { how: "Do it against a wall instead of the counter.", setup: "Hands on a wall, feet a step back" },
+  },
+  supportedRow: {
+    name: "Supported row",
+    setup: "One hand on the chair, bottle in the other",
+    cues: { effort: "Pull to your hip", hold: "Squeeze", return: "Lower slowly" },
+    hardest: "Upper back",
+    helping: "Front of arms, core",
+    breathing: ["Out as you pull.", "In as you lower.", NEVER_HOLD],
+    form: ["Chair steady, against a wall.", "Lean from your hips, back long.", "Shoulder away from your ear."],
+    benefits: ["Practice for carrying groceries and sitting taller."],
+    easier: { how: "Do it without the bottle.", setup: "One hand on the chair, no bottle" },
+  },
+  standAndPress: {
+    name: "Stand and press",
+    setup: "Sit tall, bottles at your shoulders",
+    cues: { effort: "Stand, then press", hold: "Reach tall", return: "Lower, then sit" },
+    hardest: "Thighs, buttocks, shoulders",
+    helping: "Back of arms, core",
+    breathing: ["Out as you stand and press.", "In as you lower and sit.", NEVER_HOLD],
+    form: ["Stand all the way up before you press.", "Ribs down, don't arch your back.", "Bottles down before you sit."],
+    benefits: ["Practice for lifting a bag onto a shelf."],
+    easier: {
+      how: "Keep the bottles at your shoulders and leave out the press.",
+      setup: "Bottles stay at your shoulders",
+      cues: { effort: "Stand up", hold: "Stand tall", return: "Sit down slowly" },
+    },
+  },
+  heelRaise: {
+    name: "Heel raise",
+    setup: "Stand tall, fingertips on the counter",
+    cues: { effort: "Rise onto your toes", hold: "Balance", return: "Lower slowly" },
+    hardest: "Calves",
+    helping: "Core",
+    breathing: ["Out as you rise.", "In as you lower.", NEVER_HOLD],
+    form: ["Feet hip-width apart.", "Weight over your big toes.", "Go straight up, not forward."],
+    benefits: ["Practice for pushing off as you walk."],
+    easier: { how: "Rise halfway, with both hands on the counter.", setup: "Both hands on the counter, rise halfway" },
+  },
+};
+
+/** The name, set-up and cues for the version of the move she is doing. */
+export function guideFor({ move, easier }: GuidedSet) {
+  const guide = MOVE_GUIDE[move];
+  if (!easier) return guide;
+  return {
+    ...guide,
+    name: `Easier ${guide.name.toLowerCase()}`,
+    setup: guide.easier.setup,
+    cues: guide.easier.cues ?? guide.cues,
+  };
+}

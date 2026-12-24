@@ -2,28 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CHAIR_STAND } from "../lib/chair-stand-guide";
+import { guideFor } from "../lib/move-guide";
 import { allowSound, playTone, toneBetween } from "../lib/sound";
-import { advance, readClock, setPace, setPaused, startClock } from "../lib/workout-clock";
+import { advance, goToSet, readClock, setPace, setPaused } from "../lib/workout-clock";
 import type { Clock, GuidedSet, Pace } from "../lib/workout-clock";
 import { WORKOUT } from "../lib/workout";
-import { ChairStandFigure, MUSCLE } from "./figure";
-
-const STANDARD: GuidedSet[] = WORKOUT.slice(0, 1);
-const EASIER: GuidedSet[] = [{ ...STANDARD[0], reps: STANDARD[0].reps - 2 }];
+import { answer, newSession, skipMove, tryEasier } from "../lib/workout-session";
+import type { Session } from "../lib/workout-session";
+import { Figure, MUSCLE } from "./figure";
+import { RestScreen } from "./rest-screen";
+import { StoppedScreen } from "./stopped-screen";
 
 const PACES: Pace[] = ["slow", "steady", "brisk"];
 const TABS = ["Muscles", "Breathing", "Form", "Benefits"] as const;
 type Tab = (typeof TABS)[number];
-
-const CUE = {
-  ready: "Get ready",
-  effort: "Stand up",
-  hold: "Squeeze",
-  return: "Sit down slowly",
-  rest: "Rest",
-  done: "Set finished",
-};
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -48,63 +40,63 @@ function useScreenAwake(on: boolean) {
   }, [on]);
 }
 
-const waiting = (pace?: Pace) => setPaused(startClock(pace), true);
-
-function Guide({ tab }: { tab: Tab }) {
+function Guide({ tab, set }: { tab: Tab; set: GuidedSet }) {
+  const guide = guideFor(set);
   if (tab === "Muscles") {
     return (
       <ul className="muscles">
         <li>
           <i style={{ background: MUSCLE.hardest }} />
-          <span><b>Working hardest</b> {CHAIR_STAND.hardest}</span>
+          <span><b>Working hardest</b> {guide.hardest}</span>
         </li>
         <li>
           <i style={{ background: MUSCLE.helping }} />
-          <span><b>Helping</b> {CHAIR_STAND.helping}</span>
+          <span><b>Helping</b> {guide.helping}</span>
         </li>
       </ul>
     );
   }
-  const lines = { Breathing: CHAIR_STAND.breathing, Form: CHAIR_STAND.form, Benefits: CHAIR_STAND.benefits }[tab];
+  const lines = { Breathing: guide.breathing, Form: guide.form, Benefits: guide.benefits }[tab];
   return <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>;
 }
 
-function Stopped({ onEasier }: { onEasier: () => void }) {
+function Finished() {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
     <main className="stopped">
-      <h1 ref={heading} tabIndex={-1}>We&apos;ve stopped</h1>
-      <p>
-        <b>Chest pain, trouble breathing or feeling faint?</b> Call your local emergency number now.
-      </p>
-      <p>
-        <b>Sharp pain?</b> Stop for today, and check with a doctor or physiotherapist before you
-        try again.
-      </p>
-      <p>
-        <b>Just uncomfortable, and it has eased?</b> There is an easier version with{" "}
-        {EASIER[0].reps} guided reps. {CHAIR_STAND.easier}
-      </p>
-      <Link className="primary" href="/">Stop for today</Link>
-      <button type="button" className="secondary" onClick={onEasier}>Try the easier version</button>
+      <h1 ref={heading} tabIndex={-1}>Workout finished</h1>
+      <p>That&apos;s everything for today.</p>
+      <Link className="primary" href="/">Done</Link>
     </main>
   );
 }
 
-export function ChairStandSet() {
-  const [clock, setClock] = useState(() => waiting());
-  const [easier, setEasier] = useState(false);
+/** "Round 1 of 2, move 2 of 5", counting only the moves still in her workout. */
+function placeInWorkout(sets: GuidedSet[], index: number) {
+  const { round } = sets[index];
+  const inRound = sets.filter((set) => set.round === round);
+  return `Round ${round} of 2, move ${inRound.indexOf(sets[index]) + 1} of ${inRound.length}`;
+}
+
+export function WorkoutScreen() {
+  const [session, setSession] = useState(() => newSession(WORKOUT));
   const [hurts, setHurts] = useState(false);
   const [sound, setSound] = useState(true);
   const [tab, setTab] = useState<Tab>("Muscles");
   const stillPoses = usePrefersStillPoses();
 
-  const sets = easier ? EASIER : STANDARD;
+  const { clock, sets } = session;
+  const set = sets[clock.setIndex];
+  const guide = guideFor(set);
   const { position, breath, repsLeft, secondsLeft } = readClock(clock, sets);
   const done = clock.phase === "done";
-  const running = !done && !clock.paused;
-  const notStarted = clock.paused && clock.phase === "ready" && clock.progress === 0;
+  const running = !done && !clock.paused && !hurts;
+  const otherArm = Boolean(set.switchesArms) && clock.repsDone >= set.reps / 2;
+  const notStarted = clock.paused && clock.phase === "ready" && clock.progress === 0 && !otherArm;
+
+  const changeClock = (change: (clock: Clock, sets: GuidedSet[]) => Clock) =>
+    setSession((s: Session) => ({ ...s, clock: change(s.clock, s.sets) }));
 
   useScreenAwake(running);
 
@@ -115,11 +107,11 @@ export function ChairStandSet() {
     let id = requestAnimationFrame(function frame(now) {
       const passed = last === null ? 0 : (now - last) / 1000;
       last = now;
-      setClock((c) => advance(c, sets, passed));
+      setSession((s) => ({ ...s, clock: advance(s.clock, s.sets, passed) }));
       id = requestAnimationFrame(frame);
     });
     return () => cancelAnimationFrame(id);
-  }, [running, sets]);
+  }, [running]);
 
   // Sound follows the clock. It keeps no time of its own.
   const heard = useRef<Clock>(clock);
@@ -130,39 +122,77 @@ export function ChairStandSet() {
   }, [clock, sets, sound, running, done]);
 
   // Leaving the app pauses her set, so she never comes back to missed reps.
+  // A break carries on by itself when she returns.
   useEffect(() => {
-    const pauseWhenHidden = () => {
-      if (document.hidden) setClock((c) => setPaused(c, true));
-    };
-    document.addEventListener("visibilitychange", pauseWhenHidden);
-    return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
+    const onVisibility = () =>
+      setSession((s) => {
+        if (!document.hidden && s.clock.phase !== "rest") return s;
+        return { ...s, clock: setPaused(s.clock, document.hidden) };
+      });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  // After a break or a stop, keyboard and screen reader users land on the new move.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moving = !hurts && !done && clock.phase !== "rest";
+  const wasMoving = useRef(moving);
+  useEffect(() => {
+    if (moving && !wasMoving.current) heading.current?.focus();
+    wasMoving.current = moving;
+  }, [moving]);
+
+  const stopForPain = () => {
+    changeClock((c) => setPaused(c, true));
+    setHurts(true);
+  };
+
   if (hurts) {
+    const carryOn = (change: (session: Session) => Session) => () => {
+      setSession(change);
+      setHurts(false);
+    };
+    return <StoppedScreen session={session} onEasier={carryOn(tryEasier)} onSkip={carryOn(skipMove)} />;
+  }
+
+  if (clock.phase === "done") return <Finished />;
+
+  if (clock.phase === "rest") {
     return (
-      <Stopped
-        onEasier={() => {
-          setEasier(true);
-          setClock(waiting("slow"));
-          setHurts(false);
+      <RestScreen
+        set={set}
+        next={sets[clock.setIndex + 1]}
+        secondsLeft={secondsLeft}
+        onAnswer={(feel, effort) => setSession((s) => answer(s, feel, effort))}
+        onNext={() => {
+          allowSound();
+          changeClock((c, all) => goToSet(c, all, c.setIndex + 1));
         }}
+        onHurts={stopForPain}
       />
     );
   }
 
-  const stillPosition = clock.phase === "effort" || clock.phase === "hold" ? 1 : 0;
+  const stillPosition = clock.phase === set.startsWith || clock.phase === "hold" ? 1 : 0;
 
-  let hint = "Sit tall, feet flat";
-  if (notStarted) hint = easier ? "Add a firm cushion, chair against a wall" : "Sturdy chair, against a wall";
-  else if (clock.paused) hint = "Paused";
-  else if (done) hint = "Take a moment";
+  let cue = "Get ready";
+  if (notStarted) cue = "Ready when you are";
+  else if (clock.phase !== "ready") cue = guide.cues[clock.phase];
+  else if (otherArm) cue = "Switch arms";
+
+  let hint = guide.setup;
+  if (clock.paused && !notStarted) hint = "Paused";
   else if (breath) hint = `Breathe ${breath}`;
+  else if (otherArm) hint = set.easier ? "Now the other arm" : "Bottle in your other hand";
 
   return (
     <main className="workout">
       <section className="stage" aria-label="Demonstration">
         <header>
-          <h1>{easier ? "Easier chair stand" : "Chair stand"}</h1>
+          <div className="place">
+            <h1 ref={heading} tabIndex={-1}>{guide.name}</h1>
+            <p>{placeInWorkout(sets, clock.setIndex)}</p>
+          </div>
           <button
             type="button"
             aria-pressed={sound}
@@ -176,7 +206,12 @@ export function ChairStandSet() {
           <Link href="/">Close</Link>
         </header>
 
-        <ChairStandFigure position={stillPoses ? stillPosition : position} cushion={easier} />
+        <Figure
+          move={set.move}
+          position={stillPoses ? stillPosition : position}
+          easier={set.easier}
+          mirrored={otherArm}
+        />
 
         <div className="tabs" role="group" aria-label="About this move">
           {TABS.map((name) => (
@@ -185,18 +220,18 @@ export function ChairStandSet() {
             </button>
           ))}
         </div>
-        <div className="guide"><Guide tab={tab} /></div>
+        <div className="guide"><Guide tab={tab} set={set} /></div>
       </section>
 
       <section className="coach">
         <div className="cue" aria-live="polite">
-          <strong>{notStarted ? "Ready when you are" : CUE[clock.phase]}</strong>
+          <strong>{cue}</strong>
           <span>{hint}</span>
         </div>
 
         <dl className="numbers">
           <div>
-            <dd>{done ? 0 : Math.max(1, Math.ceil(secondsLeft))}</dd>
+            <dd>{Math.max(1, Math.ceil(secondsLeft))}</dd>
             <dt>seconds</dt>
           </div>
           <div>
@@ -207,7 +242,7 @@ export function ChairStandSet() {
 
         <div className="paces" role="group" aria-label="Pace">
           {PACES.map((pace) => (
-            <button key={pace} type="button" aria-pressed={clock.pace === pace} onClick={() => setClock((c) => setPace(c, pace))}>
+            <button key={pace} type="button" aria-pressed={clock.pace === pace} onClick={() => changeClock((c) => setPace(c, pace))}>
               {pace[0].toUpperCase() + pace.slice(1)}
             </button>
           ))}
@@ -219,18 +254,15 @@ export function ChairStandSet() {
             className="primary"
             onClick={() => {
               allowSound();
-              setClock((c) => (done ? startClock(c.pace) : setPaused(c, !c.paused)));
+              changeClock((c) => setPaused(c, !c.paused));
             }}
           >
-            {done ? "Do it again" : notStarted ? "Start" : clock.paused ? "Resume" : "Pause"}
+            {notStarted ? "Start" : clock.paused ? "Resume" : "Pause"}
           </button>
           <button
             type="button"
             className="secondary"
-            onClick={() => {
-              setClock((c) => setPaused(c, true));
-              setHurts(true);
-            }}
+            onClick={stopForPain}
           >
             This hurts
           </button>

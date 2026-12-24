@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ChairStandSet } from "../../components/chair-stand-set";
+import { WorkoutScreen } from "../../components/workout-screen";
 
-export const metadata: Metadata = { title: "Chair stand | Shakti" };
+export const metadata: Metadata = { title: "Workout | Shakti" };
 
 export default function WorkoutPage() {
-  return <ChairStandSet />;
+  return <WorkoutScreen />;
 }

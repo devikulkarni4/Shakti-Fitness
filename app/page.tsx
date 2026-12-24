@@ -5,7 +5,7 @@ export default function Home() {
     <main className="home">
       <h1>Shakti</h1>
       <p>Get stronger at home with a chair, a counter and two water bottles.</p>
-      <Link className="primary" href="/workout">Try one chair stand set</Link>
+      <Link className="primary" href="/workout">Start the workout</Link>
     </main>
   );
 }

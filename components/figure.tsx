@@ -1,14 +1,11 @@
-// The woman and her chair, drawn from the side. One number moves her:
-// 0 is sitting, 1 is standing.
+// The woman and what she trains with, drawn from the side. Her poses are in
+// poses.ts. `position` moves her: 0 is the start of a move, 1 is the far end.
 
-type Point = [x: number, y: number];
-
-const THIGH = 74;
-const SHIN = 72;
-const UPPER_ARM = 50;
-const FOREARM = 46;
-const ANKLE: Point = [196, 314];
-const FLOOR = 330;
+import type { MoveId } from "../lib/workout-clock";
+import {
+  ankleAt, BALL, COUNTER_TOP, CUSHION, FLOOR, FOREARM, radians, SCENES, SHIN, shift, shoulderAt, THIGH, UPPER_ARM,
+} from "./poses";
+import type { Muscle, Point } from "./poses";
 
 const COLOR = {
   skin: "#b9785a",
@@ -25,34 +22,11 @@ const COLOR = {
   soleFar: "#74506a",
   wood: "#cf9b6d",
   woodFar: "#b17f54",
+  counter: "#e6cbd6",
+  counterTop: "#a8789a",
 };
 
 export const MUSCLE = { hardest: "#ff4f79", helping: "#ffb765" };
-
-// Key moments of standing up: sitting, leaning in, lifting, standing.
-const KEYS = {
-  hipX: [136, 147, 177, 197],
-  hipY: [243, 240, 206, 169],
-  lean: [4, 39, 27, 1],
-  handX: [50, 62, 58, 10],
-  handY: [66, 52, 56, 92],
-};
-
-/** A smooth path through evenly spaced key values, still at both ends. */
-function through(keys: number[], t: number): number {
-  const last = keys.length - 1;
-  const i = Math.min(Math.floor(t * last), last - 1);
-  const f = t * last - i;
-  const slope = (k: number) => (k === 0 || k === last ? 0 : (keys[k + 1] - keys[k - 1]) / 2);
-  const f2 = f * f;
-  const f3 = f2 * f;
-  return (
-    (2 * f3 - 3 * f2 + 1) * keys[i] +
-    (f3 - 2 * f2 + f) * slope(i) +
-    (3 * f2 - 2 * f3) * keys[i + 1] +
-    (f3 - f2) * slope(i + 1)
-  );
-}
 
 /** Where a knee or elbow sits between two joints. `side` picks which way it bends. */
 function bend(from: Point, to: Point, a: number, b: number, side: 1 | -1): Point {
@@ -65,7 +39,6 @@ function bend(from: Point, to: Point, a: number, b: number, side: 1 | -1): Point
 }
 
 const n = (value: number) => value.toFixed(1);
-const shift = ([x, y]: Point, dx: number, dy: number): Point => [x + dx, y + dy];
 
 /** A limb that tapers from one joint to the next. */
 function limb(a: Point, b: Point, ra: number, rb: number): string {
@@ -100,27 +73,28 @@ function shape(a: Point, b: Point, points: Point[], upward = false): string {
   return `M${n(p[0][0])} ${n(p[0][1])}${curves.join("")}Z`;
 }
 
-function Shoe({ at, color, sole }: { at: Point; color: string; sole: string }) {
-  const x = at[0];
-  const floor = at[1] + 16;
+function Shoe({ x, heel, color, sole }: { x: number; heel: number; color: string; sole: string }) {
   return (
-    <>
+    <g transform={`rotate(${n(heel)} ${x + BALL} ${FLOOR})`}>
       <path
-        d={`M${x - 11} ${floor - 5}V${floor - 17}Q${x - 2} ${floor - 13} ${x + 9} ${floor - 19}Q${x + 17} ${floor - 11} ${x + 28} ${floor - 10}Q${x + 35} ${floor - 9} ${x + 34} ${floor - 4}Z`}
+        d={`M${x - 11} ${FLOOR - 5}V${FLOOR - 17}Q${x - 2} ${FLOOR - 13} ${x + 9} ${FLOOR - 19}Q${x + 17} ${FLOOR - 11} ${x + 28} ${FLOOR - 10}Q${x + 35} ${FLOOR - 9} ${x + 34} ${FLOOR - 4}Z`}
         fill={color}
       />
-      <rect x={x - 12} y={floor - 5} width={47} height={5} rx={2.5} fill={sole} />
-    </>
+      <rect x={x - 12} y={FLOOR - 5} width={47} height={5} rx={2.5} fill={sole} />
+    </g>
   );
 }
 
-function Leg({ hip, knee, ankle, far }: { hip: Point; knee: Point; ankle: Point; far?: boolean }) {
+type LegProps = { hip: Point; knee: Point; ankle: Point; footX: number; heel: number; far?: boolean };
+
+function Leg({ hip, knee, ankle, footX, heel, far }: LegProps) {
   const color = far ? COLOR.leggingsFar : COLOR.leggings;
   return (
     <>
       <path d={limb(knee, ankle, 7, 6.5)} fill={far ? COLOR.skinFar : COLOR.skin} />
       <Shoe
-        at={ankle}
+        x={footX}
+        heel={heel}
         color={far ? COLOR.shoeFar : COLOR.shoe}
         sole={far ? COLOR.soleFar : COLOR.sole}
       />
@@ -182,11 +156,9 @@ function Head({ at, turn }: { at: Point; turn: number }) {
   );
 }
 
-const CUSHION = 12;
-
-function Chair({ cushion }: { cushion: boolean }) {
+function Chair({ x = 0, cushion = false }: { x?: number; cushion?: boolean }) {
   return (
-    <>
+    <g transform={`translate(${x} 0)`}>
       <g fill={COLOR.woodFar}>
         <rect x={108} y={266} width={7} height={FLOOR - 270} />
         <rect x={164} y={266} width={7} height={FLOOR - 270} />
@@ -198,84 +170,118 @@ function Chair({ cushion }: { cushion: boolean }) {
         <path d={`M100 268H108L105 ${FLOOR}H97Z`} />
         <path d={`M168 268H176L179 ${FLOOR}H171Z`} />
       </g>
+    </g>
+  );
+}
+
+
+function Counter({ x }: { x: number }) {
+  return (
+    <>
+      <rect x={x + 8} y={COUNTER_TOP} width={400} height={FLOOR - COUNTER_TOP} fill={COLOR.counter} />
+      <rect x={x + 30} y={COUNTER_TOP + 26} width={60} height={FLOOR - COUNTER_TOP - 44} rx={5} fill="#d8b5c4" />
+      <rect x={x} y={COUNTER_TOP} width={408} height={10} rx={3} fill={COLOR.counterTop} />
     </>
   );
 }
 
-export function ChairStandFigure({ position, cushion = false }: { position: number; cushion?: boolean }) {
-  const t = position * position * (3 - 2 * position);
-  const lift = cushion ? CUSHION : 0;
-  const hipY = [KEYS.hipY[0] - lift, KEYS.hipY[1] - lift, KEYS.hipY[2], KEYS.hipY[3]];
-  const lean = through(KEYS.lean, t);
-  const [sin, cos] = [Math.sin((lean * Math.PI) / 180), Math.cos((lean * Math.PI) / 180)];
-  const from = (base: Point, up: number, front: number): Point => [
-    base[0] + sin * up + cos * front,
-    base[1] - cos * up + sin * front,
-  ];
+const Wall = ({ x }: { x: number }) => (
+  <rect x={x} y={-400} width={600} height={FLOOR + 400} fill={COLOR.counter} />
+);
 
-  const hip: Point = [through(KEYS.hipX, t), through(hipY, t)];
-  const shoulder = from(hip, 84, 0);
-  const hand = shift(shoulder, through(KEYS.handX, t), through(KEYS.handY, t));
-  const knee = bend(hip, ANKLE, THIGH, SHIN, -1);
+function Bottle({ at }: { at: Point }) {
+  return (
+    <g transform={`translate(${n(at[0])} ${n(at[1])})`}>
+      <rect x={-18} y={-7} width={32} height={14} rx={5} fill="#d5eef4" stroke="#7fb4c4" strokeWidth={1.5} />
+      <rect x={14} y={-4} width={7} height={8} rx={2} fill="#4f8ea3" />
+    </g>
+  );
+}
+
+/** What each move happens at, drawn behind her or in front of her. */
+function Props({ move, easier }: { move: MoveId; easier: boolean }) {
+  if (move === "counterPushUp") return easier ? <Wall x={266} /> : <Counter x={254} />;
+  if (move === "heelRaise") return <Counter x={186} />;
+  if (move === "supportedRow") return <Chair x={152} />;
+  return <Chair cushion={easier && move === "chairStand"} />;
+}
+
+type FigureProps = { move: MoveId; position: number; easier?: boolean; mirrored?: boolean };
+
+export function Figure({ move, position, easier = false, mirrored = false }: FigureProps) {
+  const scene = SCENES[move];
+  const t = position * position * (3 - 2 * position);
+  const { hip, lean, hand, farHand, heel = 0 } = scene.pose(t, easier);
+  const footX = move === "counterPushUp" && easier ? 116 : scene.ankleX;
+
+  const [sin, cos] = [Math.sin(radians(lean)), Math.cos(radians(lean))];
+  const shoulder = shoulderAt(hip, lean);
+  const ankle = ankleAt(footX, heel);
+  const knee = bend(hip, ankle, THIGH, SHIN, -1);
   const elbow = bend(shoulder, hand, UPPER_ARM, FOREARM, 1);
 
   const farHip = shift(hip, 5, -2);
-  const farAnkle = shift(ANKLE, 10, -3);
+  const farAnkle = shift(ankle, 10, -3);
   const farKnee = bend(farHip, farAnkle, THIGH, SHIN, -1);
   const farShoulder = shift(shoulder, 5, 1);
-  const farHand = shift(hand, 7, -3);
-  const farElbow = bend(farShoulder, farHand, UPPER_ARM, FOREARM, 1);
+  const farHandAt = farHand ?? shift(hand, 7, -3);
+  const farElbow = bend(farShoulder, farHandAt, UPPER_ARM, FOREARM, 1);
 
-  const neck = from(shoulder, 6, 0);
-  const head = shift(neck, 5 + Math.sin((lean * 0.7 * Math.PI) / 180) * 30, -27);
-  const chest = from(hip, 100, 0);
+  const neck = shift(shoulder, sin * 6, -cos * 6);
+  const headLean = radians(lean * 0.7);
+  const head = shift(neck, 5 + Math.sin(headLean) * 30, -Math.cos(headLean) * 27);
+  const chest = shift(hip, sin * 100, -cos * 100);
+
+  const lit = (muscle: Muscle) =>
+    scene.hardest.includes(muscle) ? MUSCLE.hardest : scene.helping.includes(muscle) ? MUSCLE.helping : null;
+  const paint = (muscle: Muscle, path: string) => {
+    const color = lit(muscle);
+    return color && <path d={path} fill={color} />;
+  };
+
+  const bottles = move === "standAndPress" ? 2 : move === "supportedRow" && !easier ? 1 : 0;
+  const [left, y, width, height] = scene.view;
 
   return (
-    <svg
-      className="figure"
-      viewBox="58 8 224 334"
-      role="img"
-      aria-label="A woman doing a chair stand. Her front thighs and buttocks are lit as working hardest. Her back thighs and core are lit as helping."
-    >
-      <rect x={-1000} y={FLOOR} width={2400} height={12} fill="#f0d5de" />
-      <Arm shoulder={farShoulder} elbow={farElbow} hand={farHand} far />
-      <Leg hip={farHip} knee={farKnee} ankle={farAnkle} far />
-      <Chair cushion={cushion} />
+    <svg className="figure" viewBox={`${left} ${y} ${width} ${height}`} aria-hidden="true">
+      <g transform={mirrored ? `translate(${2 * left + width} 0) scale(-1 1)` : undefined}>
+        {!farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
+        {bottles === 2 && <Bottle at={farHandAt} />}
+        <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} far />
+        <Props move={move} easier={easier} />
+        {farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
 
-      <path
-        d={shape(hip, chest, [
-          [-14, 6], [6, 18], [28, 17], [28, -14], [10, -21], [-9, -20], [-18, -8],
-        ], true)}
-        fill={COLOR.leggings}
-      />
-      <Leg hip={hip} knee={knee} ankle={ANKLE} />
-      <path
-        d={shape(hip, knee, [[12, 6], [30, 15], [50, 13.5], [66, 9], [50, 4], [28, 2]])}
-        fill={MUSCLE.hardest}
-      />
-      <path
-        d={shape(hip, knee, [[24, -8], [42, -6], [62, -6.5], [58, -11], [40, -13.5], [24, -14]])}
-        fill={MUSCLE.helping}
-      />
-      <path
-        d={shape(hip, chest, [[-13, -9], [2, -6], [14, -11], [8, -19], [-7, -18.5]], true)}
-        fill={MUSCLE.hardest}
-      />
+        <path
+          d={shape(hip, chest, [
+            [-14, 6], [6, 18], [28, 17], [28, -14], [10, -21], [-9, -20], [-18, -8],
+          ], true)}
+          fill={COLOR.leggings}
+        />
+        <Leg hip={hip} knee={knee} ankle={ankle} footX={footX} heel={heel} />
+        {paint("quads", shape(hip, knee, [[12, 6], [30, 15], [50, 13.5], [66, 9], [50, 4], [28, 2]]))}
+        {paint("hams", shape(hip, knee, [[24, -8], [42, -6], [62, -6.5], [58, -11], [40, -13.5], [24, -14]]))}
+        {paint("calves", shape(knee, ankle, [[8, -2], [26, -2], [46, -3], [44, -9], [26, -13.5], [9, -11]]))}
+        {paint("glutes", shape(hip, chest, [[-13, -9], [2, -6], [14, -11], [8, -19], [-7, -18.5]], true))}
 
-      <path d={limb(neck, head, 9, 7.5)} fill={COLOR.skin} />
-      <path
-        d={shape(hip, chest, [
-          [16, 19], [34, 17], [54, 22], [68, 21], [82, 11], [92, 3], [92, -7], [82, -15], [62, -18],
-          [40, -14], [16, -18],
-        ], true)}
-        fill={COLOR.top}
-      />
-      <path
-        d={shape(hip, chest, [[20, 15], [34, 13.5], [48, 14], [47, 5], [34, 4], [20, 6]], true)}
-        fill={MUSCLE.helping}
-      />
-      <Head at={head} turn={lean * 0.35} />
-      <Arm shoulder={shoulder} elbow={elbow} hand={hand} />
+        <path d={limb(neck, head, 9, 7.5)} fill={COLOR.skin} />
+        <path
+          d={shape(hip, chest, [
+            [16, 19], [34, 17], [54, 22], [68, 21], [82, 11], [92, 3], [92, -7], [82, -15], [62, -18],
+            [40, -14], [16, -18],
+          ], true)}
+          fill={COLOR.top}
+        />
+        {paint("core", shape(hip, chest, [[20, 15], [34, 13.5], [48, 14], [47, 5], [34, 4], [20, 6]], true))}
+        {paint("chest", shape(hip, chest, [[54, 19], [66, 19], [78, 11], [76, 1], [64, 3], [54, 8]], true))}
+        {paint("back", shape(hip, chest, [[38, -3], [56, 0], [76, -2], [80, -11], [62, -15.5], [42, -11.5]], true))}
+        <Head at={head} turn={lean * 0.35} />
+        {bottles > 0 && <Bottle at={hand} />}
+        <Arm shoulder={shoulder} elbow={elbow} hand={hand} />
+        {paint("triceps", shape(shoulder, elbow, [[14, -1], [28, 0], [44, -1], [43, -6.5], [28, -9], [14, -8.5]]))}
+        {paint("biceps", shape(shoulder, elbow, [[14, 1], [28, 0], [44, 1], [43, 6.5], [28, 9], [14, 8.5]]))}
+        {lit("shoulders") && <circle cx={shoulder[0]} cy={shoulder[1]} r={9} fill={lit("shoulders")!} />}
+      </g>
+      <rect x={-2000} y={FLOOR} width={4400} height={12} fill="#f0d5de" />
     </svg>
   );
 }

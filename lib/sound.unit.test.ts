@@ -4,7 +4,7 @@ import type { Tone } from "./sound";
 import { advance, setPaused, startClock } from "./workout-clock";
 import type { GuidedSet } from "./workout-clock";
 
-const oneRep: GuidedSet[] = [{ move: "Chair stand", reps: 1, startsWith: "effort" }];
+const oneRep: GuidedSet[] = [{ move: "chairStand", round: 1, reps: 1, startsWith: "effort" }];
 
 test("a one-rep set counts her in, marks up and down, then finishes", () => {
   const heard: Array<[Tone, number]> = [];

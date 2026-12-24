@@ -1,20 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { WORKOUT } from "./workout";
-import { advance, readClock, setPace, setPaused, startClock } from "./workout-clock";
+import { advance, goToSet, readClock, setPace, setPaused, startClock } from "./workout-clock";
 import type { Clock, GuidedSet, Pace } from "./workout-clock";
 
-const stand: GuidedSet = { move: "Chair stand", reps: 2, startsWith: "effort" };
-const push: GuidedSet = { move: "Counter push-up", reps: 2, startsWith: "return" };
+const stand: GuidedSet = { move: "chairStand", round: 1, reps: 2, startsWith: "effort" };
+const push: GuidedSet = { move: "counterPushUp", round: 1, reps: 2, startsWith: "return" };
 
 const at = (seconds: number, sets = [stand], pace: Pace = "steady") =>
   advance(startClock(pace), sets, seconds);
 
-/** Runs a whole workout one screen frame at a time and returns the seconds it took. */
+/** Runs a whole workout one screen frame at a time, answering during each break. */
 function playThrough(sets: GuidedSet[], pace: Pace, frame = 1 / 60) {
   let clock = startClock(pace);
   let frames = 0;
   while (clock.phase !== "done") {
-    clock = advance(clock, sets, frame);
+    clock = { ...advance(clock, sets, frame), answered: true };
     frames++;
   }
   return frames * frame;
@@ -27,9 +27,9 @@ describe("timing", () => {
   });
 
   test.each([
-    ["slow", 16.4],
-    ["steady", 13.6],
-    ["brisk", 10.1],
+    ["slow", 16.5],
+    ["steady", 13.7],
+    ["brisk", 10.2],
   ] as const)("the whole workout at a %s pace takes about %f minutes", (pace, minutes) => {
     expect(playThrough(WORKOUT, pace) / 60).toBeCloseTo(minutes, 1);
   });
@@ -37,7 +37,9 @@ describe("timing", () => {
   test("a slow phone and a fast phone reach the same moment", () => {
     const run = (step: number) => {
       let clock = startClock();
-      for (let i = 0; i < 200 / step; i++) clock = advance(clock, WORKOUT, step);
+      for (let i = 0; i < 200 / step; i++) {
+        clock = { ...advance(clock, WORKOUT, step), answered: true };
+      }
       return clock;
     };
     const fast = run(1 / 128);
@@ -49,8 +51,30 @@ describe("timing", () => {
   test("she rests between moves but not after the last one", () => {
     const sets = [stand, push];
     expect(at(16.5, sets)).toMatchObject({ phase: "rest", setIndex: 0 });
-    expect(at(46.5, sets)).toMatchObject({ phase: "ready", setIndex: 1, repsDone: 0 });
-    expect(at(62.5, sets).phase).toBe("done");
+    const answered = { ...at(16.5, sets), answered: true };
+    expect(advance(answered, sets, 30)).toMatchObject({
+      phase: "ready",
+      setIndex: 1,
+      repsDone: 0,
+      answered: false,
+    });
+    expect(advance(answered, sets, 46).phase).toBe("done");
+  });
+
+  test("a break that runs out before she answers waits for her tap", () => {
+    const sets = [stand, push];
+    const waiting = at(600, sets);
+    expect(waiting.phase).toBe("rest");
+    expect(readClock(waiting, sets).secondsLeft).toBe(0);
+    expect(advance({ ...waiting, answered: true }, sets, 60).phase).toBe("rest");
+    expect(goToSet(waiting, sets, 1)).toMatchObject({ phase: "ready", setIndex: 1 });
+  });
+
+  test("a one-arm move gives her time to change arms halfway, and only once", () => {
+    const row: GuidedSet = { ...stand, move: "supportedRow", switchesArms: true };
+    expect(at(10.5, [row])).toMatchObject({ phase: "ready", repsDone: 1 });
+    expect(at(14.5, [row])).toMatchObject({ phase: "effort", repsDone: 1 });
+    expect(at(20.5, [row]).phase).toBe("done");
   });
 
   test("a finished workout stays finished", () => {
