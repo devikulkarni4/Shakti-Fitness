@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shakti app prototype</title>
+<meta name="claude:search" content="Clickable phone prototype of Shakti, a beginner home strength app for midlife women. Walk from the first screen through a health check, equipment picker, strength check and score to a guided workout with a moving figure, highlighted muscles, countdowns, pace control and breathing cues, then the paywall, home, progress and extras. Aubergine and blush design with product notes beside each screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--plum:#35102b;--plum2:#54203f;--blush:#fbe1e8;--pink:#f3b9c9;--hot:#ff4a26;--gold:#ffb01f;--ink:#2a0d22;--soft:#6d4a60;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plum);color:#fff;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0;font-weight:700}
+p{margin:0}button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:1120px;margin:auto;padding:22px 20px 40px;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:22px 48px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}header h1{font-size:26px}header p{color:var(--pink);font-size:15px}
+.phone{background:#fff;color:var(--ink);border-radius:38px;height:790px;overflow:hidden;display:flex;flex-direction:column;border:9px solid #1c0716;box-shadow:0 0 0 2px var(--plum2)}
+#app{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
+#app>section{padding:22px 20px 20px;display:flex;flex-direction:column;gap:15px;flex:1}
+#tabs{display:flex;border-top:1px solid var(--blush);background:#fff}#tabs[hidden]{display:none}#tabs button{flex:1;border-radius:0;font-weight:600;font-size:14px;color:var(--soft);min-height:54px}#tabs button[aria-current]{color:var(--ink);box-shadow:inset 0 3px var(--hot)}
+aside{padding-top:8px;display:grid;gap:22px}aside h2{font-size:34px;max-width:15em}
+aside dl{margin:0;display:grid;gap:16px}aside dt{font-weight:700;color:var(--gold)}aside dd{margin:2px 0 0;max-width:58ch;color:#fbe9ef}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav button{padding:0 14px;background:var(--plum2);font-size:14px;font-weight:600}nav button[aria-current]{background:#fff;color:var(--ink)}
+.go{background:var(--hot);color:#2a0400;font-weight:700;padding:0 18px;min-height:54px;font-size:17px;width:100%}.alt{background:var(--blush);font-weight:600;padding:0 14px;flex:none}.link{text-decoration:underline;font-weight:600;color:var(--soft)}
+.push{margin-top:auto;display:grid;gap:8px}h2{font-size:28px}.sub{color:var(--soft)}.small{font-size:13.5px;color:var(--soft)}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--blush);padding:12px 14px;width:100%;font-weight:600;border:2px solid transparent}.opt[aria-pressed=true]{border-color:var(--hot);background:#fff}.opt small{display:block;font-weight:400;color:var(--soft);font-size:13.5px}
+.opt i{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--soft)}.opt[aria-pressed=true] i{background:var(--hot);border-color:var(--hot);box-shadow:inset 0 0 0 4px #fff}
+.hero{background:var(--pink);margin:-22px -20px 0;padding:14px 20px 0}.hero svg{display:block;width:100%;height:330px}
+.panel{background:var(--blush);border-radius:20px;padding:15px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.bar{height:12px;border-radius:6px;background:#fff;overflow:hidden}.bar b{display:block;height:100%;background:var(--plum)}.bar.weak b{background:var(--hot)}
+.seg{display:flex;background:var(--blush);border-radius:14px;padding:4px}.seg button{flex:1;font-weight:600;font-size:14.5px;border-radius:11px;padding:0 6px}.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+.map{display:block;width:100%;max-height:250px}
+.stage{background:var(--pink);margin:-22px -20px 0;position:relative}.stage svg{display:block;width:100%;height:292px}.stage .cue{position:absolute;left:18px;top:14px;font:700 25px/1.05 Gabarito,sans-serif;max-width:7.5em}
+.breath{position:absolute;right:16px;top:14px;width:84px;height:84px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;line-height:1.1}.breath::before{content:'';position:absolute;inset:0;border-radius:50%;background:#fff;transform:scale(var(--s,.7))}.breath span{position:relative;width:54px}
+.count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;background:var(--plum);color:#fff;margin:-15px -20px 0;padding:10px 8px}.count b{display:block;font:700 34px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}.count span{font-size:13.5px;color:var(--pink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:var(--blush);padding:0 10px;font-weight:600;font-size:14.5px}.chips button[aria-pressed=true]{background:var(--plum);color:#fff}
+.key{display:flex;gap:16px;font-size:14px;font-weight:600}.key i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.plan{display:block;width:100%;text-align:left;border:2px solid var(--pink);padding:13px 15px;border-radius:18px}.plan[aria-pressed=true]{border-color:var(--hot);background:var(--blush)}.plan b{font:700 20px Gabarito,sans-serif}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.days div{background:#fff;border-radius:14px;padding:10px;font-size:14px;font-weight:600}.days .ok{background:var(--plum);color:#fff}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr);padding:14px 12px 30px}.phone{width:100%;max-width:410px;margin:auto}aside h2{font-size:28px}aside{padding:0 6px}}
+</style>
+<div class="wrap">
+<header><h1>Shakti</h1><p>Clickable prototype. Tap through the phone, or jump to any screen.</p></header>
+<main class="phone" aria-label="Shakti phone app"><div id="app"></div><div id="tabs" hidden></div></main>
+<aside><nav id="nav" aria-label="Screens"></nav><div><h2 id="nt"></h2></div><dl id="nd"></dl><p style="font-size:14px;color:var(--pink)">Sample data and pricing. Scoring and exercises need review by a physiotherapist before real use. No payments are taken.</p></aside>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const HOT='#ff4a26',GOLD='#ffb01f';
+let S={scr:'welcome',health:{},kit:['bottles'],stands:11,push:8,bal:18,pace:'steady',voice:false,region:'US',plan:'year',tab:'Muscles',done:0,reps:0,adj:0,trial:false,feel:'',effort:''};
+let W=null,raf=0,last=0,T=null;
+
+/* ---------- moving figure ---------- */
+const L=60,UA=42,FA=40,TO=78,lerp=(a,b,t)=>a+(b-a)*t,rad=d=>d*Math.PI/180;
+function ik(a,b,l1,l2,s){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(Math.abs(l1-l2)+1,Math.min(l1+l2-.5,Math.hypot(dx,dy))),q=Math.atan2(dy,dx),c=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))));
+ return{j:[a[0]+l1*Math.cos(q+s*c),a[1]+l1*Math.sin(q+s*c)],e:[a[0]+d*Math.cos(q),a[1]+d*Math.sin(q)]}}
+const cap=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function mus(a,b,t0,t1,off,w,c){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,n=[dy/d*off,-dx/d*off],p=t=>[a[0]+dx*t+n[0],a[1]+dy*t+n[1]];return cap(p(t0),p(t1),w,c)}
+const dot=(p,r,c)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}"/>`;
+const wood='#8a3b52',floor='<rect x="0" y="272" width="330" height="40" fill="#e79bb0"/>';
+const chair=(x,f)=>`<g fill="${wood}"><rect x="${x}" y="222" width="66" height="9" rx="4"/><rect x="${x+3}" y="230" width="7" height="43"/><rect x="${x+56}" y="230" width="7" height="43"/><rect x="${f?x+58:x}" y="146" width="8" height="82" rx="4"/></g>`;
+const counter=(x,y)=>`<rect x="${x-6}" y="${y}" width="140" height="10" rx="3" fill="${wood}"/><rect x="${x+4}" y="${y+10}" width="130" height="${272-y-10}" fill="#c9708c"/><rect x="${x+16}" y="${y+24}" width="48" height="${236-y}" rx="4" fill="#b75c79"/>`;
+/* pose: hip, torso lean, hand relative to shoulder or absolute, ankle */
+const body=t=>{const a=rad(t),k=[95,262];return{hip:[k[0]+119.6*Math.sin(a),k[1]-119.6*Math.cos(a)],lean:t,abs:[222,158],ank:k}};
+const EX=[
+{id:'stand',n:'Chair stand',grp:'legs',reps:8,p:[HOT,['quads','glutes'],['hams','core']],prop:chair(74),A:{hip:[112,207],lean:18,h:[22,24],ank:[158,262]},B:{hip:[156,142.4],lean:2,h:[22,24],ank:[158,262]},bump:22,
+ ph:[['Stand up','out',1,'eff'],['Squeeze','out',1,'hold'],['Sit down slowly','in',0,'ret']],
+ why:'Makes stairs, low sofas and getting out of a car easier.',form:['Feet flat, hip-width apart','Lean forward from your hips','Knees point the same way as your toes'],feel:'Front of thighs and buttocks',easy:'Put a firm cushion on the seat, or push lightly with your hands.'},
+{id:'push',n:'Counter push-up',grp:'push',reps:8,p:[HOT,['chest','triceps'],['shoulders','core']],prop:counter(222,163),A:body(27),B:body(41),plank:1,
+ ph:[['Lower your chest','in',1,'ret'],['Pause','in',1,'hold'],['Push away','out',0,'eff']],
+ why:'Builds the strength to push heavy doors and get up off the floor.',form:['Hands just wider than shoulders','Body in one straight line','Elbows angle back, not out'],feel:'Chest and back of arms',easy:'Use a wall instead of the counter and stand closer.'},
+{id:'row',n:'Supported row',grp:'pull',reps:10,sides:1,p:[HOT,['back'],['biceps','core']],prop:chair(196,1),far:[212,217],load:1,A:{hip:[118,160],lean:72,h:[-3,72],ank:[132,262]},B:{hip:[118,160],lean:72,h:[-42,20],ank:[132,262]},
+ ph:[['Pull to your hip','out',1,'eff'],['Squeeze','out',1,'hold'],['Lower slowly','in',0,'ret']],
+ why:'Helps you carry shopping and sit taller.',form:['Long, flat back','One hand firmly on the chair','Lead with your elbow','Switch arms halfway'],feel:'Between shoulder blade and ribs',easy:'Use a lighter bottle, or no weight at all.'},
+{id:'combo',n:'Stand and press',grp:'legs',combo:1,reps:6,p:[HOT,['quads','glutes','shoulders'],['triceps','core']],prop:chair(74),load:2,hs:.5,A:{hip:[112,207],lean:18,h:[17,-4],ank:[158,262]},B:{hip:[156,142.4],lean:1,h:[6,-79],ank:[158,262]},bump:18,
+ ph:[['Stand, then press','out',1,'eff'],['Reach tall','out',1,'hold'],['Lower, then sit','in',0,'ret']],
+ why:'Trains legs and shoulders together, like lifting a bag onto a shelf.',form:['Stand fully before you press','Ribs down, no arching','Bottles finish over your shoulders'],feel:'Thighs, buttocks and shoulders',easy:'Skip the press, or press one arm at a time.'},
+{id:'heel',n:'Heel raise',grp:'balance',reps:10,p:[HOT,['calves'],['core']],prop:counter(208,132),A:{hip:[164,142.4],lean:2,abs:[210,124],ank:[164,262]},B:{hip:[165,128.4],lean:2,abs:[210,124],ank:[164,248]},
+ ph:[['Rise onto your toes','out',1,'eff'],['Balance','out',1,'hold'],['Lower slowly','in',0,'ret']],
+ why:'Strong calves help you push off as you walk and steady yourself.',form:['Fingertips on the counter','Rise straight up','Weight over your big toes'],feel:'Back of lower legs',easy:'Hold the counter with both hands and rise halfway.'}];
+function figure(e,t,glow=1){const s=t*t*(3-2*t),A=e.A,B=e.B,hip=[lerp(A.hip[0],B.hip[0],s),lerp(A.hip[1],B.hip[1],s)],ln=rad(lerp(A.lean,B.lean,s)+(e.bump||0)*Math.sin(Math.PI*s));if(e.plank){const q=body(lerp(27,41,s)).hip;hip[0]=q[0];hip[1]=q[1]}
+ const sh=[hip[0]+TO*Math.sin(ln),hip[1]-TO*Math.cos(ln)],hd=[sh[0]+31*Math.sin(ln*.75),sh[1]-31*Math.cos(ln*.75)],ank=[A.ank[0],lerp(A.ank[1],B.ank[1],s)];
+ let u=e.hs?Math.max(0,(s-e.hs)/(1-e.hs)):s;const hand=A.abs||[sh[0]+lerp(A.h[0],B.h[0],u),sh[1]+lerp(A.h[1],B.h[1],u)];
+ const leg=ik(hip,ank,L,L,-1),arm=ik(sh,hand,UA,FA,1),far=e.far&&ik(sh,e.far,UA,FA,1),K=leg.j,E=arm.j,H=arm.e,N=leg.e;
+ const skin='#a8674c',dk='#8c5039',tights='#5d2a4c',tdk='#491d3a',top='#fff';const [,P,Q]=e.p,c=m=>P.includes(m)?HOT:Q.includes(m)?GOLD:null;let m='',f='';
+ const o=[-7,0],pl=(a)=>[a[0]+o[0],a[1]];
+ f+=cap(pl(hip),pl(K),23,tdk)+cap(pl(K),pl(N),16,tdk)+cap([N[0]-7,N[1]+3],[N[0]+13,268],9,'#2a0d22');
+ if(far)f+=cap(sh,far.j,13,dk)+cap(far.j,far.e,11,dk);else if(!A.abs||e.load==2)f+=cap(pl(sh),pl(E),13,dk)+cap(pl(E),pl(H),11,dk);
+ f+=cap(hip,K,25,tights)+cap(K,N,17,tights)+cap(N,[N[0]+20,267],10,'#2a0d22')+dot([N[0]-2,N[1]+3],6,'#2a0d22');
+ f+=cap(sh,hip,33,top)+cap(sh,hd,12,skin)+dot(hd,17,skin);
+ const bx=-Math.cos(ln*.75),by=-Math.sin(ln*.75);
+ f+=`<path d="M${hd[0]+15} ${hd[1]-9}A18 18 0 1 0 ${hd[0]-6} ${hd[1]+17}Q${hd[0]-7} ${hd[1]-2} ${hd[0]+15} ${hd[1]-9}Z" fill="#6f5a68"/>`+dot([hd[0]+bx*19,hd[1]+by*19-6],8,'#6f5a68');
+ if(c('quads'))m+=mus(hip,K,.15,.85,6,11,c('quads'));if(c('hams'))m+=mus(hip,K,.3,.85,-7,8,c('hams'));
+ if(c('glutes'))m+=mus(sh,hip,.98,1.08,-10,19,c('glutes'));if(c('calves'))m+=mus(K,N,.15,.55,-4,11,c('calves'));
+ if(c('core'))m+=mus(sh,hip,.5,.85,9,9,c('core'));if(c('chest'))m+=mus(sh,hip,.12,.3,10,13,c('chest'));if(c('back'))m+=mus(sh,hip,.1,.55,-9,14,c('back'));
+ f+=`<g opacity="${(.62+.38*glow).toFixed(2)}">${m}</g>`;
+ const pack=e.load?`<g transform="translate(${H[0].toFixed(1)} ${H[1].toFixed(1)})">${e.load==2?'<rect x="-6" y="-15" width="12" height="28" rx="4" fill="#fff" stroke="#c9708c" stroke-width="2"/><rect x="-3.500" y="-20" width="7" height="6" fill="#35102b"/>':'<rect x="-7" y="-4" width="14" height="30" rx="5" fill="#fff" stroke="#c9708c" stroke-width="2"/><rect x="-4" y="-9" width="8" height="6" fill="#35102b"/>'}</g>`:'';
+ f+=pack+cap(sh,E,15,skin)+cap(E,H,12,skin);let g='';
+ if(c('triceps'))g+=mus(sh,E,.25,.85,-4,7,c('triceps'));if(c('biceps'))g+=mus(sh,E,.3,.85,4,7,c('biceps'));if(c('shoulders'))g+=dot(sh,10,c('shoulders'));
+ f+=`<g opacity="${(.62+.38*glow).toFixed(2)}">${g}</g>`+dot(H,7,skin);
+ return floor+(e.far?'':e.prop)+f+(e.far?e.prop:'')}
+const svg=(e,t,g)=>`<svg viewBox="30 -46 262 330" role="img" aria-label="${e.n} demonstration, working muscles highlighted">${figure(e,t,g)}</svg>`;
+
+/* ---------- body map ---------- */
+const NAMES={quads:'Front thighs',glutes:'Buttocks',hams:'Back thighs',core:'Core',chest:'Chest',triceps:'Back of arms',shoulders:'Shoulders',back:'Upper back',biceps:'Front of arms',calves:'Calves'};
+function map(P,Q=[]){const c=m=>P.includes(m)?HOT:Q.includes(m)?GOLD:'#d793a7',two=(d,m)=>`<g fill="${c(m)}"><path d="${d}"/><path d="${d}" transform="translate(140 0) scale(-1 1)"/></g>`;
+ const b=`<g fill="#edb4c3" stroke="#edb4c3" stroke-linejoin="round"><circle cx="70" cy="20" r="14" stroke="none"/><path d="M63 30h14v14H63z" stroke="none"/><path d="M47 48Q70 40 93 48L89 88 86 104 95 134 45 134 54 104 51 88Z" stroke-width="7"/><path d="M45 54 36 90 29 124M95 54l9 36 7 34" fill="none" stroke-width="14" stroke-linecap="round"/><path d="M56 134 57 184 59 238M84 134 83 184 81 238" fill="none" stroke-width="24" stroke-linecap="round"/></g>`;
+ const front=two('M41 46Q49 42 54 48L50 62Q42 64 38 58Z','shoulders')+two('M68 52Q56 49 53 56 51 70 58 74 65 76 68 72Z','chest')+two('M36 67Q43 65 46 69L42 91Q35 93 32 88Z','biceps')+two('M68 79H60Q58 100 62 122L68 126Z','core')+two('M50 138Q58 132 66 141L64 182Q57 189 50 181 45 160 50 138Z','quads');
+ const back=two('M68 46 54 49Q51 60 55 78L68 98Z','back')+two('M41 46Q48 42 52 48L48 60Q41 62 38 57Z','shoulders')+two('M36 65Q43 63 46 68L42 91Q35 93 32 88Z','triceps')+two('M68 122Q53 118 47 131 46 147 58 148 67 147 68 142Z','glutes')+two('M49 152Q58 155 66 151L64 184Q57 188 51 183Z','hams')+two('M50 194Q57 188 65 194 67 212 61 224 54 224 51 215Z','calves');
+ return`<svg class="map" viewBox="0 0 290 268" role="img" aria-label="Working muscles: ${P.map(m=>NAMES[m]).join(', ')}"><g>${b}${front}</g><g transform="translate(150 0)">${b}${back}</g><g font-size="13" font-weight="600" fill="#6d4a60" text-anchor="middle"><text x="70" y="266">Front</text><text x="220" y="266">Back</text></g></svg>`}
+const key='<div class="key"><span><i style="background:#ff4a26"></i>Working hardest</span><span><i style="background:#ffb01f"></i>Helping</span></div>';
+
+/* ---------- content ---------- */
+const HQ=['I have osteoporosis or a past fracture','I have a heart condition or chest pain','I have had a fall or get dizzy','I have recent surgery or joint pain'];
+const KIT=[['bottles','Water bottles','A 16 oz bottle is about 1 lb'],['pack','Backpack','Fill it with books or rice'],['db','Dumbbells','Any size'],['band','Resistance band','Optional'],['none','Nothing yet','Bodyweight is a great start']];
+const NOTE={
+welcome:['The promise fits in one breath',[['Why it is here','She learns what this is, how long it takes and that she needs no gym.'],['Decision','No sign-up wall. An account comes after she has a score worth saving.']]],
+health:['Safety comes before effort',[['Why it is here','Many beginners in this group will have bone, joint or heart concerns. A yes pauses the test and points to a doctor.'],['Money','None. This screen earns trust.']]],
+kit:['Remove the first excuse',[['Why it is here','Equipment she already owns becomes her starting load.'],['Decision','A chair and a counter are enough. Weights are optional.']]],
+check:['A test she can pass',[['Why it is here','Three simple movements replace a maximum lift, which would be risky for beginners.'],['Try it','Start the 30-second timer and tap once per stand, or keep the sample numbers.']]],
+score:['The moment of value',[['Why it is here','A number, a weak spot and a next step. This is what she shares with a sister or friend.'],['Metric','Share of installs that reach this screen.'],['Decision','The score is free. Improving it is what she pays for.']]],
+workout:['The experience people pay for',[['Muscles','The moving figure and the map light up the areas that should be working.'],['Guidance','Countdown, slow or brisk pace, and breathing cues follow the same clock.'],['Correction','After each set she says where she felt it, and gets a form fix if it was the wrong place.'],['Length','Two rounds take about 12 minutes at a steady pace. This prototype plays one.'],['Safety','"This hurts" ends the set at once and offers an easier version.'],['Limit','This guides form. It cannot see or verify it.']]],
+done:['End on proof',[['Why it is here','She sees what she trained and why it matters in daily life, right before the offer.'],['Metric','First workout completion.']]],
+plans:['Paywall after the first win',[['Free','Score, and the starter workout twice a week.'],['Paid','Adaptive plan, combined moves, retests, partner nudges and the full library.'],['Decision','Priced level with the closest rival, Good Footing.']]],
+home:['A week she can keep',[['Retention','Three sessions a week, any days. A missed day never wipes out progress.'],['Retention','A partner nudge brings in someone who cares.'],['North star','Weekly women completing two or more workouts.']]],
+progress:['Show strength, not weight',[['Retention','A retest every four weeks gives each month a finish line.'],['Decision','No calories or body weight. The rewards are abilities.']]],
+extras:['Extra revenue without nagging',[['Rule','The core plan stays complete. Extras add human help or a specific goal.'],['Build later','None of these belong in the first two weeks.']]]};
+const NAV=[['welcome','Welcome'],['health','Health check'],['kit','Equipment'],['check','Strength check'],['score','Score'],['workout','Workout'],['done','Finish'],['plans','Paywall'],['home','Home'],['progress','Progress'],['extras','Extras']];
+const PR={US:{year:['Yearly','$49.99 a year','7 days free, then about $4.17 a month'],month:['Monthly','$9.99 a month','No free trial'],gift:['Gift 12 weeks','$24.99 once','For your mom, sister or friend'],x:['$19','$9.99','$14.99 a month','From $15']}};
+const scores=()=>{const l=Math.min(100,Math.round(S.stands/20*100)),p=Math.min(100,Math.round(S.push/20*100)),b=Math.min(100,Math.round(S.bal/30*100));const a=[['Legs',l,'legs'],['Upper body push',p,'push'],['Balance',b,'balance']];return{a,all:Math.round((l+p+b)/3),weak:a.reduce((x,y)=>y[1]<x[1]?y:x)}};
+const load=()=>S.kit.includes('db')?'light dumbbells':S.kit.includes('bottles')?'two water bottles':S.kit.includes('pack')?'a light backpack':'no weight';
+const repsFor=e=>Math.max(4,e.reps+S.adj+(scores().weak[2]===e.grp&&!e.combo?2:0));
+
+const V={
+welcome:()=>`<section><div class="hero">${svg(EX[3],1,1)}</div><h2 style="font-size:34px">Get stronger at home in 12 minutes</h2><p class="sub">Beginner strength training for midlife and beyond. Use a chair, a counter and two water bottles.</p><div class="push"><button class="go" data-go="health">Find my strength score</button><p class="small" style="text-align:center">Free. Takes about five minutes.</p></div></section>`,
+health:()=>{const y=Object.values(S.health).some(Boolean);return`<section><h2>First, let's keep you safe</h2><p class="sub">Tap anything that is true for you.</p>${HQ.map((q,i)=>`<button class="opt" data-h="${i}" aria-pressed="${!!S.health[i]}"><i></i>${q}</button>`).join('')}${y?'<div class="panel"><b>Please check with your doctor first</b><p>Strength training may still suit you. Ask which movements are safe, then come back.</p></div>':''}<div class="push"><button class="go" data-go="kit">${y?'My doctor says I can start':'None of these, continue'}</button><p class="small">Stop if you feel chest pain, dizziness or sharp pain.</p></div></section>`},
+kit:()=>`<section><h2>What do you have at home?</h2><p class="sub">You also need a sturdy chair without wheels.</p>${KIT.map(k=>`<button class="opt" data-k="${k[0]}" aria-pressed="${S.kit.includes(k[0])}"><i></i><span>${k[1]}<small>${k[2]}</small></span></button>`).join('')}<div class="push"><button class="go" data-go="check">Continue</button></div></section>`,
+check:()=>`<section><h2>Your strength check</h2><div class="panel"><div class="row"><b>Chair stands in 30 seconds</b><span class="big" id="ct" style="font-size:24px">${T?T.left:30}s</span></div>${svg(EX[0],.55,1).replace('<svg','<svg style="width:100%;height:150px;display:block"')}<div class="row"><button class="alt" style="background:#fff" id="tm">${T?'Stop':'Start timer'}</button><button class="go" id="tap" style="width:auto">I stood up: <span id="sn">${S.stands}</span></button></div></div>
+${num('push','Wall push-ups','Stop before your form slips')}${num('bal','Seconds on one leg','Fingertips near the counter')}<div class="push"><button class="go" data-go="score">See my score</button><p class="small">Sample numbers are filled in.</p></div></section>`,
+score:()=>{const s=scores();return`<section><div class="row"><div><h2>Your strength score</h2><p class="sub">Out of 100. This is your starting point.</p></div><span class="big" style="font-size:70px;flex:none;color:#d42f0d">${s.all}</span></div><div class="panel" style="display:grid;gap:12px">${s.a.map(x=>`<div><div class="row"><b>${x[0]}</b><span>${x[1]}</span></div><div class="bar ${x===s.weak?'weak':''}"><b style="width:${x[1]}%"></b></div></div>`).join('')}</div><div class="panel">${map({legs:['quads','glutes'],push:['chest','triceps'],balance:['calves']}[s.weak[2]],{legs:['hams'],push:['shoulders'],balance:['core']}[s.weak[2]])}<p><b>We'll focus on ${s.weak[0].toLowerCase()}.</b> Your plan adds extra reps here.</p></div><div class="push"><button class="go" data-go="workout">Start my free workout</button></div></section>`},
+workout:()=>W?play():'',
+done:()=>`<section><h2 style="font-size:34px">You did it</h2><p class="sub">${S.reps||'Your'} reps finished, all with things from your kitchen.</p><div class="panel">${map(['quads','glutes','chest','back','shoulders','calves'],['triceps','biceps','hams','core'])}${key}</div><div class="panel"><b>What this helps you do</b><p>Climb stairs, carry shopping and get up from a low chair with less effort.</p></div><div class="push"><button class="go" data-go="plans">See my 12-week plan</button><button class="link" data-go="home">Not now</button></div></section>`,
+plans:()=>{const p=PR[S.region];return`<section><h2>Take your score from ${scores().all} to your next best</h2><ul><li>A plan that adapts after every set</li><li>Combined moves that train more in less time</li><li>A retest every four weeks</li><li>Nudges from a friend or your daughter</li></ul>${['year','month','gift'].map(k=>`<button class="plan" data-p="${k}" aria-pressed="${S.plan===k}"><div class="row"><b>${p[k][0]}</b><span style="font-weight:700">${p[k][1]}</span></div><span class="small">${p[k][2]}</span></button>`).join('')}<div class="push"><button class="go" id="buy">${S.plan==='year'?'Start 7 days free':S.plan==='gift'?'Buy this gift':'Start monthly plan'}</button><p class="small" style="text-align:center">We remind you two days before a trial ends. No ads, ever.</p><button class="link" data-go="home">Keep the free version</button></div></section>`},
+home:()=>`<section><div><p class="sub">${S.trial?'Your plan is active':'Free version'}</p><h2>Two down, one to go this week</h2></div><div class="panel"><div class="days"><div class="ok">Mon<br>Done</div><div class="ok">Wed<br>Done</div><div>Next<br>Any day</div></div><p class="small" style="margin-top:10px">Miss a day? Your progress stays.</p></div><div class="panel"><div class="row"><div><b>Next: push and balance</b><p class="small">12 minutes, ${load()}</p></div></div>${svg(EX[1],.3,1).replace('<svg','<svg style="width:100%;height:150px;display:block"')}<button class="go" data-go="workout">Start</button></div><div class="panel row"><div><b>Priya cheered you on</b><p class="small">She finished her workout this morning.</p></div><button class="alt" style="background:#fff" id="ch">Cheer back</button></div><div class="panel"><b>Short on time?</b><p class="small">Do one combined move for four minutes. It still counts.</p></div></section>`,
+progress:()=>`<section><h2>You are getting stronger</h2><div class="panel"><b>Strength score</b><div style="display:flex;gap:14px;align-items:flex-end;height:150px;margin-top:8px">${[['Start',52],['Week 4',58],['Week 8',65]].map((x,i)=>`<div style="flex:1;text-align:center;font-weight:700">${x[1]}<div style="height:${x[1]*1.4}px;border-radius:12px 12px 0 0;background:${i==2?'#ff4a26':'#35102b'}"></div><span class="small">${x[0]}</span></div>`).join('')}</div></div><div class="panel"><b>Trained this week</b>${map(['quads','glutes','chest'],['shoulders','triceps','core','back'])}<p class="small">Next session adds calves and back thighs.</p></div><div class="panel"><b>Real-life wins</b><ul style="margin-top:6px"><li>Stood from a low chair without hands</li><li>Carried two shopping bags upstairs</li><li>Next: get up from the floor unaided</li></ul></div></section>`,
+extras:()=>{const x=PR[S.region].x;return`<section><h2>Extras</h2><p class="sub">Your plan is complete without these.</p>${[['Form review by a physiotherapist','Send a short video and get notes within two days.',x[0]],['Four-week goal packs','Stairs and knees, shoulder comfort, or travel.',x[1]],['Small live group','Eight women, one coach, twice a week.',x[2]],['Home strength kit','Bands and a grip-friendly weight, sold by a partner.',x[3]],['Give Shakti','A 12-week plan with your own voice message.',PR[S.region].gift[1]]].map(e=>`<div class="panel"><div class="row" style="align-items:start"><b>${e[0]}</b><span style="font-weight:700;text-align:right">${e[2]}</span></div><p class="small">${e[1]}</p></div>`).join('')}</section>`}
+};
+function num(k,l,h){return`<div class="panel row"><div><b>${l}</b><p class="small">${h}</p></div><div class="row"><button class="alt" style="background:#fff" data-n="${k},-1" aria-label="Fewer ${l}">−</button><b style="min-width:24px;text-align:center">${S[k]}</b><button class="alt" style="background:#fff" data-n="${k},1" aria-label="More ${l}">+</button></div></div>`}
+
+/* ---------- workout player ---------- */
+const SEC={slow:{eff:3,hold:1,ret:4},steady:{eff:2,hold:1,ret:3},brisk:{eff:1.2,hold:.5,ret:1.8}};
+const start=i=>{W={i,mode:'ready',t:0,rep:0,ph:0,run:true,reps:repsFor(EX[i])};S.feel=S.effort=''};
+const repT=()=>{const s=SEC[S.pace];return s.eff+s.hold+s.ret};
+function say(t){if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function play(){const e=EX[W.i];if(W.mode==='rest')return rest(e);
+ const tabs={Muscles:`${map(e.p[1],e.p[2])}${key}`,Breathing:`<p><b>Breathe out</b> on the effort: ${e.ph.find(p=>p[3]=='eff')[0].toLowerCase()}.</p><p><b>Breathe in</b> on the return: ${e.ph.find(p=>p[3]=='ret')[0].toLowerCase()}.</p><p>Never hold your breath.</p>`,Form:`<ul>${e.form.map(f=>`<li>${f}</li>`).join('')}</ul><p style="margin-top:8px"><b>Easier:</b> ${e.easy}</p>`,Benefits:`<p><b>${e.why}</b></p><p>You should feel it here: ${e.feel.toLowerCase()}.</p>`};
+ return`<section><div class="stage"><div id="fig">${svg(e,0,1)}</div><div class="cue" id="cue"></div><div class="breath" id="br"><span id="bt"></span></div></div><div class="count"><div><b id="c1"></b><span id="c1l">reps left</span></div><div><b id="c2"></b><span id="c2l">this step</span></div><div><b id="c3"></b><span>set time left</span></div></div>
+<div class="row"><div><h2 style="font-size:23px">${e.n}</h2><p class="small">Round 1 of 2, move ${W.i+1} of ${EX.length}${e.combo?', combined move':''}${e.sides?', switch arms halfway':''}${e.load?', '+(e.load==1?load().replace('two water bottles','one water bottle'):load()):''}</p></div><button class="alt" id="pp">${W.run?'Pause':'Resume'}</button></div>
+<div class="seg" aria-label="Pace">${['slow','steady','brisk'].map(p=>`<button data-pace="${p}" aria-pressed="${S.pace===p}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div>
+<div class="chips">${Object.keys(tabs).map(k=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${k}</button>`).join('')}</div><div class="panel">${tabs[S.tab]}</div>
+<div class="row"><button class="alt" id="vo">Voice ${S.voice?'on':'off'}</button><button class="alt" id="hurt">This hurts</button><button class="alt" id="sk">Skip</button></div></section>`}
+function rest(e){const n=EX[W.i+1],ok=S.feel==='right';return`<section><div class="row"><div><h2>Rest</h2><p class="sub">${n?'Next: '+n.n:'Last check, then you finish'}</p></div><span class="big" id="rs" style="font-size:64px">${Math.ceil(W.t)}</span></div><div class="panel">${map(e.p[1],e.p[2])}<p><b>Where did you feel that?</b></p><div class="chips" style="margin-top:8px">${[['right',e.feel],['joint','In a joint'],['low','Lower back'],['none','Not sure']].map(f=>`<button style="background:${S.feel===f[0]?'':'#fff'}" data-f="${f[0]}" aria-pressed="${S.feel===f[0]}">${f[1]}</button>`).join('')}</div>${S.feel?`<p style="margin-top:10px"><b>${ok?'That is the right place.':'Try this next time.'}</b> ${ok?'Keep the same form.':S.feel==='none'?'Slow down and pause for one second at the hardest point.':'If it hurt, stop this move. '+e.easy}</p>`:''}</div><div class="panel"><b>How hard was it?</b><div class="chips" style="margin-top:8px">${['Easy','Just right','Too hard'].map(x=>`<button style="background:${S.effort===x?'':'#fff'}" data-e="${x}" aria-pressed="${S.effort===x}">${x}</button>`).join('')}</div>${S.effort&&n?`<p class="small" style="margin-top:8px">Next move: ${repsFor(n)} reps.</p>`:''}</div><div class="push"><button class="go" id="nx">${n?'Start next move':'Finish workout'}</button></div></section>`}
+function tick(now){raf=requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1000);last=now;if(!W||S.scr!=='workout')return;const e=EX[W.i];
+ if(W.mode==='rest'){W.t-=dt;const r=$('#rs');if(r)r.textContent=Math.max(0,Math.ceil(W.t));return}
+ if(W.run){W.t+=dt;if(W.mode==='ready'){if(W.t>=4){W.mode='go';W.t=0;say(e.ph[0][0]+'. Breathe '+e.ph[0][1])}}
+ else{const d=SEC[S.pace][e.ph[W.ph][3]];if(W.t>=d){W.t=0;W.ph++;if(W.ph===3){W.ph=0;W.rep++;S.reps++;if(W.rep>=W.reps){endSet();return}}if(e.ph[W.ph][3]!=='hold')say(e.ph[W.ph][0]+'. Breathe '+e.ph[W.ph][1])}}}
+ paint(e)}
+function paint(e){if(!$('#fig'))return;const s=SEC[S.pace],p=e.ph[W.ph],d=s[p[3]];let t=0,q=0,cue='Get ready',b='in',sc=.7;
+ if(W.mode==='go'){q=Math.min(1,W.t/d);const from=W.ph===0?0:e.ph[W.ph-1][2];t=lerp(from,p[2],still?1:q);cue=(e.sides&&W.rep>=W.reps/2?'Other arm: ':'')+p[0];b=p[1];sc=b==='in'?lerp(.72,1,p[3]==='hold'?1:q):lerp(1,.72,p[3]==='hold'?1:q)}
+ $('#fig').firstElementChild.innerHTML=figure(e,t,p[3]==='ret'?.4:1);$('#cue').textContent=cue;$('#br').style.setProperty('--s',sc);$('#bt').textContent=W.mode==='ready'?'Breathe in':'Breathe '+b;
+ $('#c1').textContent=W.reps-W.rep;$('#c2').textContent=W.mode==='ready'?Math.max(1,Math.ceil(4-W.t)):Math.max(1,Math.ceil(d-W.t));$('#c2l').textContent=W.mode==='ready'?'starting in':'this step';
+ let el=0;for(let i=0;i<W.ph;i++)el+=s[e.ph[i][3]];const left=Math.max(0,Math.ceil((W.reps-W.rep)*repT()-el-(W.mode==='go'?W.t:0)));$('#c3').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+function endSet(){W.mode='rest';W.t=20;say('Set complete. Rest.');draw(true)}
+
+/* ---------- app shell ---------- */
+function draw(top){const s=S.scr;if(s==='workout'&&!W)start(0);const y=app.scrollTop;app.innerHTML=V[s]();app.scrollTop=top?0:y;
+ const inT=['home','progress','extras'].includes(s);$('#tabs').hidden=!inT;$('#tabs').innerHTML=[['home','Home'],['progress','Progress'],['extras','Extras']].map(t=>`<button data-go="${t[0]}" ${s===t[0]?'aria-current="page"':''}>${t[1]}</button>`).join('');
+ $('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" ${s===n[0]?'aria-current="true"':''}>${n[1]}</button>`).join('');
+ $('#nt').textContent=NOTE[s][0];$('#nd').innerHTML=NOTE[s][1].map(d=>`<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join('');
+ if(s==='workout'&&W.mode!=='rest')paint(EX[W.i])}
+function go(s){if(T){clearInterval(T.id);T=null}if(s==='workout'){start(0);S.reps=0;S.adj=0}else{W=null;try{speechSynthesis.cancel()}catch(e){}}S.scr=s;if(location.hash.slice(1)!==s)location.hash=s;draw(true)}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)return go(d.go);
+ if(d.h)S.health[d.h]=!S.health[d.h];
+ else if(d.k){if(d.k==='none')S.kit=['none'];else{S.kit=S.kit.filter(x=>x!=='none');S.kit=S.kit.includes(d.k)?S.kit.filter(x=>x!==d.k):[...S.kit,d.k]}}
+ else if(d.n){const[k,v]=d.n.split(',');S[k]=Math.max(0,S[k]+ +v)}
+ else if(d.p)S.plan=d.p;else if(d.tab)S.tab=d.tab;
+ else if(d.pace){if(W.mode==='go')W.t=W.t/SEC[S.pace][EX[W.i].ph[W.ph][3]]*SEC[d.pace][EX[W.i].ph[W.ph][3]];S.pace=d.pace}
+ else if(d.f)S.feel=d.f;else if(d.e){S.effort=d.e;S.adj=d.e==='Easy'?2:d.e==='Too hard'?-2:0}
+ else if(b.id==='tm'){if(T){clearInterval(T.id);T=null}else{S.stands=0;T={left:30};T.id=setInterval(()=>{T.left--;const c=$('#ct');if(c)c.textContent=T.left+'s';if(T.left<=0){clearInterval(T.id);T=null;if(S.scr==='check')draw()}},1000)}}
+ else if(b.id==='tap')S.stands++;
+ else if(b.id==='pp')W.run=!W.run;else if(b.id==='vo'){S.voice=!S.voice;if(S.voice)say('Voice cues on')}
+ else if(b.id==='sk')return endSet();else if(b.id==='hurt'){S.feel='joint';return endSet()}
+ else if(b.id==='nx'){if(W.i<EX.length-1){start(W.i+1);return draw(true)}return go('done')}
+ else if(b.id==='buy'){S.trial=S.plan!=='gift';return go('home')}
+ else if(b.id==='ch'){b.textContent='Sent';return}
+ else return;draw()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.scr)go(h)});
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.scr)S={...S,...d};const h=location.hash.slice(1);if(V[h])S.scr=h;draw(true);last=performance.now();raf=requestAnimationFrame(tick)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>

@@ -1,0 +1,15 @@
+# Private notes: never commit
+private/
+
+# Local tools and secrets
+.claude/
+.env*
+.DS_Store
+
+# Generated
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/

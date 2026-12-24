@@ -1,0 +1,8 @@
+import type { NextConfig } from "next";
+
+const config: NextConfig = {
+  // Lets a phone on the home Wi-Fi load the development site.
+  allowedDevOrigins: ["192.168.*.*"],
+};
+
+export default config;
