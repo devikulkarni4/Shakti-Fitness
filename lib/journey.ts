@@ -12,10 +12,12 @@ export type Journey = {
   /** True when a reviewer loaded the sample result. */
   sample: boolean;
   plan: Plan;
+  /** Guided workouts finished since she opened this tab. */
+  workoutsDone: number;
 };
 
 const KEY = "shakti";
-const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free" };
+const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0 };
 
 let saved: string | null = null;
 const listeners = new Set<() => void>();

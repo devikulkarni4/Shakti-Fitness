@@ -4,6 +4,10 @@
 export type PaidPlan = "twelveWeeks" | "monthly";
 export type Plan = "free" | PaidPlan;
 
+/** Strength work on two days a week is the common public health advice. */
+export const WEEKLY_GOAL = 2;
+export const FREE_WORKOUTS_A_WEEK = 2;
+
 export const TRIAL_DAYS = 7;
 const REMINDER_DAYS_BEFORE = 2;
 

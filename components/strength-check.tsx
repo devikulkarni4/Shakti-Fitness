@@ -147,7 +147,7 @@ export function StrengthCheck() {
         <p>
           <b>Just uncomfortable, and it has eased?</b> You can leave this part out and carry on.
         </p>
-        <Link className="primary" href="/">Stop for today</Link>
+        <Link className="primary" href="/home">Stop for today</Link>
         <button type="button" className="secondary" onClick={skip}>Skip this part</button>
       </SafetyStop>
     );

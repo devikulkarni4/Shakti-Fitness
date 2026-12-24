@@ -4,7 +4,7 @@ import { MOVE_GUIDE } from "../lib/move-guide";
 import { movesDone } from "../lib/workout-session";
 import type { Session } from "../lib/workout-session";
 
-export function FinishedScreen({ session }: { session: Session }) {
+export function FinishedScreen({ session, plus }: { session: Session; plus: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const moves = movesDone(session);
@@ -35,8 +35,8 @@ export function FinishedScreen({ session }: { session: Session }) {
             </ul>
           </>
         )}
-        <Link className="primary" href="/plans">See what&apos;s next</Link>
-        <Link className="quiet" href="/">Done for today</Link>
+        {!plus && <Link className="primary" href="/plans">See what&apos;s next</Link>}
+        <Link className={plus ? "primary" : "quiet"} href="/home">Done for today</Link>
       </section>
     </main>
   );

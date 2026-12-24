@@ -13,7 +13,7 @@ const COMPARED: [what: string, free: string | boolean, plus: string | boolean][]
   ["Guided workouts", "2 a week", "No limit"],
   ["Form and safety tips", true, true],
   ["Plan that grows with you", false, true],
-  ["Repeat checks any time", false, true],
+  ["Repeat your check after", "4 weeks", "Any time"],
   ["All combined moves", false, true],
 ];
 
@@ -68,7 +68,7 @@ export function PlansScreen() {
         <h1 ref={heading} tabIndex={-1}>Welcome to Plus</h1>
         <p><b>This was a demo.</b> Nothing was charged and no card was taken.</p>
         <p>In the real app, your plan would be ready now, built around your last strength check.</p>
-        <Link className="primary" href="/">Done</Link>
+        <Link className="primary" href="/home">Go to Home</Link>
       </main>
     );
   }
@@ -132,7 +132,7 @@ export function PlansScreen() {
       <button type="button" className="primary" onClick={() => setStage("pay")}>
         {PLANS[plan].trial ? `Start ${TRIAL_DAYS} days free` : `Pay ${price} a month`}
       </button>
-      <Link className="secondary" href="/" onClick={() => updateJourney({ plan: "free" })}>
+      <Link className="secondary" href="/home" onClick={() => updateJourney({ plan: "free" })}>
         Stay on the free plan
       </Link>
     </main>

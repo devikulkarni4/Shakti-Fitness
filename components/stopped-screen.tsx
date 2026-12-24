@@ -23,7 +23,7 @@ export function StoppedScreen({ session, onEasier, onSkip }: Props) {
           guided reps. {MOVE_GUIDE[set.move].easier.how}
         </p>
       )}
-      <Link className="primary" href="/">Stop for today</Link>
+      <Link className="primary" href="/home">Stop for today</Link>
       {!set.easier && (
         <button type="button" className="secondary" onClick={onEasier}>Try the easier version</button>
       )}

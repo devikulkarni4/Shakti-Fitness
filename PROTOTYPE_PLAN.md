@@ -13,7 +13,7 @@ These are settled. They win over anything else in this folder, including the ass
 5. **Positioning:** made for women, built on published strength guidance, supporting aging well. Reps, breaks and the rest follow research or accepted practice.
 6. **Look:** light and bright, subtle plum and pink, never girly. Fitness-app layouts, type and giant numbers.
 
-**Suggested, not yet decided by Devi:** one free retest every four weeks, "Was this you?" when a score jumps, and the legs result right after the chair test.
+**Decided since:** one free recheck every four weeks, the legs result right after the chair test, and the 12-week plan preselected. **Not decided:** "Was this you?" when a score jumps.
 
 **One thing to handle with care:** the assignment rules say progress should move only when she really does the thing. The clock leads this workout, so on screen call them "guided reps". Do not say the app counted or checked them. Her own answers after each set are the real feedback.
 
@@ -120,7 +120,7 @@ Changing pace mid-rep keeps her place in the movement.
 | Starter workout | Twice a week | Unlimited |
 | Muscles, pace, breathing, form, safety | Yes | Yes |
 | Plan personalized from the latest test, adding weight over time | | Yes |
-| Unlimited retests, and history | | Yes |
+| Repeat the strength check | Every 4 weeks | Any time |
 | Full library of combined moves | | Yes |
 
 **Say plainly on the paywall:** it renews, the price it renews at, a reminder two days before the trial ends, and how to cancel. The payment step is a labeled demo.

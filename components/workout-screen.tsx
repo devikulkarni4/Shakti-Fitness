@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useJourney } from "../lib/journey";
+import { updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { guideFor } from "../lib/move-guide";
 import { allowSound, playTone, toneBetween } from "../lib/sound";
@@ -12,7 +12,7 @@ import type { Clock, GuidedSet, Pace } from "../lib/workout-clock";
 import { workoutFor } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
-import { answer, newSession, skipMove, tryEasier } from "../lib/workout-session";
+import { answer, movesDone, newSession, skipMove, tryEasier } from "../lib/workout-session";
 import type { Session } from "../lib/workout-session";
 import { Figure, MUSCLE } from "./figure";
 import { FinishedScreen } from "./finished-screen";
@@ -54,7 +54,7 @@ export function WorkoutScreen() {
   return journey ? <Workout journey={journey} /> : <main className="workout" />;
 }
 
-function Workout({ journey: { equipment, check } }: { journey: Journey }) {
+function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journey: Journey }) {
   const [session, setSession] = useState(() => newSession(workoutFor(check)));
   const [hurts, setHurts] = useState(false);
   const [sound, setSound] = useState(true);
@@ -98,6 +98,14 @@ function Workout({ journey: { equipment, check } }: { journey: Journey }) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  // One finished workout counts once towards her week.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!done || counted.current || movesDone(session).length === 0) return;
+    counted.current = true;
+    updateJourney({ workoutsDone: workoutsDone + 1 });
+  }, [done, session, workoutsDone]);
+
   // After a break or a stop, keyboard and screen reader users land on the new move.
   const heading = useRef<HTMLHeadingElement>(null);
   const moving = !hurts && !done && clock.phase !== "rest";
@@ -120,7 +128,7 @@ function Workout({ journey: { equipment, check } }: { journey: Journey }) {
     return <StoppedScreen session={session} onEasier={carryOn(tryEasier)} onSkip={carryOn(skipMove)} />;
   }
 
-  if (clock.phase === "done") return <FinishedScreen session={session} />;
+  if (clock.phase === "done") return <FinishedScreen session={session} plus={plan !== "free"} />;
 
   if (clock.phase === "rest") {
     return (
@@ -169,7 +177,7 @@ function Workout({ journey: { equipment, check } }: { journey: Journey }) {
           >
             Sound {sound ? "on" : "off"}
           </button>
-          <Link href="/">Close</Link>
+          <Link href="/home">Close</Link>
         </header>
 
         <Figure
