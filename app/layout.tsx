@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import type { ReactNode } from "react";
+import { ReviewerBar } from "../components/reviewer-bar";
 import "./globals.css";
 
 const figtree = Figtree({ subsets: ["latin"] });
@@ -16,10 +17,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={figtree.className}>
       <body>
-        {children}
-        <footer className="watermark">
-          © 2026 Devi Kulkarni. Made for 8x&apos;s hiring review only.
-        </footer>
+        <div className="app">
+          {children}
+          <footer className="watermark">
+            © 2026 Devi Kulkarni. Made for 8x&apos;s hiring review only.
+          </footer>
+        </div>
+        <ReviewerBar />
       </body>
     </html>
   );

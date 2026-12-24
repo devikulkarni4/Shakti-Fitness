@@ -79,7 +79,7 @@ function Leaving({ onStay }: { onStay: () => void }) {
   );
 }
 
-function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journey: Journey }) {
+function Workout({ journey: { equipment, check, plan, workoutsDone, speed } }: { journey: Journey }) {
   const [session, setSession] = useState(() => newSession(workoutFor(check)));
   const [hurts, setHurts] = useState(false);
   const [hurtToday, setHurtToday] = useState(false);
@@ -103,7 +103,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journe
   useScreenAwake(running);
 
   // The only timer in the workout. It tells the clock how much time has passed.
-  useFrames(running, (passed) => changeClock((c, all) => advance(c, all, passed)));
+  useFrames(running, (passed) => changeClock((c, all) => advance(c, all, passed * speed)));
 
   // Sound follows the clock. It keeps no time of its own.
   const heard = useRef<Clock>(clock);

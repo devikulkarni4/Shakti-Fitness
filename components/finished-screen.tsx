@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { MOVE_GUIDE } from "../lib/move-guide";
@@ -5,9 +7,9 @@ import { movesDone } from "../lib/workout-session";
 import type { Session } from "../lib/workout-session";
 import { WEEKLY_GOAL } from "../lib/plans";
 
-type Props = { session: Session; plus: boolean; workoutsDone: number; hurt: boolean };
+type Props = { session: Session; plus: boolean; workoutsDone: number; hurt: boolean; sample?: boolean };
 
-export function FinishedScreen({ session, plus, workoutsDone, hurt }: Props) {
+export function FinishedScreen({ session, plus, workoutsDone, hurt, sample }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const moves = movesDone(session);
@@ -15,7 +17,9 @@ export function FinishedScreen({ session, plus, workoutsDone, hurt }: Props) {
   return (
     <main className="score">
       <section className="total">
-        <h1 ref={heading} tabIndex={-1}>{hurt || moves.length === 0 ? "Workout finished" : "You did it"}</h1>
+        <h1 ref={heading} tabIndex={-1}>{hurt || moves.length === 0 ? "Workout finished" : "You did it"}{" "}
+          {sample && <span className="tag">Sample</span>}
+        </h1>
         {moves.length > 0 && (
           <p className="huge">
             {workoutsDone}
@@ -25,7 +29,7 @@ export function FinishedScreen({ session, plus, workoutsDone, hurt }: Props) {
         <p>
           {hurt || moves.length === 0
             ? "That's everything for today."
-            : workoutsDone >= WEEKLY_GOAL ? "That's your goal for the week." : "One more reaches your goal for the week."}
+            : workoutsDone >= WEEKLY_GOAL ? "That's your goal for the week." : "One more reaches your weekly goal."}
         </p>
       </section>
       <section className="details">

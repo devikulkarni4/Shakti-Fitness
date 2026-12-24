@@ -16,10 +16,12 @@ export type Journey = {
   plan: Plan;
   /** Guided workouts finished since she opened this tab. */
   workoutsDone: number;
+  /** Reviewers can run the workout four times faster. */
+  speed: 1 | 4;
 };
 
 const KEY = "shakti";
-const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0 };
+const START: Journey = { equipment: "bottles", check: null, sample: false, plan: "free", workoutsDone: 0, speed: 1 };
 
 let saved: string | null = null;
 const listeners = new Set<() => void>();
@@ -43,6 +45,8 @@ export function updateJourney(change: Partial<Journey>) {
   }
   listeners.forEach((listener) => listener());
 }
+
+export const restartJourney = () => updateJourney(START);
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
