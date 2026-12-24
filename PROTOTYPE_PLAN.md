@@ -127,7 +127,7 @@ Changing pace mid-rep keeps her place in the movement.
 
 ## 5. The money
 
-**$24.99 every 12 weeks with 7 days free, or $9.99 a month.** Mentioned on Welcome, explained on the paywall. The monthly price matches the closest rival, Good Footing.
+**$24.99 every 12 weeks with 7 days free, or $9.99 a month.** Mentioned on Welcome, explained on the paywall. Popular paid apps list $12.99 to $24.99 a month (see EVIDENCE.md).
 
 | | Free | Shakti Plus |
 |---|---|---|
