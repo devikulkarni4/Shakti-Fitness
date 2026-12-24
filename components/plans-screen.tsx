@@ -2,31 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { updateJourney, useJourney } from "../lib/journey";
-import type { Journey } from "../lib/journey";
+import { standing, updateJourney, useJourney } from "../lib/journey";
 import { paymentDates, PLANS, TRIAL_DAYS } from "../lib/plans";
 import type { PaidPlan } from "../lib/plans";
-import { AREAS, scoreOf } from "../lib/strength-score";
+import { PlusPlan } from "./plus-plan";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
   ["First strength check", true, true],
   ["Guided workouts", "2 a week", "No limit"],
   ["Form and safety tips", true, true],
-  ["Plan that grows with you", false, true],
+  ["Your 12-week plan", false, true],
   ["Repeat your check after", "4 weeks", "Any time"],
-  ["All combined moves", false, true],
+  ["Weight that builds up", false, true],
 ];
 
 function Included({ value }: { value: string | boolean }) {
   if (typeof value === "string") return value;
   return <span className={value ? "yes" : "no"}><span className="spoken">{value ? "Yes" : "No"}</span></span>;
-}
-
-function planPromise({ check, sample }: Journey) {
-  const score = check && scoreOf(check);
-  if (!score) return "Plus builds your plan from your strength check.";
-  const focus = AREAS[score.focus].name.toLowerCase();
-  return `Your ${sample ? "sample " : ""}focus is ${focus}. Plus builds your plan around it.`;
 }
 
 function Terms({ plan, today }: { plan: PaidPlan; today: Date }) {
@@ -59,6 +51,7 @@ export function PlansScreen() {
 
   if (!journey) return <main className="step" />;
 
+  const focus = standing(journey).score?.focus ?? null;
   const { name, price, every } = PLANS[plan];
   const { dueToday, firstPayment, reminder } = paymentDates(plan, today);
 
@@ -67,7 +60,8 @@ export function PlansScreen() {
       <main className="stopped">
         <h1 ref={heading} tabIndex={-1}>Welcome to Plus</h1>
         <p><b>This was a demo.</b> Nothing was charged and no card was taken.</p>
-        <p>In the real app, your plan would be ready now, built around your last strength check.</p>
+        <PlusPlan focus={focus} />
+        <p>It would update after every strength check.</p>
         <Link className="primary" href="/home">Go to Home</Link>
       </main>
     );
@@ -103,8 +97,8 @@ export function PlansScreen() {
 
   return (
     <main className="step plans">
-      <h1 ref={heading} tabIndex={-1}>Keep getting stronger with Plus</h1>
-      <p>{planPromise(journey)}</p>
+      <h1 ref={heading} tabIndex={-1}>12 weeks with Plus</h1>
+      <PlusPlan focus={focus} />
       <table>
         <thead>
           <tr><td /><th scope="col">Free</th><th scope="col">Plus</th></tr>

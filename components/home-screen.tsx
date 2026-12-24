@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { updateJourney, useJourney } from "../lib/journey";
-import { FREE_WORKOUTS_A_WEEK, PLANS, WEEKLY_GOAL } from "../lib/plans";
-import { AREAS, scoreOf } from "../lib/strength-score";
+import { standing, updateJourney, useJourney } from "../lib/journey";
+import { PLANS, WEEKLY_GOAL } from "../lib/plans";
+import { AREAS } from "../lib/strength-score";
 import { Figure } from "./figure";
 
 function PlanRow({ plan }: { plan: keyof typeof PLANS }) {
@@ -32,10 +32,9 @@ export function HomeScreen() {
   const journey = useJourney();
   if (!journey) return <main className="score" />;
 
-  const { check, sample, plan, workoutsDone } = journey;
-  const score = check && scoreOf(check);
+  const { sample, plan, workoutsDone } = journey;
+  const { score, workoutsUsed, recheckUsed } = standing(journey);
   const plus = plan !== "free";
-  const freeWeekUsed = !plus && workoutsDone >= FREE_WORKOUTS_A_WEEK;
   const goalMet = workoutsDone >= WEEKLY_GOAL;
 
   return (
@@ -54,12 +53,13 @@ export function HomeScreen() {
           <Figure move={score ? AREAS[score.focus].move : "chairStand"} position={score ? 1 : 0.6} />
           <p>
             <span>Next workout</span>
-            <b>{freeWeekUsed ? "Opens Monday" : "About 14 minutes"}</b>
-            {freeWeekUsed && "Free has two workouts a week. Plus has no limit."}
-            {!freeWeekUsed && (score ? `Extra reps for ${AREAS[score.focus].name.toLowerCase()}.` : "Two rounds, at your pace.")}
+            <b>{workoutsUsed ? "Opens Monday" : "About 14 minutes"}</b>
+            {workoutsUsed && "Free has two workouts a week. Plus has no limit."}
+            {!workoutsUsed && plus && "Week 1 of 12. "}
+            {!workoutsUsed && (score ? `Extra reps for ${AREAS[score.focus].name.toLowerCase()}.` : "Two rounds, at your pace.")}
           </p>
         </div>
-        {freeWeekUsed ? (
+        {workoutsUsed ? (
           <Link className="primary" href="/plans">See Plus</Link>
         ) : (
           <Link className="primary" href="/workout">Start workout</Link>
@@ -70,7 +70,7 @@ export function HomeScreen() {
             {score ? (
               <p>
                 <b>Strength score {score.total}{sample && " (sample)"}</b>{" "}
-                {plus ? "Check again any time" : "Next free check in 4 weeks"}
+                {plus ? "Check again any time" : recheckUsed ? "Next free check in 4 weeks" : "Your starting line"}
               </p>
             ) : (
               <p><b>Strength check</b> Find your starting point</p>
@@ -86,7 +86,7 @@ export function HomeScreen() {
           {plan === "free" ? (
             <div className="row">
               <p><b>Free plan</b> Two workouts a week</p>
-              <Link className="quiet" href="/plans">See Plus</Link>
+              {!workoutsUsed && <Link className="quiet" href="/plans">See Plus</Link>}
             </div>
           ) : (
             <PlanRow plan={plan} />

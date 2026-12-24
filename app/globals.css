@@ -559,6 +559,63 @@ a.secondary {
   color: var(--ink);
 }
 
+.limit {
+  text-align: center;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.plus-plan {
+  display: grid;
+  gap: 8px;
+}
+
+.plus-plan h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.plus-plan .tag {
+  margin-left: 4px;
+  padding: 1px 8px;
+  font-size: 13px;
+}
+
+.plus-plan ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plus-plan li {
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--stage);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.plus-plan li span {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.plus-plan li b {
+  display: block;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
 /* Free and Plus */
 
 .plans {
@@ -714,17 +771,16 @@ a.secondary {
 
 .stage {
   position: relative;
-  flex: 1 1 260px;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   overflow: hidden;
   background: var(--stage);
 }
 
 .figure {
   flex: 1 1 0;
-  min-height: 200px;
+  min-height: 120px;
   width: 100%;
   overflow: visible;
 }
@@ -1011,6 +1067,55 @@ h1:focus {
 
 .next b {
   font-size: 18px;
+}
+
+/* Short phone screens, such as a browser with its bars showing */
+
+@media (max-height: 690px) and (max-width: 799px) {
+  .stage {
+    padding-top: 48px;
+  }
+
+  .stage .figure {
+    min-height: 104px;
+  }
+
+  .guide {
+    min-height: 66px;
+    padding-bottom: 4px;
+    font-size: 16px;
+  }
+
+  .coach {
+    gap: 7px;
+    padding-top: 6px;
+  }
+
+  .numbers dd {
+    font-size: 60px;
+  }
+
+  .numbers dt {
+    margin-top: 2px;
+  }
+
+  .preview {
+    height: 96px;
+  }
+
+  .primary,
+  .secondary {
+    min-height: 48px;
+  }
+
+  .options button {
+    min-height: 54px;
+    padding-block: 5px;
+  }
+
+  .total .huge {
+    font-size: 110px;
+  }
 }
 
 @media (min-width: 800px) {

@@ -21,8 +21,8 @@ function tipFor(feel: Feel, set: GuidedSet) {
   const guide = MOVE_GUIDE[set.move];
   if (feel === "notSure") return `Look for it here: ${guide.hardest.toLowerCase()}.`;
   if (!hurtSomewhere(feel)) return null;
-  if (set.easier || set.round === 2) return "If it stays or feels sharp, tap This hurts.";
-  return `Next round we'll make it easier. ${guide.easier.how}`;
+  const warning = "If it's sharp or doesn't ease, tap This hurts.";
+  return set.easier || set.round === 2 ? warning : `${warning} Next round will be easier.`;
 }
 
 type ChoicesProps<T> = { question: string; options: [T, string][]; chosen: T | null; onChoose: (value: T) => void };

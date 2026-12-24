@@ -3,7 +3,9 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { Equipment } from "./equipment";
+import { freeLimits } from "./plans";
 import type { Plan } from "./plans";
+import { scoreOf } from "./strength-score";
 import type { Check } from "./strength-score";
 
 export type Journey = {
@@ -45,6 +47,12 @@ export function updateJourney(change: Partial<Journey>) {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
+}
+
+/** Her score and what is left of the free plan. */
+export function standing({ check, plan, workoutsDone }: Journey) {
+  const score = check && scoreOf(check);
+  return { score, ...freeLimits({ plan, workoutsDone, hasScore: score !== null }) };
 }
 
 /** Null until the page has loaded in her browser. */

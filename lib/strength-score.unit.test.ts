@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SAMPLE_CHECK, scoreOf, workoutFor } from "./strength-score";
+import { SAMPLE_CHECK, sampleWeekFour, scoreOf, workoutFor } from "./strength-score";
 import { WORKOUT } from "./workout";
 
 describe("score", () => {
@@ -39,4 +39,8 @@ describe("her workout", () => {
     expect(workoutFor(null)).toEqual(WORKOUT);
     expect(workoutFor({ legs: null, push: null, balance: null })).toEqual(WORKOUT);
   });
+});
+
+test("the sample week 4 starts from her own check, and leaves out what she skipped", () => {
+  expect(sampleWeekFour({ legs: 5, push: null, balance: 28 })).toEqual({ legs: 8, push: null, balance: 30 });
 });

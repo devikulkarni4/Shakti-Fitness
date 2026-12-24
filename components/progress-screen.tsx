@@ -1,19 +1,27 @@
+"use client";
+
 import Link from "next/link";
-import { AREAS, SAMPLE_CHECK, scoreOf } from "../lib/strength-score";
+import { useJourney } from "../lib/journey";
+import { PLUS_PLAN } from "../lib/plus-plan";
+import { AREAS, SAMPLE_CHECK, sampleWeekFour, scoreOf } from "../lib/strength-score";
 
 // Made up, and labeled so on screen.
-const SAMPLE_WEEK_4 = { legs: 14, push: 12, balance: 24 };
 const SAMPLE_WORKOUTS = [2, 1, 2, 2];
 
 export function ProgressScreen() {
-  const first = scoreOf(SAMPLE_CHECK)!;
-  const latest = scoreOf(SAMPLE_WEEK_4)!;
+  const journey = useJourney();
+  if (!journey) return <main className="score" />;
+
+  const start = journey.check && scoreOf(journey.check) ? journey.check : SAMPLE_CHECK;
+  const first = scoreOf(start)!;
+  const latest = scoreOf(sampleWeekFour(start))!;
+  const next = PLUS_PLAN[first.focus][1];
   const total = SAMPLE_WORKOUTS.reduce((a, b) => a + b);
 
   return (
     <main className="score">
       <section className="total">
-        <h1>Week 4<span className="tag">Sample</span></h1>
+        <h1>Week 4{" "}<span className="tag">Sample</span></h1>
         <p className="huge">
           {latest.total}
           <span>was {first.total} in week 1</span>
@@ -45,8 +53,8 @@ export function ProgressScreen() {
           <p>Week 2 had one. Nothing was lost.</p>
         </div>
         <p className="next">
-          <span>What changes next</span>
-          <b>Push-ups go from 10 to 12 reps</b>
+          <span>Next for {AREAS[first.focus].name.toLowerCase()}, with Plus</span>
+          <b>{next.reps} {next.what}</b>
         </p>
         <Link className="primary" href="/home">Back to Home</Link>
       </section>

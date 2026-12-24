@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { updateJourney, useJourney } from "../lib/journey";
+import { standing, updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { guideFor } from "../lib/move-guide";
 import { allowSound, playTone, toneBetween } from "../lib/sound";
@@ -16,6 +16,7 @@ import { answer, movesDone, newSession, skipMove, tryEasier } from "../lib/worko
 import type { Session } from "../lib/workout-session";
 import { Figure, MUSCLE } from "./figure";
 import { FinishedScreen } from "./finished-screen";
+import { LockedScreen } from "./locked-screen";
 import { RestScreen } from "./rest-screen";
 import { StoppedScreen } from "./stopped-screen";
 
@@ -51,12 +52,38 @@ function placeInWorkout(sets: GuidedSet[], index: number) {
 
 export function WorkoutScreen() {
   const journey = useJourney();
-  return journey ? <Workout journey={journey} /> : <main className="workout" />;
+  return journey ? <OpenWorkout journey={journey} /> : <main className="workout" />;
+}
+
+function OpenWorkout({ journey }: { journey: Journey }) {
+  // Decided as she arrives, so finishing her last free workout never locks it.
+  const [locked] = useState(() => standing(journey).workoutsUsed);
+  if (!locked) return <Workout journey={journey} />;
+  return (
+    <LockedScreen title="Opens Monday">
+      You&apos;ve done this week&apos;s two free workouts. Plus has no limit.
+    </LockedScreen>
+  );
+}
+
+function Leaving({ onStay }: { onStay: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <main className="stopped">
+      <h1 ref={heading} tabIndex={-1}>End this workout?</h1>
+      <p>You&apos;re paused. If you end now, you&apos;ll start from the first move next time.</p>
+      <button type="button" className="primary" onClick={onStay}>Keep going</button>
+      <Link className="secondary" href="/home">End workout</Link>
+    </main>
+  );
 }
 
 function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journey: Journey }) {
   const [session, setSession] = useState(() => newSession(workoutFor(check)));
   const [hurts, setHurts] = useState(false);
+  const [hurtToday, setHurtToday] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [sound, setSound] = useState(true);
   const [tab, setTab] = useState<Tab>("Muscles");
   const stillPoses = usePrefersStillPoses();
@@ -66,7 +93,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journe
   const guide = guideFor(set, equipment);
   const { position, breath, repsLeft, secondsLeft } = readClock(clock, sets);
   const done = clock.phase === "done";
-  const running = !done && !clock.paused && !hurts;
+  const running = !done && !clock.paused && !hurts && !leaving;
   const otherArm = Boolean(set.switchesArms) && clock.repsDone >= set.reps / 2;
   const notStarted = clock.paused && clock.phase === "ready" && clock.progress === 0 && !otherArm;
 
@@ -108,7 +135,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journe
 
   // After a break or a stop, keyboard and screen reader users land on the new move.
   const heading = useRef<HTMLHeadingElement>(null);
-  const moving = !hurts && !done && clock.phase !== "rest";
+  const moving = !hurts && !leaving && !done && clock.phase !== "rest";
   const wasMoving = useRef(moving);
   useEffect(() => {
     if (moving && !wasMoving.current) heading.current?.focus();
@@ -118,6 +145,7 @@ function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journe
   const stopForPain = () => {
     changeClock((c) => setPaused(c, true));
     setHurts(true);
+    setHurtToday(true);
   };
 
   if (hurts) {
@@ -128,7 +156,9 @@ function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journe
     return <StoppedScreen session={session} onEasier={carryOn(tryEasier)} onSkip={carryOn(skipMove)} />;
   }
 
-  if (clock.phase === "done") return <FinishedScreen session={session} plus={plan !== "free"} />;
+  if (clock.phase === "done") return <FinishedScreen session={session} plus={plan !== "free"} workoutsDone={workoutsDone} hurt={hurtToday} />;
+
+  if (leaving) return <Leaving onStay={() => setLeaving(false)} />;
 
   if (clock.phase === "rest") {
     return (
@@ -177,7 +207,19 @@ function Workout({ journey: { equipment, check, plan, workoutsDone } }: { journe
           >
             Sound {sound ? "on" : "off"}
           </button>
-          <Link href="/home">Close</Link>
+          {notStarted && clock.setIndex === 0 ? (
+            <Link href="/home">Close</Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                changeClock((c) => setPaused(c, true));
+                setLeaving(true);
+              }}
+            >
+              Close
+            </button>
+          )}
         </header>
 
         <Figure

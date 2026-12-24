@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { paymentDates } from "./plans";
+import { freeLimits, paymentDates } from "./plans";
 
 describe("payment dates", () => {
   test("12 weeks: nothing today, a reminder two days before the first payment", () => {
@@ -16,5 +16,18 @@ describe("payment dates", () => {
       reminder: null,
       firstPayment: null,
     });
+  });
+});
+
+describe("free limits", () => {
+  test.each([
+    ["free", 0, true, false, false],
+    ["free", 1, true, false, true],
+    ["free", 1, false, false, false],
+    ["free", 2, true, true, true],
+    ["monthly", 5, true, false, false],
+    ["twelveWeeks", 5, true, false, false],
+  ] as const)("%s, %i workouts done, has a score: %s", (plan, workoutsDone, hasScore, workoutsUsed, recheckUsed) => {
+    expect(freeLimits({ plan, workoutsDone, hasScore })).toEqual({ workoutsUsed, recheckUsed });
   });
 });

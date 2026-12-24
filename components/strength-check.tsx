@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { updateJourney } from "../lib/journey";
+import { standing, updateJourney, useJourney } from "../lib/journey";
 import { allowSound, playTone } from "../lib/sound";
 import type { Tone } from "../lib/sound";
 import { SAMPLE_CHECK, scoreOf } from "../lib/strength-score";
@@ -12,6 +12,7 @@ import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { Demo } from "./demo";
 import type { Shown } from "./demo";
+import { LockedScreen } from "./locked-screen";
 import { SafetyStop } from "./safety-stop";
 
 type Part = {
@@ -60,6 +61,13 @@ const COUNTS = Array.from({ length: 21 }, (_, i) => i);
 type Stage = "intro" | "doing" | "answer" | "result" | "hurts";
 
 export function StrengthCheck() {
+  const journey = useJourney();
+  return journey ? <OpenCheck locked={standing(journey).recheckUsed} /> : <main className="step" />;
+}
+
+function OpenCheck({ locked }: { locked: boolean }) {
+  // Decided as she arrives, so finishing a check never locks the screen she is on.
+  const [lockedOnArrival] = useState(locked);
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>("intro");
@@ -141,6 +149,14 @@ export function StrengthCheck() {
 
   const skip = () => goOn({ ...check, [part.area]: null });
 
+  if (lockedOnArrival) {
+    return (
+      <LockedScreen title="Next free check in 4 weeks">
+        Strength takes a few weeks to show. With Plus you can check any time.
+      </LockedScreen>
+    );
+  }
+
   if (stage === "hurts") {
     return (
       <SafetyStop>
@@ -160,9 +176,12 @@ export function StrengthCheck() {
     else shownSeconds = Math.floor(spent);
     return (
       <main className="step doing">
-        <button type="button" className="quiet" aria-pressed={sound} onClick={() => setSound(!sound)}>
-          Sound {sound ? "on" : "off"}
-        </button>
+        <div className="ends">
+          <button type="button" className="quiet" onClick={() => setStage("intro")}>Stop and go back</button>
+          <button type="button" className="quiet" onClick={() => setSound(!sound)}>
+            Sound {sound ? "on" : "off"}
+          </button>
+        </div>
         <div className="middle">
           <h1 ref={heading} tabIndex={-1}>{gettingReady ? "Get ready" : doing.cue}</h1>
           <p>{doing.hint}</p>

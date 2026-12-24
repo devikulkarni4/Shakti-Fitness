@@ -27,6 +27,16 @@ const ORDER: Area[] = ["legs", "push", "balance"];
 export const FOCUS_REPS = 2;
 export const SAMPLE_CHECK: Check = { legs: 11, push: 8, balance: 18 };
 
+/** A made-up fourth week, starting from her own first check. Labeled a sample on screen. */
+export function sampleWeekFour(check: Check): Check {
+  const gains: Record<Area, number> = { legs: 3, push: 4, balance: 6 };
+  const later = (area: Area) => {
+    const did = check[area];
+    return did === null ? null : Math.max(did, Math.min(AREAS[area].full, did + gains[area]));
+  };
+  return { legs: later("legs"), push: later("push"), balance: later("balance") };
+}
+
 export type Score = {
   total: number;
   parts: { area: Area; did: number; score: number }[];

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useJourney } from "../lib/journey";
+import { standing, useJourney } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
-import { AREAS, FOCUS_REPS, scoreOf } from "../lib/strength-score";
+import { AREAS, FOCUS_REPS } from "../lib/strength-score";
 import type { Area } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
 import { MOVE_GUIDE } from "../lib/move-guide";
@@ -26,7 +26,7 @@ export function ScoreScreen() {
   useFrames(revealing && journey !== null, (seconds) => setElapsed((total) => total + seconds));
 
   if (!journey) return <main className="step" />;
-  const score = journey.check && scoreOf(journey.check);
+  const { score, workoutsUsed, recheckUsed } = standing(journey);
   if (!score) {
     return (
       <main className="stopped">
@@ -45,16 +45,15 @@ export function ScoreScreen() {
   return (
     <main className="score">
       <section className="total">
-        <h1>Your strength score{journey.sample && <span className="tag">Sample</span>}</h1>
+        <h1>Your strength score{" "}{journey.sample && <span className="tag">Sample</span>}</h1>
         <p className="huge">
           <b aria-hidden="true">{Math.round(score.total * shown)}</b>
           <b className="spoken">{score.total}</b>
           <span>out of 100</span>
         </p>
         <p>
-          {score.strongest
-            ? `${AREAS[score.strongest].name} ${score.strongest === "legs" ? "are" : "is"} your strongest today.`
-            : "Your starting point. It only goes from here."}
+          <b>Your starting line, not a grade.</b>
+          {score.strongest && ` ${AREAS[score.strongest].name} ${score.strongest === "legs" ? "are" : "is"} your strongest today.`}
         </p>
       </section>
 
@@ -77,8 +76,18 @@ export function ScoreScreen() {
             We added {FOCUS_REPS} reps to your {focusMove}s in each round.
           </p>
         </div>
-        <Link className="primary" href="/workout">Start my workout</Link>
-        <Link className="quiet" href="/check">Do the check again</Link>
+        {workoutsUsed ? (
+          <Link className="primary" href="/plans">See Plus</Link>
+        ) : (
+          <Link className="primary" href="/workout">Start my workout</Link>
+        )}
+        {recheckUsed ? (
+          <p className="limit">
+            {workoutsUsed && "Your next free workout opens Monday. "}Next free check in 4 weeks.
+          </p>
+        ) : (
+          <Link className="quiet" href="/check">Do the check again</Link>
+        )}
         <p className="review">Draft scoring. Needs a physiotherapist&apos;s review.</p>
       </section>
     </main>
