@@ -29,7 +29,7 @@ These are settled. They win over anything else in this folder, including the ass
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
-**Open questions for Devi:** the gift price; the hardest decision for the Loom.
+**Settled Dec 24:** the gift stays $24.99. The hardest decision for the Loom is choosing one idea out of 70. The newer app version waits for Devi's yes before it goes on the live site.
 
 **Decided since:** one free recheck every four weeks, the legs result right after the chair test, and the 12-week plan preselected. **Not decided:** "Was this you?" when a score jumps.
 
