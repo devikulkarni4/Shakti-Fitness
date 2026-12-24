@@ -23,10 +23,11 @@ These are settled. They win over anything else in this folder, including the ass
 12. **It should feel like a class:** a voice with cues, plus music, affirmations or science.
 13. **Gifts:** 12 weeks for $24.99, never renews. Also for employers giving retirement gifts.
 14. **US first, India later.** Only name rivals with significant downloads.
+15. **Code and hosting:** a GitHub repo called Shakti-Fitness under devikulkarni4, put online with Vercel from there.
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
-**Open questions for Devi:** put it online; which north star; keep the "good" comparison; two free workouts a week or no limit; the gift price; the hardest decision for the Loom.
+**Open questions for Devi:** which north star; keep the "good" comparison; two free workouts a week or no limit; the gift price; the hardest decision for the Loom.
 
 **Decided since:** one free recheck every four weeks, the legs result right after the chair test, and the 12-week plan preselected. **Not decided:** "Was this you?" when a score jumps.
 
