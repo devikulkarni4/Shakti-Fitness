@@ -1,4 +1,4 @@
-/** Activity, age, equipment and safety. */
+/** Activity, age, safety and equipment. */
 export const QUESTIONS = 4;
 
 export function Progress({ done }: { done: number }) {

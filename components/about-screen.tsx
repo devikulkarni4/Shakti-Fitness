@@ -4,19 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AGES } from "../lib/good-level";
-import { afterQuestions, updateJourney, useJourney } from "../lib/journey";
+import { updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import type { Activity } from "../lib/plan";
-import { GearList } from "./equipment-picker";
 import { Icon } from "./icons";
 import { Progress } from "./progress-bar";
 
-type Step = "activity" | "age" | "gear";
-type Answer = { name: string; chosen: boolean; save: Partial<Journey>; next: Step };
-/** With no answers, the equipment list is shown. She can pick several there. */
-type Question = { reply?: string; ask: string; why: string; answers?: Answer[] };
+type Step = "activity" | "age";
+type Answer = { name: string; chosen: boolean; save: Partial<Journey>; next: Step | "health" };
+type Question = { reply?: string; ask: string; why: string; answers: Answer[] };
 
-const STEPS: Step[] = ["activity", "age", "gear"];
+const STEPS: Step[] = ["activity", "age"];
 
 const ACTIVITIES: { id: Activity; name: string; reply: string }[] = [
   { id: "rarely", name: "Rarely", reply: "That's a fine place to start. We'll go gently." },
@@ -39,18 +37,12 @@ function questionFor(step: Step, { activity, age }: Journey): Question {
         reply: ACTIVITIES.find(({ id }) => id === activity)?.reply,
         ask: "How old are you?",
         why: "So your result means something for you.",
-        answers: AGES.map(({ id, name }) => ({ name, chosen: age === id, save: { age: id }, next: "gear" })),
-      };
-    case "gear":
-      return {
-        reply: "Now, let's do a little test.",
-        ask: "What do you have?",
-        why: "The test shows us both how strong you are. What you have shapes the training we plan for you.",
+        answers: AGES.map(({ id, name }) => ({ name, chosen: age === id, save: { age: id }, next: "health" })),
       };
   }
 }
 
-/** One question at a time. A tap answers it and brings the next, until the one with several answers. */
+/** One question at a time. A tap answers it and brings the next. */
 export function AboutScreen() {
   const journey = useJourney();
   return journey ? <Questions journey={journey} /> : <main className="step" />;
@@ -59,7 +51,7 @@ export function AboutScreen() {
 function Questions({ journey }: { journey: Journey }) {
   const router = useRouter();
   // Coming back from the safety question, she lands on the one before it.
-  const [step, setStep] = useState<Step>(journey.age ? "gear" : "activity");
+  const [step, setStep] = useState<Step>(journey.age ? "age" : "activity");
   const heading = useRef<HTMLHeadingElement>(null);
   const lastStep = useRef(step);
   useEffect(() => {
@@ -74,7 +66,7 @@ function Questions({ journey }: { journey: Journey }) {
     <main className="step roomy">
       <div className="ends">
         {place === 0 ? (
-          <Link className="round-button" href="/why" aria-label="Back"><Icon name="back" /></Link>
+          <Link className="round-button" href="/" aria-label="Back"><Icon name="back" /></Link>
         ) : (
           <button type="button" className="round-button" aria-label="Back" onClick={() => setStep(STEPS[place - 1])}><Icon name="back" /></button>
         )}
@@ -84,32 +76,24 @@ function Questions({ journey }: { journey: Journey }) {
         {reply && <p className="reply">{reply}</p>}
         <h1 ref={heading} tabIndex={-1}>{ask}</h1>
         <p className="soft">{why}</p>
-        {answers ? (
-          <div className="options" role="group" aria-label={ask}>
-            {answers.map(({ name, chosen, save, next }) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={chosen}
-                onClick={() => {
-                  updateJourney(save);
-                  setStep(next);
-                }}
-              >
-                <span><b>{name}</b></span>
-                <i aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        ) : (
-          <GearList gear={journey.gear} />
-        )}
+        <div className="options" role="group" aria-label={ask}>
+          {answers.map(({ name, chosen, save, next }) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={chosen}
+              onClick={() => {
+                updateJourney(save);
+                if (next === "health") router.push("/health");
+                else setStep(next);
+              }}
+            >
+              <span><b>{name}</b></span>
+              <i aria-hidden="true" />
+            </button>
+          ))}
+        </div>
       </div>
-      {!answers && (
-        <button type="button" className="primary" disabled={journey.gear.length === 0} onClick={() => router.push(journey.cleared ? afterQuestions(journey) : "/health")}>
-          Next
-        </button>
-      )}
     </main>
   );
 }

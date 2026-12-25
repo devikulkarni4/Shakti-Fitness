@@ -12,7 +12,7 @@ const WELCOME_MS = 1600;
 type Step = "email" | "code" | "in";
 
 /** A demo of signing in with an emailed code. The fields are filled in and can't be typed in. */
-export function SignInScreen({ onBack }: { onBack?: () => void }) {
+export function SignInScreen() {
   const router = useRouter();
   const path = usePathname();
   const journey = useJourney();
@@ -31,14 +31,13 @@ export function SignInScreen({ onBack }: { onBack?: () => void }) {
     const wait = setTimeout(() => {
       updateJourney({ signedIn: true });
       // Anywhere else, the screen she was going to appears in place of this one.
-      if (path === "/signin") router.push("/home");
+      if (path === "/signin") router.push(score ? "/plan" : "/home");
     }, WELCOME_MS);
     return () => clearTimeout(wait);
-  }, [step, path, router]);
+  }, [step, path, router, score]);
 
   const back = () => {
     if (step === "code") setStep("email");
-    else if (onBack) onBack();
     else router.push(score ? "/score" : "/");
   };
 
@@ -50,7 +49,7 @@ export function SignInScreen({ onBack }: { onBack?: () => void }) {
       <p className="soft">
         {step === "email" && "We'll email you a code. No password."}
         {step === "code" && `Sent to ${SAMPLE_EMAIL}`}
-        {step === "in" && (score ? "Your result and plan are saved." : "Taking you to Home.")}
+        {step === "in" && (score ? "Your result is saved. Here are your plans." : "Taking you to Home.")}
       </p>
       {score && (
         <div className="kept card">

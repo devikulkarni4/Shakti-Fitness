@@ -60,4 +60,5 @@ These measure app downloads. Our model starts from web visits, so do not compare
 | Chair stands in 30 seconds, women's averages: 18.4 (51-60), 16.3 (61-70), 13.7 (71+) | [2021 study, 856 adults](https://pmc.ncbi.nlm.nih.gov/articles/PMC7791746/) | read |
 | One-leg stand, women's averages: 42.1s (40s), 40.9s (50s), 30.4s (60s), 16.7s (70s) | [Springer 2007](https://geriatrictoolkit.missouri.edu/balance/Normative_Values_for_the_Unipedal_Stance_Test_Springer-JGPT.pdf) | read |
 | Sweat $24.99, Peloton $15.99, Fitbod $15.99, Down Dog $12.99 a month; downloads 10M+, 1M+, 5M+, 5M+ | US App Store and Google Play, Dec 23-24 | read |
+| Muscle strength peaks around 30 to 35. Then power and performance decline "slowly and linearly at first, and then faster after age 65 for women" | [National Institute on Aging](https://www.nia.nih.gov/news/how-can-strength-training-build-healthier-bodies-we-age) | read |
 | Gift renewals, employer orders, first-month targets | none found | guess |

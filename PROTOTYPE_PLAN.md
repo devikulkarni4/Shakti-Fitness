@@ -58,10 +58,15 @@ These are settled. They win over anything else in this folder, including the ass
 
 **Changed Dec 24, late evening. These replace 21, 25, 36 and 37 wherever they differ:**
 
-41. **A "why" screen comes before the questions:** women's strength tends to drop with age, shown with averages from the 2021 study, then "Take the test".
-42. **"None" is an answer like the others,** for equipment and safety. Next stays off until she picks something.
+41. **Welcome also says why,** with a quote from the National Institute on Aging. It gives no test numbers, so nothing is given away before she takes the test.
+42. **"None" is an answer like the others,** for equipment and safety. Next stays off until she picks something. Either "none" answer moves her on by itself.
 43. **A true health statement shows a disclaimer** and needs "I understand" before she goes on. This replaces the full doctor stop. A physiotherapist or doctor should review it before real use.
 44. **She can type all three numbers on one page,** or take the guided test: three parts, what each needs, and "Continue to part 1", then 2, then 3.
+45. **The health question comes before "What do you have?"** Its button says "Take the test". The setup screen then says what the test needs.
+46. **The result shows this week's goal with its recommended workouts.** The next two weeks sit below, blurred behind a lock, until she has Plus. Her score and this week are never blurred.
+47. **Color shows how far a score is from good:** red under 50, yellow from 50, teal at 100, always with words ("Low for now", "Getting there", "Good level"). The line at 50 is our own guess.
+48. **She can download her result as a picture** after giving an email in a pop-up. The email is a demo and is not saved or sent. The full result stays free on screen without it.
+49. **She signs in right after the result.** Then she sees two plans: the free standard plan first, then "Recommended for you", which opens with Plus. The free week still comes only after "No thanks". The same page is the My plan tab until a plan is open.
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 

@@ -60,6 +60,18 @@ export type Score = {
   weekOneGoal: number | null;
 };
 
+/** Her goal some weeks after the first one. It grows by one, or by two seconds of balance, and stops at the good level. */
+export function goalAfter({ focus, weekOneGoal, parts }: Score, weeks: number): number | null {
+  if (!focus || weekOneGoal === null) return null;
+  const { good } = parts.find(({ area }) => area === focus)!;
+  return Math.min(good, weekOneGoal + weeks * (focus === "balance" ? 2 : 1));
+}
+
+export type Level = "low" | "building" | "good";
+/** Halfway to good is our own line, not from a study. Each level has words, so color never stands alone. */
+export const levelOf = (score: number): Level => (score >= 100 ? "good" : score >= 50 ? "building" : "low");
+export const LEVEL_WORDS: Record<Level, string> = { low: "Low for now", building: "Getting there", good: "Good level" };
+
 /** Her last total, only when both tests had the same parts. Otherwise the two can't be compared. */
 export function lastTotal(now: Score, last: Score | null): number | null {
   const partsOf = ({ parts }: Score) => parts.map(({ area }) => area).join();

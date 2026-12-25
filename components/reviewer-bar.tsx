@@ -7,14 +7,14 @@ import { SAMPLE_AGE, SAMPLE_CHECK } from "../lib/strength-score";
 
 const SCREENS = [
   ["/", "Welcome"],
-  ["/why", "Why"],
   ["/about", "About"],
   ["/health", "Health"],
+  ["/setup", "Setup"],
   ["/check", "Test"],
   ["/score", "Result"],
-  ["/plans", "Offer"],
   ["/signin", "Sign in"],
-  ["/plan", "Plan"],
+  ["/plan", "Plans"],
+  ["/plans", "Offer"],
   ["/workout", "Workout"],
   ["/finish", "Finish"],
   ["/home", "Home"],
@@ -24,7 +24,7 @@ const SCREENS = [
   ["/gift", "Gift"],
 ] as const;
 /** Reviewers skip the demo sign-in, and see a sample result where one is needed. */
-const MEMBERS: string[] = ["/plan", "/workout", "/home", "/explore", "/progress", "/profile"];
+const MEMBERS: string[] = ["/plan", "/plans", "/workout", "/home", "/explore", "/progress", "/profile"];
 const RESULTS: string[] = ["/score", "/plans", "/plan", "/workout", "/finish"];
 
 /** Tools for 8x's reviewers. Not part of the product. */

@@ -15,7 +15,7 @@ export const ROUTINES: Record<RoutineId, Routine> = {
   standard: { name: "Standard strength", what: "The whole body, five moves", free: true, sets: WORKOUT },
   kitchen: {
     name: "Kitchen strength",
-    what: "Lift and carry with what you have",
+    what: "Lifting and carrying",
     sets: twoRounds([
       { move: "supportedRow", reps: 12, startsWith: "effort", switchesArms: true },
       { move: "standAndPress", reps: 8, startsWith: "effort" },
@@ -24,7 +24,7 @@ export const ROUTINES: Record<RoutineId, Routine> = {
   },
   stairs: {
     name: "Stairs and low chairs",
-    what: "Legs and balance for getting around",
+    what: "Legs and balance",
     sets: twoRounds([
       { move: "chairStand", reps: 10, startsWith: "effort" },
       { move: "heelRaise", reps: 12, startsWith: "effort" },
@@ -33,7 +33,7 @@ export const ROUTINES: Record<RoutineId, Routine> = {
   },
   pushPull: {
     name: "Strong back and arms",
-    what: "Heavy doors, bags and sitting tall",
+    what: "Doors, bags, sitting tall",
     sets: twoRounds([
       { move: "counterPushUp", reps: 10, startsWith: "return" },
       { move: "supportedRow", reps: 10, startsWith: "effort", switchesArms: true },

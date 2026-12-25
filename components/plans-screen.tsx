@@ -12,7 +12,6 @@ import { minutesOf, ROUTINE_IDS, ROUTINES } from "../lib/routines";
 import { AREAS } from "../lib/strength-score";
 import type { Score } from "../lib/strength-score";
 import { Icon } from "./icons";
-import { SignInScreen } from "./sign-in-screen";
 import { TwelveWeeks } from "./twelve-weeks";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
@@ -130,7 +129,7 @@ export function PlansScreen() {
         <p>It&apos;s free and takes about five minutes. Then you&apos;ll see all 12 weeks before you decide anything.</p>
         <Link className="primary" href={testPath(journey)}>Get my strength score</Link>
         <Link className="secondary" href="/gift">Give 12 weeks as a gift</Link>
-        {journey.signedIn && <Link className="secondary" href="/home">Back to Home</Link>}
+        <Link className="secondary" href="/home">Back to Home</Link>
       </main>
     );
   }
@@ -169,8 +168,6 @@ export function PlansScreen() {
   }
 
   if (stage === "pay" || stage === "paying") {
-    // Her plan needs somewhere to live, so she signs in once before paying.
-    if (!journey.signedIn) return <SignInScreen onBack={() => setStage("compare")} />;
     const paying = stage === "paying";
     return (
       <main className="step">
@@ -202,7 +199,7 @@ export function PlansScreen() {
 
   return (
     <main className="step plans">
-      <Link className="round-button" href={journey.signedIn ? "/home" : "/score"} aria-label="Back"><Icon name="back" /></Link>
+      <Link className="round-button" href="/plan" aria-label="Back"><Icon name="back" /></Link>
       <div className="heading">
         <h1 ref={heading} tabIndex={-1}>{week === 1 ? "Your plan is ready" : `Week ${week} is ready`}</h1>
         {journey.sample && <span className="tag">Sample</span>}

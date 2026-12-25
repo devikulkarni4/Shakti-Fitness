@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { afterQuestions, updateJourney, useJourney } from "../lib/journey";
+import { updateJourney, useJourney } from "../lib/journey";
 import { Progress, QUESTIONS } from "./progress-bar";
-import type { Equipment } from "../lib/equipment";
+import { womenAged } from "../lib/good-level";
 import { Icon } from "./icons";
 
 // Needs a doctor's or physiotherapist's review before real use.
@@ -17,39 +17,42 @@ const STATEMENTS = [
 ];
 const NONE = "None of these are true";
 
-function replyTo(gear: Equipment[]) {
-  if (gear.includes("nothing")) return "No problem. Your body is enough to start.";
-  if (gear.includes("dumbbells")) return "Good, we'll use your dumbbells.";
-  return "Perfect, that's enough to start.";
-}
-
 export function HealthCheck() {
   const journey = useJourney();
   const router = useRouter();
   const [yes, setYes] = useState<string[]>([]);
   const [understood, setUnderstood] = useState(false);
   const disclaimer = useRef<HTMLDivElement>(null);
-  const some = yes.length > 0 && !yes.includes(NONE);
+  const some = yes.length > 0;
   useEffect(() => { if (some) disclaimer.current?.scrollIntoView({ block: "nearest" }); }, [some]);
 
   if (!journey) return <main className="step" />;
 
+  const goOn = () => {
+    updateJourney({ cleared: true });
+    router.push("/setup");
+  };
+
   const choose = (statement: string) => {
+    // "None" is a full answer, so it moves her on.
+    if (statement === NONE) {
+      setYes([]);
+      return goOn();
+    }
     // A new answer needs a new "I understand".
     setUnderstood(false);
-    if (yes.includes(statement)) return setYes(yes.filter((s) => s !== statement));
-    setYes(statement === NONE ? [NONE] : [...yes.filter((s) => s !== NONE), statement]);
+    setYes(yes.includes(statement) ? yes.filter((s) => s !== statement) : [...yes, statement]);
   };
 
   return (
     <main className="step roomy arrive">
       <div className="ends">
         <Link className="round-button" href="/about" aria-label="Back"><Icon name="back" /></Link>
-        <Progress done={QUESTIONS} />
+        <Progress done={QUESTIONS - 1} />
       </div>
-      <p className="reply">{replyTo(journey.gear)}</p>
+      {journey.age && <p className="reply">We&apos;ll compare you with {womenAged(journey.age)}.</p>}
       <h1>Is any of this true for you?</h1>
-      <p className="soft">One last question. We don&apos;t save this.</p>
+      <p className="soft">For your safety. We don&apos;t save this.</p>
       <div className="options many" role="group" aria-label="True for me">
         {[...STATEMENTS, NONE].map((statement) => (
           <button key={statement} type="button" aria-pressed={yes.includes(statement)} onClick={() => choose(statement)}>
@@ -70,13 +73,10 @@ export function HealthCheck() {
       <button
         type="button"
         className="primary"
-        disabled={yes.length === 0 || (some && !understood)}
-        onClick={() => {
-          updateJourney({ cleared: true });
-          router.push(afterQuestions(journey));
-        }}
+        disabled={!understood}
+        onClick={goOn}
       >
-        Next
+        Take the test
       </button>
     </main>
   );

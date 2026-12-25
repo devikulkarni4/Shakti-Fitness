@@ -6,7 +6,7 @@ import { Icon } from "./icons";
 import type { MoveId } from "../lib/workout-clock";
 
 /** The move that shows best what each workout is about. */
-const PICTURE: Record<RoutineId, MoveId> = { standard: "standAndPress", kitchen: "supportedRow", stairs: "chairStand", pushPull: "counterPushUp" };
+export const PICTURE: Record<RoutineId, MoveId> = { standard: "standAndPress", kitchen: "supportedRow", stairs: "chairStand", pushPull: "counterPushUp" };
 
 type Props = { ids: RoutineId[]; plus: boolean; chosen?: RoutineId };
 

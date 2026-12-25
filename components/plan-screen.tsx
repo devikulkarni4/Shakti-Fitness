@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { followPlan, standing, testPath, updateJourney, useJourney, workoutPath } from "../lib/journey";
-import { planIsOpen, PLAN_WEEKS, startingAt } from "../lib/plan";
+import { planIsOpen, startingAt } from "../lib/plan";
 import type { Tuned } from "../lib/plan";
 import { AREAS } from "../lib/strength-score";
 import { Choices } from "./choices";
+import { PlanChoice } from "./plan-choice";
 import { TabBar } from "./tab-bar";
 import { TwelveWeeks } from "./twelve-weeks";
 
@@ -25,6 +26,15 @@ export function PlanScreen() {
           <p>Five minutes shows us where you need it most. Then we plan 12 weeks around it.</p>
           <Link className="primary" href={testPath(journey)}>Get my strength score</Link>
         </main>
+        <TabBar />
+      </>
+    );
+  }
+
+  if (!planIsOpen(journey)) {
+    return (
+      <>
+        <main className="step"><PlanChoice journey={journey} score={score} /></main>
         <TabBar />
       </>
     );
@@ -50,11 +60,7 @@ export function PlanScreen() {
             <Choices question="Breaks" options={RESTS} chosen={tuned.rest} onChoose={(rest) => tune({ rest })} />
           </details>
         )}
-        {planIsOpen(journey) ? (
-          <Link className="primary" href={workoutPath(journey)} onClick={followPlan}>Start my next workout</Link>
-        ) : (
-          <Link className="primary" href="/plans">{journey.planDone > 0 ? `Open weeks 2 to ${PLAN_WEEKS}` : "Open my plan"}</Link>
-        )}
+        <Link className="primary" href={workoutPath(journey)} onClick={followPlan}>Start my next workout</Link>
         <Link className="secondary" href="/equipment">Change what I have</Link>
       </main>
       <TabBar />

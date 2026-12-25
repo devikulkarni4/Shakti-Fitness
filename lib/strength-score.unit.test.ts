@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { lastTotal, SAMPLE_AGE, SAMPLE_CHECK, sampleWeekFour, scoreOf } from "./strength-score";
+import { goalAfter, lastTotal, levelOf, SAMPLE_AGE, SAMPLE_CHECK, sampleWeekFour, scoreOf } from "./strength-score";
 
 describe("score", () => {
   test("the total is the average, and the part furthest from good is her focus", () => {
@@ -39,6 +39,18 @@ describe("score", () => {
   test("skipping everything gives no score", () => {
     expect(scoreOf({ legs: null, push: null, balance: null }, "60s")).toBeNull();
   });
+});
+
+test("later goals grow a little each week and stop at the good level", () => {
+  const goals = (check: Parameters<typeof scoreOf>[0]) => [0, 1, 2].map((weeks) => goalAfter(scoreOf(check, "60s")!, weeks));
+  expect(goals({ legs: 8, push: null, balance: null })).toEqual([10, 11, 12]);
+  expect(goals({ legs: 13, push: null, balance: null })).toEqual([15, 16, 16]);
+  expect(goals({ legs: null, push: null, balance: 10 })).toEqual([15, 17, 19]);
+  expect(goals({ legs: 29, push: null, balance: null })).toEqual([null, null, null]);
+});
+
+test("under half of good is low, and only the good level itself is good", () => {
+  expect([0, 49, 50, 99, 100].map(levelOf)).toEqual(["low", "low", "building", "building", "good"]);
 });
 
 test("the sample week 4 starts from her own test, and leaves out what she skipped", () => {

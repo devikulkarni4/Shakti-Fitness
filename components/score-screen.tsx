@@ -5,10 +5,13 @@ import { useState } from "react";
 import { SOURCES, womenAged } from "../lib/good-level";
 import { standing, testPath, useJourney } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
-import { AREAS, goalOf, lastTotal, scoreOf } from "../lib/strength-score";
+import { AREAS, lastTotal, levelOf, scoreOf } from "../lib/strength-score";
 import type { Area } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
+import { DownloadResult } from "./download-result";
+import { LevelTag, ScoreGauge } from "./score-gauge";
 import { TabBar } from "./tab-bar";
+import { WeekGoals } from "./week-goals";
 
 const REVEAL_SECONDS = 1.4;
 
@@ -42,6 +45,8 @@ export function ScoreScreen() {
     return part ? `Was ${part.did}` : "First time";
   };
 
+  const toPlan = <Link className="primary" href="/plan">{journey.plan === "free" ? "See my training plans" : "See my 12-week plan"}</Link>;
+
   return (
     <>
     <main className="score">
@@ -50,10 +55,7 @@ export function ScoreScreen() {
           <h1>Your strength</h1>
           {journey.sample && <span className="tag">Sample</span>}
         </div>
-        <p className="huge">
-          <b className="spoken">{score.total} out of 100</b>
-          <b aria-hidden="true">{Math.round(score.total * shown)}</b>
-        </p>
+        <ScoreGauge score={score.total} at={score.total * shown} />
         {before !== null && <p><b>Last time: {before}</b></p>}
         <p>100 is a good level for {women}.{score.total === 100 && " You're there. Now keep it."}</p>
       </section>
@@ -61,19 +63,18 @@ export function ScoreScreen() {
       <section className="details">
         <ul className="parts">
           {score.parts.map(({ area, did, good, score: part }) => (
-            <li key={area}>
+            <li key={area} className={levelOf(part)}>
               <h2>{AREAS[area].name}</h2>
               <p><b>{did}</b> <span className="minor">of {good}<span className="spoken"> {AREAS[area].short}</span></span></p>
               <i className="bar"><i style={{ width: `${part * shown}%` }} /></i>
+              <LevelTag score={part} />
               {last && <p className="minor">{was(area)}</p>}
             </li>
           ))}
         </ul>
-        <p className="next card">
-          <span className="minor">{journey.workoutsDone === 0 ? "Week 1 goal" : "Next goal"}</span>
-          <b>{score.focus && score.weekOneGoal ? goalOf(score.focus, score.weekOneGoal) : "Two workouts a week"}</b>
-        </p>
-        <Link className="primary" href={journey.plan === "free" ? "/plans" : "/plan"}>See my 12-week plan</Link>
+        <DownloadResult score={score} age={journey.age!} sample={journey.sample} />
+        <WeekGoals journey={journey} score={score} />
+        {journey.signedIn && toPlan}
         {!recheckUsed && <Link className="quiet minor" href="/check">Do the test again</Link>}
         <details className="sources">
           <summary>Where &ldquo;good&rdquo; comes from</summary>
@@ -85,6 +86,8 @@ export function ScoreScreen() {
           <p>A guide, not a medical test.</p>
         </details>
       </section>
+      {/* Always in reach. Once she has signed in, the tabs take this place. */}
+      {!journey.signedIn && <div className="deal"><p className="terms">Next, a free sign-in to save your result.</p>{toPlan}</div>}
     </main>
     {journey.signedIn && <TabBar />}
     </>

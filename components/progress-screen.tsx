@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { sampleDays } from "../lib/habit";
 import { testPath, useJourney } from "../lib/journey";
-import { AREAS, SAMPLE_AGE, SAMPLE_CHECK, lastTotal, sampleWeekFour, scoreOf } from "../lib/strength-score";
+import { AREAS, levelOf, SAMPLE_AGE, SAMPLE_CHECK, lastTotal, sampleWeekFour, scoreOf } from "../lib/strength-score";
 import type { Score } from "../lib/strength-score";
 import { Calendar } from "./habit";
+import { LevelTag, ScoreGauge } from "./score-gauge";
 import { ScoreChart } from "./score-chart";
 import { ShareButton } from "./share-button";
 import { TabBar } from "./tab-bar";
@@ -18,13 +19,14 @@ function Parts({ now, before }: { now: Score; before: Score | null }) {
       {now.parts.map(({ area, did, good, score }) => {
         const was = before?.parts.find((part) => part.area === area);
         return (
-          <li key={area}>
+          <li key={area} className={levelOf(score)}>
             <h2>{AREAS[area].name}</h2>
             <p><b>{did}</b> <span className="minor">of {good}<span className="spoken"> {AREAS[area].short}</span></span></p>
             <i className="bar">
               <i className="gain" style={{ width: `${score}%` }} />
               <i style={{ width: `${before ? Math.min(score, was?.score ?? 0) : score}%` }} />
             </i>
+            <LevelTag score={score} />
             {before && <p className="minor">{was ? `Was ${was.did}` : "First time"}</p>}
           </li>
         );
@@ -65,7 +67,7 @@ export function ProgressScreen() {
             <h1>{sample ? "Example: week 4" : "Your progress"}</h1>
             {made && <span className="tag">Sample</span>}
           </div>
-          <p className="huge">{now.total}<b className="spoken"> out of 100</b></p>
+          <ScoreGauge score={now.total} at={now.total} />
           <p className="soft">
             {sample ? "Made up, not a promise." : last === null ? "Your starting point." : `It was ${last} last time.`}
           </p>

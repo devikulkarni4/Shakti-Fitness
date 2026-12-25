@@ -99,7 +99,7 @@ export function standing({ age, check, plan, workoutsDone }: Journey) {
 }
 
 /** The questions, and the safety ones above all, come before her first move. */
-export const testPath = ({ age, cleared }: Journey) => (!age ? "/why" : cleared ? "/check" : "/health");
+export const testPath = ({ age, cleared, gear }: Journey) => (!age ? "/about" : cleared ? (gear.length > 0 ? "/check" : "/setup") : "/health");
 export const workoutPath = (journey: Journey) => (journey.age && journey.cleared ? "/workout" : testPath(journey));
 /** Where the questions lead once she has answered them all. */
 export const afterQuestions = ({ check }: Journey) => (check ? "/score" : "/check");

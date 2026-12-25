@@ -81,7 +81,7 @@ function Numbers({ onDone, onGuided }: { onDone: (check: Check) => void; onGuide
   const read = (area: Area) => Math.min(MOST[area], Number(typed[area]));
   return (
     <main className="step roomy">
-      <Link className="round-button" href="/health" aria-label="Back"><Icon name="back" /></Link>
+      <Link className="round-button" href="/setup" aria-label="Back"><Icon name="back" /></Link>
       <h1>Do you know your numbers?</h1>
       <form
         className="numbers"
@@ -106,7 +106,8 @@ function Numbers({ onDone, onGuided }: { onDone: (check: Check) => void; onGuide
           ))}
         </div>
         <button type="submit" className="primary" disabled={!ready}>Get my result</button>
-        <button type="button" className="secondary" onClick={onGuided}>Don&apos;t know? Take the guided test</button>
+        {/* The solid button is always the one she can use now. */}
+        <button type="button" className={ready ? "secondary" : "primary"} onClick={onGuided}>Don&apos;t know? Take the guided test</button>
       </form>
     </main>
   );
