@@ -68,6 +68,10 @@ These are settled. They win over anything else in this folder, including the ass
 48. **She can download her result as a picture** after giving an email in a pop-up. The email is a demo and is not saved or sent. The full result stays free on screen without it.
 49. **She signs in right after the result.** Then she sees two plans: the free standard plan first, then "Recommended for you", which opens with Plus. The free week still comes only after "No thanks". The same page is the My plan tab until a plan is open.
 
+**Added Dec 24, night. This replaces the layout in 41:**
+
+50. **Welcome is built around the name.** "Shakti" is set large like a dictionary entry: noun, strength, power, something you already have. The drawing is abstract, raised arms around a head, not the app's figure. The National Institute on Aging quote and what she can count on sit below the button. The phone frame stays on laptops.
+
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
 **Settled Dec 24:** the gift stays $24.99. The hardest decision for the Loom is choosing one idea out of 70. The newer app version waits for Devi's yes before it goes on the live site.
