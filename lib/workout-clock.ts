@@ -5,7 +5,12 @@
 export type Pace = "slow" | "steady" | "brisk";
 export type Phase = "ready" | "effort" | "hold" | "return" | "rest" | "done";
 
-export type MoveId = "chairStand" | "counterPushUp" | "supportedRow" | "standAndPress" | "heelRaise";
+/** The five moves of the free plan. */
+type FreeMove = "chairStand" | "counterPushUp" | "supportedRow" | "standAndPress" | "heelRaise";
+/** The moves that come with Plus. */
+type PlusMove =
+  | "counterSquat" | "legLift" | "kneeLift" | "hipHinge" | "curl" | "standingPress" | "twoArmRow" | "kickback" | "narrowPushUp";
+export type MoveId = FreeMove | PlusMove;
 
 export type GuidedSet = {
   move: MoveId;
@@ -13,8 +18,8 @@ export type GuidedSet = {
   reps: number;
   /** A counter push-up goes down before the effort. A chair stand starts with it. */
   startsWith: "effort" | "return";
-  /** One arm at a time, with a few seconds to change over halfway. */
-  switchesArms?: boolean;
+  /** One arm or leg at a time, with a few seconds to change over halfway. */
+  switchesSides?: boolean;
   easier?: boolean;
   /** Her break after this set, in seconds. */
   rest?: number;
@@ -73,7 +78,7 @@ function nextPhase(clock: Clock, sets: GuidedSet[]): Clock {
   if (clock.phase === set.startsWith) return { ...next, phase: "hold" };
 
   const repsDone = clock.repsDone + 1;
-  if (set.switchesArms && repsDone === set.reps / 2) return { ...next, repsDone, phase: "ready" };
+  if (set.switchesSides && repsDone === set.reps / 2) return { ...next, repsDone, phase: "ready" };
   if (repsDone < set.reps) return { ...next, repsDone, phase: set.startsWith };
   const isLastSet = clock.setIndex === sets.length - 1;
   return { ...next, repsDone, phase: isLastSet ? "done" : "rest" };

@@ -12,18 +12,18 @@ import { minutesOf, ROUTINE_IDS, ROUTINES } from "../lib/routines";
 import { AREAS } from "../lib/strength-score";
 import type { Score } from "../lib/strength-score";
 import { Icon } from "./icons";
+import { WORKOUTS_IN_PLAN } from "./plan-cards";
 import { TwelveWeeks } from "./twelve-weeks";
 
 const COMPARED: [what: string, free: string | boolean, plus: string | boolean][] = [
-  ["Your 12-week plan", "Preview", "All of it"],
+  ["Personalized 12-week plan", "Week 1", true],
   ["Reps that adapt", false, true],
   ["Strength test", "Every 4 weeks", "Any time"],
-  ["Extra workouts", "Preview", true],
-  ["Standard workout", true, true],
+  ["New exercises", "Week 1", true],
+  ["Standard plan", true, true],
   ["Form and safety tips", true, true],
 ];
 
-const WORKOUTS_IN_PLAN = PLAN_WEEKS * WEEKLY_GOAL;
 const PAYING_MS = 1400;
 
 function Included({ value }: { value: string | boolean }) {
@@ -39,7 +39,7 @@ function WhatYouGet({ score }: { score: Score | null }) {
     [score?.focus ? `Extra work on your ${AREAS[score.focus].name.toLowerCase()}` : "A plan to keep your level", score?.focus ? "The part furthest from good today" : "You reached good on every part"],
     ["Reps that adapt to you", "Your answers change the next workout"],
     [`${RETESTS} planned retests`, "Or test any time, to see what changed"],
-    [`${extras.length} extra workouts`, "Kitchen, stairs, and back and arms, any day"],
+    [`${extras.length} workouts to pick from`, "Exercises the free plan doesn't have"],
   ];
   return (
     <ul className="gets ticked card">
@@ -65,7 +65,7 @@ const dollars = (price: string) => Number(price.slice(1));
 
 type Stage = "compare" | "weekOne" | "pay" | "paying" | "paid";
 
-/** The free week. She only sees it after turning Plus down. */
+/** The free week, offered once more when she turns Plus down. */
 function WeekOne({ journey, onBack }: { journey: Journey; onBack: () => void }) {
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -75,7 +75,7 @@ function WeekOne({ journey, onBack }: { journey: Journey; onBack: () => void }) 
     <main className="step roomy">
       <button type="button" className="round-button" aria-label="Back" onClick={onBack}><Icon name="back" /></button>
       <h1 ref={heading} tabIndex={-1}>Try week 1 free</h1>
-      <p className="soft">Two workouts from your plan. No card, and nothing renews.</p>
+      <p className="soft">Two workouts with new exercises. No card, and nothing renews.</p>
       <div className="card week-now">
         <div className="heading"><h2>Week 1</h2><span className="open">Free</span></div>
         <ul className="reps-list">

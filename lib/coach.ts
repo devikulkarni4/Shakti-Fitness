@@ -48,6 +48,42 @@ const FACTS: Record<MoveId, [string, string]> = {
     "Your calves push you forward with every step.",
     "Strength advice for adults is two days a week. This session is one of them.",
   ],
+  counterSquat: [
+    "Going down slowly makes your legs work harder than dropping down.",
+    "This is a chair stand without the chair, so your legs do the braking.",
+  ],
+  legLift: [
+    "Your glutes move your leg behind you with every step you take.",
+    "The leg you stand on is working too. It keeps you steady.",
+  ],
+  kneeLift: [
+    "Lifting a knee is what gets your foot over a curb.",
+    "Standing on one leg is balance practice, with the counter close by.",
+  ],
+  hipHinge: [
+    "Bending from your hips lets your legs share the work of lifting.",
+    "The back of your thighs slows you down on the way forward.",
+  ],
+  curl: [
+    "Your biceps bend your elbows, which is most of what carrying asks of them.",
+    "Lowering slowly is half of the work.",
+  ],
+  standingPress: [
+    "Pressing while you stand asks your middle to keep you steady.",
+    "Your triceps finish the last part of the press.",
+  ],
+  twoArmRow: [
+    "Pulling works the muscles that pressing leaves out.",
+    "Holding the lean is work for your back and your middle.",
+  ],
+  kickback: [
+    "Your triceps straighten your elbows. They help you push up from a chair.",
+    "A light weight is plenty here, because your arm is a long lever.",
+  ],
+  narrowPushUp: [
+    "Bringing your hands closer moves more of the work to the back of your arms.",
+    "Taking your feet further back makes it harder. Closer makes it easier.",
+  ],
 };
 
 /** The kind word or fact for this break. Also shown on screen. */
@@ -74,7 +110,7 @@ export function lineBetween(before: Clock, after: Clock, sets: GuidedSet[], trac
   }
   if (after.phase === "done" && before.phase !== "done") return "And that's your workout.";
   if (after.repsDone === before.repsDone) return null;
-  if (after.phase === "ready") return "Now switch arms.";
+  if (after.phase === "ready") return `Now switch ${MOVE_GUIDE[set.move].side}s.`;
   if (after.repsDone === Math.floor(set.reps / 2)) return again ? `Nice and slow. Think about your ${feelIt}.` : `You should feel this in your ${feelIt}.`;
   if (after.repsDone === set.reps - 2) return again ? "Last two. Keep breathing." : "Two more.";
   return null;

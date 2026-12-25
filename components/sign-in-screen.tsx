@@ -41,7 +41,13 @@ export function SignInScreen() {
     else router.push(score ? "/score" : "/");
   };
 
-  const title = { email: score ? "Save your result" : "Sign in to Shakti", code: "Check your email", in: "You're in" }[step];
+  /** She can still look at her plans. */
+  const skip = () => {
+    updateJourney({ guest: true });
+    if (path !== "/plan") router.push("/plan");
+  };
+
+  const title = { email: score ? "Log in to save your progress" : "Log in to Shakti", code: "Check your email", in: "You're in" }[step];
   return (
     <main className="step roomy">
       {step !== "in" && <button type="button" className="round-button" aria-label="Back" onClick={back}><Icon name="back" /></button>}
@@ -49,7 +55,7 @@ export function SignInScreen() {
       <p className="soft">
         {step === "email" && "We'll email you a code. No password."}
         {step === "code" && `Sent to ${SAMPLE_EMAIL}`}
-        {step === "in" && (score ? "Your result is saved. Here are your plans." : "Taking you to Home.")}
+        {step === "in" && (score ? "Your progress is saved." : "Taking you to Home.")}
       </p>
       {score && (
         <div className="kept card">
@@ -61,10 +67,11 @@ export function SignInScreen() {
       {step === "code" && <label className="field">6-digit code<input className="code" readOnly value="123456" /></label>}
       {step !== "in" && (
         <>
-          <p className="demo-note"><b>Demo sign-in.</b> Nothing is sent.</p>
+          <p className="demo-note"><b>Demo login.</b> Nothing is sent.</p>
           <button type="button" className="primary" onClick={() => setStep(step === "email" ? "code" : "in")}>
-            {step === "email" ? "Email me a code" : "Sign in"}
+            {step === "email" ? "Email me a code" : "Log in"}
           </button>
+          {score && <button type="button" className="quiet minor" onClick={skip}>No thanks</button>}
         </>
       )}
     </main>

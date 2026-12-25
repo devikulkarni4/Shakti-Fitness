@@ -19,7 +19,7 @@ export function WelcomeScreen() {
   return (
     <main className="welcome">
       <section className="entry">
-        <Link className="quiet" href="/signin">Sign in</Link>
+        <Link className="quiet" href="/signin">Log in</Link>
         <h1>Shakti</h1>
         <p className="says"><span lang="hi">शक्ति</span> <span aria-hidden="true">/ˈʃʌk.ti/</span> <i>noun</i></p>
         <ol>
@@ -32,8 +32,6 @@ export function WelcomeScreen() {
       <section className="promise">
         <h2>Know your strength. Then build it.</h2>
         <p className="soft">Guided strength training at home, made for women in midlife and beyond.</p>
-        <Link className="primary" href="/about">Get my strength score</Link>
-        <p className="minor">Your result is free. Plus is $24.99 every 12 weeks.</p>
       </section>
       <section className="why">
         <h2>Why now</h2>
@@ -47,9 +45,13 @@ export function WelcomeScreen() {
         <ul>
           <li>Built on published strength guidance.</li>
           <li>Your answers stay in this browser. No camera.</li>
-          <li>You see your full result before you sign in or pay.</li>
+          <li>You see your full result before you log in or pay.</li>
         </ul>
       </section>
+      <div className="deal">
+        <Link className="primary" href="/about">Get my strength score</Link>
+        <p className="minor">Your result is free. Plus is $24.99 every 12 weeks.</p>
+      </div>
     </main>
   );
 }

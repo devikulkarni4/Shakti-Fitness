@@ -5,7 +5,7 @@ type Move = Omit<GuidedSet, "round">;
 const MOVES: Move[] = [
   { move: "chairStand", reps: 8, startsWith: "effort" },
   { move: "counterPushUp", reps: 8, startsWith: "return" },
-  { move: "supportedRow", reps: 10, startsWith: "effort", switchesArms: true },
+  { move: "supportedRow", reps: 10, startsWith: "effort", switchesSides: true },
   { move: "standAndPress", reps: 6, startsWith: "effort" },
   { move: "heelRaise", reps: 10, startsWith: "effort" },
 ];

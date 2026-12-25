@@ -16,6 +16,11 @@ export const EQUIPMENT: { id: Equipment; name: string; note: string }[] = [
 const SUITS: Partial<Record<MoveId, Equipment[]>> = {
   supportedRow: ["dumbbells", "backpack", "bottles"],
   standAndPress: ["dumbbells", "bottles", "backpack"],
+  hipHinge: ["dumbbells", "backpack", "bottles"],
+  curl: ["dumbbells", "bottles", "backpack"],
+  standingPress: ["dumbbells", "bottles", "backpack"],
+  twoArmRow: ["dumbbells", "backpack", "bottles"],
+  kickback: ["dumbbells", "bottles"],
 };
 
 /** What she holds for this move, out of everything she has. */

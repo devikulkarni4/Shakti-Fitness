@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { guideFor, MOVE_GUIDE } from "./move-guide";
-import { WORKOUT } from "./workout";
+import { ROUTINE_IDS, ROUTINES } from "./routines";
 import type { GuidedSet, MoveId } from "./workout-clock";
 
 const allText = (equipment: Parameters<typeof guideFor>[1], easier: boolean) =>
-  WORKOUT.map((set) => JSON.stringify({ ...guideFor({ ...set, easier }, equipment), easier: null }))
+  ROUTINE_IDS.flatMap((id) => ROUTINES[id].sets).map((set) => JSON.stringify({ ...guideFor({ ...set, easier }, equipment), easier: null }))
     .concat(Object.values(MOVE_GUIDE).map((guide) => guide.easier.how))
     .join(" ")
     .toLowerCase();

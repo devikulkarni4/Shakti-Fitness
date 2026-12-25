@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SOURCES, womenAged } from "../lib/good-level";
+import { plusRoutines } from "../lib/plan";
 import { standing, testPath, useJourney } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
 import { AREAS, lastTotal, levelOf, scoreOf } from "../lib/strength-score";
@@ -11,7 +12,9 @@ import { useFrames } from "../lib/use-frames";
 import { DownloadResult } from "./download-result";
 import { LevelTag, ScoreGauge } from "./score-gauge";
 import { TabBar } from "./tab-bar";
-import { WeekGoals } from "./week-goals";
+import { Goals } from "./goals";
+import { InstructorAddOn, PersonalPlanCard, StandardPlan } from "./plan-cards";
+import { RoutineCards } from "./routine-cards";
 
 const REVEAL_SECONDS = 1.4;
 
@@ -73,7 +76,16 @@ export function ScoreScreen() {
           ))}
         </ul>
         <DownloadResult score={score} age={journey.age!} sample={journey.sample} />
-        <WeekGoals journey={journey} score={score} />
+        <Goals journey={journey} score={score} />
+        {journey.plan === "free" && (
+          <>
+            <h2>To get there, we recommend</h2>
+            <StandardPlan journey={journey} />
+            <PersonalPlanCard />
+            <RoutineCards ids={plusRoutines(score.focus)} plus={false} />
+            <InstructorAddOn />
+          </>
+        )}
         {journey.signedIn && toPlan}
         {!recheckUsed && <Link className="quiet minor" href="/check">Do the test again</Link>}
         <details className="sources">
@@ -87,7 +99,7 @@ export function ScoreScreen() {
         </details>
       </section>
       {/* Always in reach. Once she has signed in, the tabs take this place. */}
-      {!journey.signedIn && <div className="deal"><p className="terms">Next, a free sign-in to save your result.</p>{toPlan}</div>}
+      {!journey.signedIn && <div className="deal">{toPlan}</div>}
     </main>
     {journey.signedIn && <TabBar />}
     </>

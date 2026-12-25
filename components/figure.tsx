@@ -7,6 +7,13 @@ import {
 } from "./poses";
 import type { Muscle, Point, PoseId } from "./poses";
 
+const AT_COUNTER: PoseId[] = ["heelRaise", "oneLegStand", "counterSquat", "legLift", "kneeLift"];
+const PUSH_UPS: PoseId[] = ["counterPushUp", "narrowPushUp"];
+/** Away from the counter and chair, with something in both hands. The easier versions use empty hands. */
+const OPEN_FLOOR: PoseId[] = ["hipHinge", "curl", "standingPress", "twoArmRow", "kickback"];
+/** A backpack hangs from her hands here. In the other lifts she holds it in front of her. */
+const HANGING: PoseId[] = ["supportedRow", "twoArmRow", "hipHinge"];
+
 const COLOR = {
   skin: "#b9785a",
   skinFar: "#9c6249",
@@ -91,14 +98,14 @@ function Shoe({ x, heel, color, sole }: { x: number; heel: number; color: string
   );
 }
 
-type LegProps = { hip: Point; knee: Point; ankle: Point; footX: number; heel: number; lift?: number; far?: boolean };
+type LegProps = { hip: Point; knee: Point; ankle: Point; footX: number; heel: number; lift?: number; back?: number; far?: boolean };
 
-function Leg({ hip, knee, ankle, footX, heel, lift = 0, far }: LegProps) {
+function Leg({ hip, knee, ankle, footX, heel, lift = 0, back = 0, far }: LegProps) {
   const color = far ? COLOR.leggingsFar : COLOR.leggings;
   return (
     <>
       <path d={limb(knee, ankle, 7, 6.5)} fill={far ? COLOR.skinFar : COLOR.skin} />
-      <g transform={`translate(${n(-lift * 0.6)} ${n(-lift)})`}>
+      <g transform={`translate(${n(-back)} ${n(-lift)})`}>
         <Shoe
           x={footX}
           heel={heel}
@@ -234,16 +241,17 @@ const Shadow = ({ from, to }: { from: number; to: number }) => (
 
 /** What each move happens at, drawn behind her or in front of her. */
 function Props({ move, easier }: { move: PoseId; easier: boolean }) {
-  if (move === "counterPushUp") return easier ? <Wall x={266} /> : <Counter x={254} />;
-  if (move === "heelRaise" || move === "oneLegStand") return <Counter x={186} />;
+  if (OPEN_FLOOR.includes(move)) return null;
+  if (PUSH_UPS.includes(move)) return easier ? <Wall x={266} /> : <Counter x={254} />;
+  if (AT_COUNTER.includes(move)) return <Counter x={186} />;
   if (move === "supportedRow") return <Chair x={152} />;
   return <Chair cushion={easier && move === "chairStand"} />;
 }
 
 /** The left and right edge of what she is using, where it meets the ground. */
 function propEdges(move: PoseId, easier: boolean): Point {
-  if (move === "counterPushUp") return easier ? [266, 282] : [262, 368];
-  if (move === "heelRaise" || move === "oneLegStand") return [194, 300];
+  if (PUSH_UPS.includes(move)) return easier ? [266, 282] : [262, 368];
+  if (AT_COUNTER.includes(move)) return [194, 300];
   return move === "supportedRow" ? [249, 331] : [97, 179];
 }
 
@@ -260,8 +268,8 @@ type FigureProps = {
 export function Figure({ move, position, equipment = "bottles", easier = false, mirrored = false, muscles = false }: FigureProps) {
   const scene = SCENES[move];
   const t = position * position * (3 - 2 * position);
-  const { hip, lean, hand, farHand, heel = 0, lift = 0 } = scene.pose(t, easier);
-  const footX = move === "counterPushUp" && easier ? 116 : scene.ankleX;
+  const { hip, lean, hand, farHand, heel = 0, lift = 0, back = lift * 0.6 } = scene.pose(t, easier);
+  const footX = PUSH_UPS.includes(move) && easier ? 116 : scene.ankleX;
 
   const [sin, cos] = [Math.sin(radians(lean)), Math.cos(radians(lean))];
   const shoulder = shoulderAt(hip, lean);
@@ -270,7 +278,7 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
   const elbow = bend(shoulder, hand, UPPER_ARM, FOREARM, 1);
 
   const farHip = shift(hip, 5, -2);
-  const farAnkle = shift(ankle, 10 - lift * 0.6, -3 - lift);
+  const farAnkle = shift(ankle, 10 - back, -3 - lift);
   const farKnee = bend(farHip, farAnkle, THIGH, SHIN, -1);
   const farShoulder = shift(shoulder, 5, 1);
   const farHandAt = farHand ?? shift(hand, 7, -3);
@@ -289,17 +297,18 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
     return color && <path d={path} fill={color} />;
   };
 
-  const lifting = move === "standAndPress" || (move === "supportedRow" && !easier);
+  const bothHands = move === "standAndPress" || (OPEN_FLOOR.includes(move) && !easier);
+  const lifting = bothHands || (move === "supportedRow" && !easier);
   const Weight = { bottles: Bottle, dumbbells: Dumbbell, backpack: null, nothing: null }[equipment];
   const [left, y, width, height] = scene.view;
   return (
     <svg className="figure" viewBox={`${left} ${y} ${width} ${height}`} aria-hidden="true">
       <g transform={mirrored ? `translate(${2 * left + width} 0) scale(-1 1)` : undefined}>
-        <Shadow from={propLeft} to={propRight} />
+        {!OPEN_FLOOR.includes(move) && <Shadow from={propLeft} to={propRight} />}
         <Shadow from={footX - 12} to={footX + 44} />
         {!farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
-        {Weight && move === "standAndPress" && <Weight at={farHandAt} />}
-        <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} lift={lift} far />
+        {Weight && bothHands && <Weight at={farHandAt} />}
+        <Leg hip={farHip} knee={farKnee} ankle={farAnkle} footX={footX + 10} heel={heel} lift={lift} back={back} far />
         <Props move={move} easier={easier} />
         {farHand && <Arm shoulder={farShoulder} elbow={farElbow} hand={farHandAt} far />}
 
@@ -329,7 +338,7 @@ export function Figure({ move, position, equipment = "bottles", easier = false, 
         <Head at={head} turn={lean * 0.35} />
         {lifting && Weight && <Weight at={hand} />}
         {lifting && equipment === "backpack" && (
-          <Backpack at={hand} held={move === "supportedRow" ? "hanging" : "between"} />
+          <Backpack at={hand} held={HANGING.includes(move) ? "hanging" : "between"} />
         )}
         <Arm shoulder={shoulder} elbow={elbow} hand={hand} />
         {paint("triceps", shape(shoulder, elbow, [[14, -1], [28, 0], [44, -1], [43, -6.5], [28, -9], [14, -8.5]]))}

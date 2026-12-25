@@ -95,8 +95,8 @@ export function ProfileScreen() {
           </div>
           <button type="button" className="secondary" onClick={() => {
             router.push("/");
-            updateJourney({ signedIn: false });
-          }}>Sign out</button>
+            updateJourney({ signedIn: false, guest: false });
+          }}>Log out</button>
         </section>
       </main>
       <TabBar />
