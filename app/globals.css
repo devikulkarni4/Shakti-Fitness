@@ -15,6 +15,7 @@
   --low: #c8442f;
   --building: #c98a00;
   --plum: #5b2a4c;
+  --blush: #f6d3dc;
   --teal: #1f6f6b;
   --teal-soft: #8fc1bc;
   --hurts: #a3243f;
@@ -353,13 +354,87 @@ h1:focus {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  padding: 12px 24px 0;
 }
 
-.brand {
-  font-weight: 700;
+/* The name, set like a dictionary entry. The only serif in the app. */
+.entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 0;
+  background: var(--blush);
   color: var(--plum);
+  font-family: ui-serif, "New York", Georgia, "Noto Serif", serif;
+}
+
+.entry .quiet {
+  position: absolute;
+  top: 10px;
+  right: 24px;
+  font-family: system-ui, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+.entry h1 {
+  margin: 44px 0 0 -4px;
+  /* Fills the width of the phone, framed or real. */
+  font-size: min(8.5rem, 34.5cqw);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.says {
+  margin-top: 14px;
+}
+
+.entry ol {
+  margin-top: 20px;
+  padding-left: 1.2em;
+  list-style: decimal;
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.rising {
+  display: block;
+  width: 100%;
+  margin: 40px auto 0;
+}
+
+.promise {
+  display: grid;
+  gap: 8px;
+  padding: 32px 24px 0;
+}
+
+.promise h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.why {
+  display: grid;
+  gap: 10px;
+  padding: 40px 24px 36px;
+}
+
+.why ul {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.research {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 18px;
+  font-size: 0.9375rem;
+}
+
+.research blockquote {
+  margin: 0;
 }
 
 .demo {
@@ -378,33 +453,11 @@ h1:focus {
   color: var(--ink-soft);
 }
 
-.promise {
-  display: grid;
-  gap: 8px;
-  padding-top: 12px;
-}
-
-.research {
-  display: grid;
-  gap: 8px;
-  margin: 6px 0 0;
-  padding: 16px 18px;
-  font-size: 0.9375rem;
-}
-
-.research blockquote {
+.welcome .deal {
   margin: 0;
 }
 
-.promise .primary {
-  margin-top: 6px;
-}
-
-.welcome .demo {
-  flex-basis: 150px;
-}
-
-.promise > .minor {
+.deal > .minor {
   text-align: center;
 }
 
@@ -612,6 +665,63 @@ h1:focus {
 
   .arrive {
     animation: arrive 0.28s ease-out;
+  }
+
+  .rising > circle,
+  .rising path {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .rising path:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .rising path:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .lock,
+  .shackle {
+    transition: background 0.4s 0.25s, color 0.4s 0.25s, transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .lock.opened::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    opacity: 0;
+    animation: ring-out 0.7s 0.3s ease-out;
+  }
+
+  @keyframes ring-out {
+    from {
+      opacity: 0.9;
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+
+  .inside {
+    animation: open-down 0.45s 0.35s ease-out backwards;
+  }
+
+  @keyframes open-down {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+
+  /* Moves without fading, so the drawing shows even if the animation never runs. */
+  @keyframes rise {
+    from {
+      transform: translateY(40px);
+    }
   }
 
   @keyframes arrive {
@@ -1036,30 +1146,60 @@ h1:focus {
   color: var(--ink);
 }
 
-/* A week's goal, with the workouts that lead there */
+/* What to aim for at each retest */
 
-.week-goal {
-  position: relative;
-  display: block;
-  padding: 16px 20px 8px;
-  color: inherit;
-  text-decoration: none;
-  overflow: hidden;
+.goals {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
 }
 
-.week-goal h2 {
-  font-size: 0.8125rem;
-  color: var(--teal);
-}
-
-.week-goal .goal {
-  display: block;
-  margin: 2px 0 14px;
+.goals h2,
+.plan-name {
   font-size: 1.1875rem;
   line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.week-goal li {
+.goals li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: baseline;
+  padding: 8px 0 8px 26px;
+}
+
+.goals li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.goals li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  bottom: -14px;
+  left: 6px;
+  width: 2px;
+  background: var(--teal-soft);
+}
+
+.goals li:first-child::before,
+.goals .there::before {
+  background: var(--teal);
+}
+
+/* The moves in a workout */
+
+.move-list li {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1067,45 +1207,99 @@ h1:focus {
   font-size: 0.9375rem;
 }
 
-.week-goal li + li {
+.move-list li + li {
   border-top: 1px solid var(--line);
 }
 
-.week-goal li > span:nth-child(2) {
+.move-list li > span {
   flex: 1;
 }
 
-.week-goal li > span > * {
-  display: block;
+.move-list b {
+  white-space: nowrap;
 }
 
-.week-goal .figure {
+.move-list .figure {
   flex: none;
-  width: 48px;
+  width: 44px;
   height: 52px;
   min-height: 0;
 }
 
-.week-goal .blurred {
-  filter: blur(7px);
-  opacity: 0.6;
-  user-select: none;
+.workout-card .move-list {
+  grid-column: 1 / -1;
 }
 
-.week-goal .lock {
-  position: absolute;
-  inset: 0;
+.workout-card .move-list li {
+  padding: 5px 0;
+}
+
+/* Her plan on Home, before it is open */
+
+.planned {
   display: grid;
-  place-items: center;
+  gap: 6px;
+  padding: 20px;
+  background: var(--blush);
   color: var(--plum);
+  font-size: 0.9375rem;
+  text-decoration: none;
 }
 
-.week-goal .lock svg {
-  box-sizing: content-box;
-  padding: 14px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 2px 12px rgb(36 26 33 / 0.16);
+.planned > b {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.twelve-bars {
+  display: flex;
+  align-items: end;
+  gap: 5px;
+  height: 44px;
+  margin: 8px 0;
+}
+
+.twelve-bars i {
+  flex: 1;
+  height: 30%;
+  border-radius: 4px;
+  background: #c9577a;
+}
+
+.twelve-bars i:nth-child(n + 5) {
+  height: 60%;
+  background: #8e3d63;
+}
+
+.twelve-bars i:nth-child(n + 9) {
+  height: 100%;
+  background: var(--plum);
+}
+
+.twelve-bars .past {
+  opacity: 0.35;
+}
+
+.go,
+.pill-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--plum);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.go svg {
+  width: 18px;
+  height: 18px;
 }
 
 .next-up {
@@ -1145,7 +1339,7 @@ h1:focus {
   padding: 14px 16px;
 }
 
-.workout-card .figure {
+.workout-card > .figure {
   height: 76px;
   min-height: 0;
 }
@@ -1165,49 +1359,95 @@ h1:focus {
   margin: 0;
 }
 
-/* One card for each workout */
+/* One wide card for each workout or plan */
 
-.routines {
+.routine {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.routines a {
-  display: grid;
-  gap: 2px;
-  padding: 14px 10px 12px;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
   color: inherit;
-  letter-spacing: -0.02em;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   text-decoration: none;
 }
 
-.routines a[aria-current] {
-  box-shadow: inset 0 0 0 2px var(--plum);
+.routine .picture {
+  display: grid;
+  place-items: center;
+  height: 68px;
 }
 
-.routines .figure {
-  height: 88px;
+.routine .figure {
+  height: 68px;
   min-height: 0;
-  margin-bottom: 8px;
 }
 
-.routines b {
-  white-space: nowrap;
+.routine.large {
+  grid-template-columns: 112px 1fr auto;
+  padding: 20px;
 }
 
-.routines .minor,
-.routines .minor span {
+.routine.large .picture,
+.routine.large .figure {
+  height: 132px;
+}
+
+.routine.large b {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.routine.large .pill {
+  align-self: start;
+}
+
+.routine.large .primary {
+  grid-column: 1 / -1;
+}
+
+.locked,
+.locked-weeks {
+  background: var(--fill);
+  color: var(--ink-soft);
+}
+
+.locked b {
+  font-weight: 500;
+}
+
+.locked .picture {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.locked .picture > svg:not(.figure) {
+  width: 36px;
+  height: 36px;
+}
+
+.locked .open {
+  color: var(--ink-soft);
+}
+
+.plan-option .more summary + .minor {
+  margin: 12px 0 4px;
+}
+
+.tags {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
 }
 
-.routines svg:not(.figure) {
-  width: 14px;
-  height: 14px;
+.pill {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #e0efee;
+  color: var(--teal);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 /* Progress */
@@ -1353,17 +1593,6 @@ h1:focus {
 
 .plan-option.hers {
   box-shadow: inset 0 0 0 2px var(--plum);
-}
-
-.plan-option .five {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.plan-option .five .figure {
-  width: 100%;
-  height: 60px;
-  min-height: 0;
 }
 
 .plan-option li {
@@ -1637,6 +1866,88 @@ h1:focus {
   vertical-align: -3px;
 }
 
+/* Week 1 before Plus, the weeks behind the lock, and the test between them */
+
+.first-week .heading > div {
+  flex: 1;
+}
+
+.first-week {
+  padding-bottom: 14px;
+}
+
+.lock {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--plum);
+}
+
+.lock.opened {
+  background: #e0efee;
+  color: var(--teal);
+}
+
+.shackle {
+  transform-origin: 17px 11px;
+}
+
+.opened .shackle {
+  transform: translateY(-1px) rotate(24deg);
+}
+
+.inside {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.locked-weeks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+}
+
+.locked-weeks span > *,
+.retest-spot span > * {
+  display: block;
+}
+
+.locked-weeks b {
+  font-weight: 500;
+}
+
+.locked-weeks svg {
+  width: 20px;
+  height: 20px;
+}
+
+.retest-spot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border-radius: 20px;
+  background: #e0efee;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.retest-spot > span:nth-child(2) {
+  flex: 1;
+}
+
+.retest-spot > svg {
+  color: var(--teal);
+}
+
 .retest {
   width: 100%;
   margin-top: 4px;
@@ -1652,8 +1963,11 @@ h1:focus {
   display: grid;
   gap: 6px;
   margin: 0 -24px;
-  padding: 10px 24px 4px;
+  /* Keeps the button well clear of the edge of the phone. */
+  padding: 12px 24px max(16px, env(safe-area-inset-bottom));
   background: var(--page);
+  /* Covers the thin gap that scaling the phone can leave below it. */
+  box-shadow: 0 3px var(--page);
   border-top: 1px solid var(--line);
 }
 
@@ -2066,48 +2380,6 @@ h1:focus {
   display: none;
 }
 
-/* Explore */
-
-.watch .demo {
-  height: 200px;
-}
-
-.watch .primary {
-  margin-top: 12px;
-}
-
-.details > div:not(.card) > h2 {
-  margin: 8px 0;
-}
-
-.moves {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-  gap: 8px;
-}
-
-.moves button {
-  display: grid;
-  gap: 8px;
-  padding: 12px 2px;
-  border: 0;
-  font-size: 0.8125rem;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-.moves button[aria-pressed="true"] {
-  color: var(--plum);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 2px var(--plum);
-}
-
-.moves .figure {
-  height: 84px;
-  min-height: 0;
-}
-
 .tab-bar {
   position: sticky;
   bottom: 0;
@@ -2137,6 +2409,20 @@ h1:focus {
 .tab-bar [aria-current] {
   color: var(--plum);
   font-weight: 600;
+}
+
+/* The tabs are always last, so nothing sits under them. */
+.app:has(.tab-bar) > .watermark {
+  order: 1;
+}
+
+.app > .tab-bar {
+  order: 2;
+  margin-top: 0;
+}
+
+.app:has(.who) > .watermark {
+  display: none;
 }
 
 /* Short phone screens, such as a browser with its bars showing */
@@ -2254,6 +2540,10 @@ h1:focus {
     background: var(--page);
   }
 
+  .app:has(.entry)::before {
+    background: var(--blush);
+  }
+
   .app > main {
     flex: 1 0 auto;
     scroll-margin-top: 52px;
@@ -2262,6 +2552,10 @@ h1:focus {
   /* Keeps the first and last tab clear of the rounded corners. */
   .tab-bar {
     padding: 2px 20px 14px;
+  }
+
+  .deal {
+    padding-bottom: 36px;
   }
 
   .watermark {

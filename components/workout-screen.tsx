@@ -99,7 +99,7 @@ function Workout({ journey }: { journey: Journey }) {
   const { position, breath, repsLeft, secondsLeft } = readClock(clock, sets);
   const done = clock.phase === "done";
   const running = !done && !clock.paused && !hurts && !leaving;
-  const otherArm = Boolean(set.switchesArms) && clock.repsDone >= set.reps / 2;
+  const otherArm = Boolean(set.switchesSides) && clock.repsDone >= set.reps / 2;
   const notStarted = clock.paused && clock.phase === "ready" && clock.progress === 0 && !otherArm;
 
   const changeClock = (change: (clock: Clock, sets: GuidedSet[]) => Clock) =>
@@ -205,7 +205,7 @@ function Workout({ journey }: { journey: Journey }) {
   let cue = "Get ready";
   if (notStarted) cue = "Ready when you are";
   else if (clock.phase !== "ready") cue = guide.cues[clock.phase];
-  else if (otherArm) cue = "Switch arms";
+  else if (otherArm) cue = `Switch ${guide.side}s`;
   else if (!clock.paused) cue = `Starting in ${Math.max(1, Math.ceil(secondsLeft))}`;
 
   let hint = guide.setup;

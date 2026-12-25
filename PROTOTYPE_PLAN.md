@@ -68,6 +68,25 @@ These are settled. They win over anything else in this folder, including the ass
 48. **She can download her result as a picture** after giving an email in a pop-up. The email is a demo and is not saved or sent. The full result stays free on screen without it.
 49. **She signs in right after the result.** Then she sees two plans: the free standard plan first, then "Recommended for you", which opens with Plus. The free week still comes only after "No thanks". The same page is the My plan tab until a plan is open.
 
+**Added Dec 24, night. This replaces the layout in 41:**
+
+50. **Welcome is built around the name.** "Shakti" is set large like a dictionary entry: noun, strength, power, something you already have. The drawing is abstract, raised arms around a head, not the app's figure. The National Institute on Aging quote and what she can count on sit below the button. The phone frame stays on laptops.
+
+**Added Dec 25. These replace 17, 22, 41, 46 and 49 wherever they differ:**
+
+51. **Goals are open to everyone,** one for each retest (weeks 4, 8 and 12) and ending at the good level. No week's goal is locked. Below them: the plans that lead there.
+52. **Plans, in order:** the standard plan, free and customized to her test, pace and equipment, which opens to show its moves. Then "24+ workouts, personalized for you" with Plus, then the other Plus workouts. Training with an instructor is a paid add-on, separate from Plus. It has no price yet and is marked "Coming later".
+53. **Login says "Log in to save your progress",** with a quiet "No thanks". Without logging in she can look at the plans. Starting a workout asks again.
+54. **Locked means locked.** Before Plus, later weeks and Plus workouts show no moves or reps, are grey, and don't open. Week 1 starts closed, opens with a lock that swings open, and can be started free from there, with no card. The Finish page still shows the next workout with her reps.
+55. **"Take the test again" stands out** between the parts of the plan.
+56. **Home** lists the moves in her next workout and highlights the 12 weeks. **Explore** is only the workouts, with the free one largest.
+57. **No watermark on Profile,** Devi's choice. Every other screen keeps it, above the tabs.
+58. **The welcome button stays in reach** at the bottom, and every such button sits higher in the phone.
+
+59. **The free plan gets its reps from her test:** two more for her weakest part, and fewer if she is rarely active. This replaces "the same for everyone" in 10 and 17. It stays there. Only Plus changes reps after each session and adds more over the weeks.
+60. **Plus has different exercises.** Nine new moves, and none of the free plan's five: counter squat, back leg lift, knee lift, hip hinge, arm curl, standing press, two-arm row, arm press back and narrow push-up. The first workout of each week is now "Full-body strength". All are drafts for a physiotherapist to review.
+61. **Week 1 is free to start from the offer,** not only after "No thanks". This replaces 35. The model in section 5 still counts the free week only after a no, so its rates need another look.
+
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
 **Settled Dec 24:** the gift stays $24.99. The hardest decision for the Loom is choosing one idea out of 70. The newer app version waits for Devi's yes before it goes on the live site.

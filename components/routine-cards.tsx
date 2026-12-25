@@ -1,29 +1,42 @@
+"use client";
+
 import Link from "next/link";
+import { updateJourney, useJourney, workoutPath } from "../lib/journey";
 import { minutesOf, ROUTINES } from "../lib/routines";
 import type { RoutineId } from "../lib/routines";
-import { Figure } from "./figure";
-import { Icon } from "./icons";
 import type { MoveId } from "../lib/workout-clock";
+import { Figure } from "./figure";
+import { PlusTag } from "./plan-cards";
 
 /** The move that shows best what each workout is about. */
-export const PICTURE: Record<RoutineId, MoveId> = { standard: "standAndPress", kitchen: "supportedRow", stairs: "chairStand", pushPull: "counterPushUp" };
+const PICTURE: Record<RoutineId, MoveId> = { standard: "standAndPress", fullBody: "counterSquat", kitchen: "curl", stairs: "legLift", pushPull: "twoArmRow" };
 
-type Props = { ids: RoutineId[]; plus: boolean; chosen?: RoutineId };
-
-/** One card for each workout. Each opens the workout in Explore. */
-export function RoutineCards({ ids, plus, chosen }: Props) {
-  return (
-    <div className="routines">
-      {ids.map((id) => (
-        <Link key={id} className="card" href={`/explore?show=${id}`} aria-current={chosen === id ? "true" : undefined}>
-          <Figure move={PICTURE[id]} position={PICTURE[id] === "chairStand" ? 0.6 : 1} />
-          <b>{ROUTINES[id].name}</b>
-          <span className="minor">
-            {minutesOf(ROUTINES[id].sets)} min
-            {ROUTINES[id].free ? <span>Free</span> : !plus && <span><Icon name="lock" />Plus</span>}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
+/** One wide card for each workout. The free one is large, with a Start button. The others stay grey until she has Plus. */
+export function RoutineCards({ ids, plus }: { ids: RoutineId[]; plus: boolean }) {
+  const journey = useJourney();
+  if (!journey) return null;
+  return ids.map((id) => {
+    const { name, what, free, sets } = ROUTINES[id];
+    const about = (
+      <>
+        <span className="picture"><Figure move={PICTURE[id]} position={1} /></span>
+        <span><b>{name}</b><span className="minor block">{what}, {minutesOf(sets)} min</span></span>
+      </>
+    );
+    const start = { href: workoutPath(journey), onClick: () => updateJourney({ routine: id, short: false }) };
+    if (free) {
+      return (
+        <section key={id} className="card routine large">
+          {about}
+          {!plus && <span className="pill">Free</span>}
+          <Link className="primary" {...start}>Start</Link>
+        </section>
+      );
+    }
+    return plus ? (
+      <Link key={id} className="card routine" {...start}>{about}<span className="open">Start</span></Link>
+    ) : (
+      <Link key={id} className="card routine locked" href="/plans">{about}<PlusTag /></Link>
+    );
+  });
 }

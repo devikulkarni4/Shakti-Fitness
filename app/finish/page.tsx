@@ -7,8 +7,8 @@ import { newSession } from "../../lib/workout-session";
 export const metadata: Metadata = { title: "Finish, sample | Shakti" };
 
 const ABOUT = { activity: "sometimes", age: SAMPLE_AGE, gear: ["bottles"], check: SAMPLE_CHECK, tuned: null } as const;
-/** Heel raises were too hard today. */
-const NEXT_TIME = { heelRaise: { change: -2, easier: false } };
+/** Knee lifts were too hard today. */
+const NEXT_TIME = { kneeLift: { change: -2, easier: false } };
 
 /** The end of her free week, for reviewers, without doing two workouts. */
 export default function FinishPage() {

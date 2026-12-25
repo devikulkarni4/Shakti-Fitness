@@ -17,6 +17,8 @@ type MoveGuide = {
   form: string[];
   /** The part of her day this move is practice for. */
   everyday: string;
+  /** What she changes halfway, when the move is one side at a time. */
+  side?: "arm" | "leg";
   easier: { how: string; setup: string; cues?: Cues };
 };
 
@@ -57,6 +59,7 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     breathing: ["Out as you pull.", "In as you lower.", NEVER_HOLD],
     form: ["Chair steady, against a wall.", "Lean from your hips, back long.", "Shoulder away from your ear."],
     everyday: "Carrying groceries and sitting taller",
+    side: "arm",
     easier: {
       how: "Do it with an empty hand, and pull only halfway.",
       setup: "One hand on the chair, other hand empty",
@@ -88,6 +91,107 @@ export const MOVE_GUIDE: Record<MoveId, MoveGuide> = {
     everyday: "Pushing off as you walk",
     easier: { how: "Rise halfway, with both hands on the counter.", setup: "Both hands on the counter, rise halfway" },
   },
+  counterSquat: {
+    name: "Counter squat",
+    setup: "Hands on the counter, feet hip-width apart",
+    cues: { effort: "Stand up", hold: "Pause low", return: "Sit back slowly" },
+    hardest: "Quads, glutes",
+    helping: "Hamstrings, core",
+    breathing: ["In as you sit back.", "Out as you stand.", NEVER_HOLD],
+    form: ["Sit back as if a chair were there.", "Heels stay down.", "Knees point the same way as your toes."],
+    everyday: "Reaching a low cupboard",
+    easier: { how: "Go down only halfway.", setup: "Hands on the counter, go halfway down" },
+  },
+  legLift: {
+    name: "Back leg lift",
+    setup: "Hands on the counter, stand on one leg",
+    cues: { effort: "Leg back", hold: "Squeeze", return: "Lower slowly" },
+    hardest: "Glutes",
+    helping: "Hamstrings, core",
+    breathing: ["Out as you lift.", "In as you lower.", NEVER_HOLD],
+    form: ["Stand tall, don't arch your back.", "Keep the moving leg straight.", "A small lift is enough."],
+    everyday: "Climbing stairs and walking uphill",
+    side: "leg",
+    easier: { how: "Slide your toes back along the floor.", setup: "Hands on the counter, small movement" },
+  },
+  kneeLift: {
+    name: "Knee lift",
+    setup: "Hands on the counter, stand on one leg",
+    cues: { effort: "Lift your knee", hold: "Balance", return: "Lower slowly" },
+    hardest: "Core",
+    helping: "Glutes, calves",
+    breathing: ["Out as you lift.", "In as you lower.", NEVER_HOLD],
+    form: ["Stand tall on the other leg.", "Lift without leaning back.", "Hands stay near the counter."],
+    everyday: "Stepping over a curb or into a bath",
+    side: "leg",
+    easier: { how: "Lift your foot just off the floor.", setup: "Both hands on the counter, small lift" },
+  },
+  hipHinge: {
+    name: "Hip hinge",
+    setup: "Stand tall, soft knees",
+    cues: { effort: "Stand tall", hold: "Pause", return: "Hips back, lean forward" },
+    hardest: "Hamstrings, glutes",
+    helping: "Back, core",
+    breathing: ["In as you lean.", "Out as you stand.", NEVER_HOLD],
+    form: ["Push your hips back first.", "Back long, not rounded.", "Hands stay close to your legs."],
+    everyday: "Picking up a laundry basket",
+    easier: { how: "Use empty hands, and lean only halfway.", setup: "Stand tall, empty hands" },
+  },
+  curl: {
+    name: "Arm curl",
+    setup: "Stand tall, arms by your sides",
+    cues: { effort: "Bend your elbows", hold: "Squeeze", return: "Lower slowly" },
+    hardest: "Biceps",
+    helping: "Shoulders, core",
+    breathing: ["Out as you lift.", "In as you lower.", NEVER_HOLD],
+    form: ["Elbows stay by your ribs.", "Don't swing or lean back.", "Lower all the way."],
+    everyday: "Carrying a grandchild or a full bag",
+    easier: { how: "Use empty hands, and stop halfway.", setup: "Stand tall, empty hands" },
+  },
+  standingPress: {
+    name: "Standing press",
+    setup: "Stand tall, hands at your shoulders",
+    cues: { effort: "Press up", hold: "Reach tall", return: "Lower slowly" },
+    hardest: "Shoulders, triceps",
+    helping: "Core",
+    breathing: ["Out as you press.", "In as you lower.", NEVER_HOLD],
+    form: ["Ribs down, don't arch your back.", "Soft knees.", "Shoulders away from your ears."],
+    everyday: "Putting plates on a high shelf",
+    easier: { how: "Use empty hands, and press only halfway.", setup: "Stand tall, empty hands" },
+  },
+  twoArmRow: {
+    name: "Two-arm row",
+    setup: "Lean from your hips, arms hanging",
+    cues: { effort: "Pull to your ribs", hold: "Squeeze", return: "Lower slowly" },
+    hardest: "Upper back",
+    helping: "Biceps, core",
+    breathing: ["Out as you pull.", "In as you lower.", NEVER_HOLD],
+    form: ["Soft knees, back long.", "Elbows close to your sides.", "Stand up to rest if your back tires."],
+    everyday: "Pulling open a heavy door",
+    easier: { how: "Use empty hands, and pull only halfway.", setup: "Lean from your hips, empty hands" },
+  },
+  kickback: {
+    name: "Arm press back",
+    setup: "Lean from your hips, elbows by your ribs",
+    cues: { effort: "Straighten your arms", hold: "Squeeze", return: "Bend slowly" },
+    hardest: "Triceps",
+    helping: "Back, core",
+    breathing: ["Out as you straighten.", "In as you bend.", NEVER_HOLD],
+    form: ["Only your forearms move.", "Back long, soft knees.", "Stand up to rest if your back tires."],
+    everyday: "Pushing yourself up from an armchair",
+    easier: { how: "Use empty hands, and stop halfway.", setup: "Lean from your hips, empty hands" },
+  },
+  narrowPushUp: {
+    name: "Narrow push-up",
+    setup: "Hands close together on the counter edge, feet back",
+    cues: { effort: "Push away", hold: "Pause", return: "Lower your chest" },
+    hardest: "Triceps",
+    helping: "Chest, core",
+    breathing: ["In as you lower.", "Out as you push away.", NEVER_HOLD],
+    form: ["Hands under your shoulders.", "Elbows brush your ribs.", "One straight line, head to heels."],
+    everyday: "Pushing a full cart",
+    easier: { how: "Do it against a wall instead of the counter.", setup: "Hands on a wall, feet a step back" },
+  },
 };
 
 const PLAIN: Record<string, string> = {
@@ -102,19 +206,33 @@ const PLAIN: Record<string, string> = {
 export const inPlainWords = (muscles: string) =>
   muscles.split(", ").map((name) => (PLAIN[name.toLowerCase()] ? `${name} (${PLAIN[name.toLowerCase()]})` : name)).join(", ");
 
-/** The set-up for the two moves that use weight. */
+/** The set-up for the moves that use weight. */
 const HOLDING: Record<Equipment, Partial<Record<MoveId, string>>> = {
   bottles: {
     supportedRow: "Lean on the chair, hold the bottle",
     standAndPress: "Sit tall, bottles at your shoulders",
+    hipHinge: "Stand tall, bottles at your thighs",
+    curl: "Stand tall, bottles by your sides",
+    standingPress: "Stand tall, bottles at your shoulders",
+    twoArmRow: "Lean from your hips, bottles hanging",
+    kickback: "Lean from your hips, bottles by your ribs",
   },
   dumbbells: {
     supportedRow: "Lean on the chair, hold the dumbbell",
     standAndPress: "Sit tall, dumbbells at your shoulders",
+    hipHinge: "Stand tall, dumbbells at your thighs",
+    curl: "Stand tall, dumbbells by your sides",
+    standingPress: "Stand tall, dumbbells at your shoulders",
+    twoArmRow: "Lean from your hips, dumbbells hanging",
+    kickback: "Lean from your hips, dumbbells by your ribs",
   },
   backpack: {
     supportedRow: "Lean on the chair, hold the backpack",
     standAndPress: "Sit tall, backpack held at your chest",
+    hipHinge: "Stand tall, backpack at your thighs",
+    curl: "Stand tall, backpack held in front",
+    standingPress: "Stand tall, backpack held at your chest",
+    twoArmRow: "Lean from your hips, backpack hanging",
   },
   nothing: {
     supportedRow: "Lean on the chair, other arm hanging",

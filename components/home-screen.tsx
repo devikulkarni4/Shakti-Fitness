@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { followPlan, followPlanShort, standing, testPath, useJourney, workoutPath } from "../lib/journey";
-import { minutesOf, ROUTINE_IDS, ROUTINES } from "../lib/routines";
+import { minutesOf, ROUTINES } from "../lib/routines";
 import { nextWorkout, planIsOpen, PLAN_WEEKS, retestDue, weekAfter } from "../lib/plan";
-import { AREAS } from "../lib/strength-score";
 import { Figure } from "./figure";
 import { Habit } from "./habit";
-import { RoutineCards } from "./routine-cards";
+import { Icon } from "./icons";
+import { MoveList } from "./move-list";
 import { TabBar } from "./tab-bar";
 
 export function HomeScreen() {
@@ -37,8 +37,18 @@ export function HomeScreen() {
             <span className="open">Test again</span>
           </Link>
         )}
+        {score && !planIsOpen(journey) && (
+          <Link className="card planned" href="/plans">
+            <b>{weekNow > 1 ? `Weeks ${weekNow} to ${PLAN_WEEKS} are planned` : `Your ${PLAN_WEEKS} weeks are planned`}</b>
+            <span>Personalized from your score of {score.total}{sample && ", a sample"}.</span>
+            <span className="twelve-bars" aria-hidden="true">
+              {Array.from({ length: PLAN_WEEKS }, (_, i) => <i key={i} className={i + 1 < weekNow ? "past" : undefined} />)}
+            </span>
+            <span className="go"><Icon name="lock" /> Open with Plus</span>
+          </Link>
+        )}
         <div className="workout-card card">
-          <Figure move={score?.focus ? AREAS[score.focus].move : "chairStand"} position={score ? 1 : 0.6} />
+          <Figure move={next.sets[0].move} position={next.sets[0].move === "chairStand" ? 0.6 : 1} />
           <div>
             <p className="minor">{nextDay ? `Planned for ${nextDay}` : "Up next"}</p>
             <h2>{ROUTINES[next.routine].name}</h2>
@@ -48,14 +58,8 @@ export function HomeScreen() {
             <Link className="primary" href={workoutPath(journey)} onClick={followPlan}>Start</Link>
             <Link className="secondary filled" href={workoutPath(journey)} onClick={followPlanShort}>Short, {minutesOf(short.sets, short.pace)} min</Link>
           </div>
+          <MoveList sets={next.sets} gear={journey.gear} />
         </div>
-
-        {score && !planIsOpen(journey) && (
-          <Link className="row" href="/plans">
-            <span>{weekNow > 1 ? `Weeks ${weekNow} to ${PLAN_WEEKS} are planned` : `Your ${PLAN_WEEKS} weeks are planned`}</span>
-            <span className="minor">Open with Plus</span>
-          </Link>
-        )}
         {!due && (
           <Link className="row" href={score && !plus ? "/score" : testPath(journey)}>
             <span>
@@ -67,8 +71,6 @@ export function HomeScreen() {
             </span>
           </Link>
         )}
-        <h2>Workouts</h2>
-        <RoutineCards ids={ROUTINE_IDS} plus={plus} />
       </section>
     </main>
     <TabBar />

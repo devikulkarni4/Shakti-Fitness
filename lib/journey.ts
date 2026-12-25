@@ -19,7 +19,9 @@ export type Journey = {
   /** She said none of the health statements are true, or that she understands to ask her doctor first. The statements are not kept. */
   cleared: boolean;
   signedIn: boolean;
-  /** She turned Plus down and took week 1 free. */
+  /** She said no to logging in. She can look at the plans, and starting a workout asks again. */
+  guest: boolean;
+  /** She started week 1 of her plan free. */
   weekOne: boolean;
   /** Her own reps and breaks, with Plus. Null follows the plan. */
   tuned: Tuned | null;
@@ -57,7 +59,7 @@ export type Journey = {
 
 const KEY = "shakti";
 const START: Journey = {
-  activity: null, age: null, cleared: false, signedIn: false, weekOne: false, tuned: null, nextTime: {},
+  activity: null, age: null, cleared: false, signedIn: false, guest: false, weekOne: false, tuned: null, nextTime: {},
   routine: null, short: false, track: "music",
   gear: [], check: null, lastCheck: null, sample: false, plan: "free", plusUntil: null, canceled: false, workoutsDone: 0, doneOn: [], planDone: 0, nextDay: null, testedAfter: 0, speed: 1, sound: true,
 };

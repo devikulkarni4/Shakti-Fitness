@@ -12,7 +12,7 @@ const SCREENS = [
   ["/setup", "Setup"],
   ["/check", "Test"],
   ["/score", "Result"],
-  ["/signin", "Sign in"],
+  ["/signin", "Log in"],
   ["/plan", "Plans"],
   ["/plans", "Offer"],
   ["/workout", "Workout"],
@@ -60,7 +60,7 @@ export function ReviewerBar() {
       </button>
       <Link href="/" onClick={restartJourney}>Start over</Link>
       <p className="small">
-        Sign-in, payment and gifts are demos. The health questions, exercises and good levels are drafts that need a
+        Log-in, payment and gifts are demos. The health questions, exercises and good levels are drafts that need a
         physiotherapist&apos;s review before real use.
       </p>
     </nav>

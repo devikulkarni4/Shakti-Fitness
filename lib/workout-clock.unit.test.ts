@@ -71,7 +71,7 @@ describe("timing", () => {
   });
 
   test("a one-arm move gives her time to change arms halfway, and only once", () => {
-    const row: GuidedSet = { ...stand, move: "supportedRow", switchesArms: true };
+    const row: GuidedSet = { ...stand, move: "supportedRow", switchesSides: true };
     expect(at(10.5, [row])).toMatchObject({ phase: "ready", repsDone: 1 });
     expect(at(14.5, [row])).toMatchObject({ phase: "effort", repsDone: 1 });
     expect(at(20.5, [row]).phase).toBe("done");

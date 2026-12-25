@@ -47,7 +47,7 @@ function whyHers({ move, reps, easier }: GuidedSet, standard: GuidedSet[], chang
   if (easier) return "Easier version";
   if (changed.includes(move)) return "Changed by your answer today";
   const more = reps - standard.find((set) => set.move === move)!.reps;
-  return more === 0 ? null : `${Math.abs(more)} ${more > 0 ? "more" : "fewer"} than the standard workout`;
+  return more === 0 ? null : `${Math.abs(more)} ${more > 0 ? "more" : "fewer"} to suit you`;
 }
 
 /** After her free week, the exact workouts Plus would open next. */

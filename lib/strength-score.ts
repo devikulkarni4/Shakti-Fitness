@@ -16,14 +16,14 @@ type AreaInfo = {
   unit: [string, string];
   /** The same, for a small card. */
   short: string;
-  /** The move that gets extra reps when this is her focus. */
-  move: MoveId;
+  /** The moves that get extra reps when this is her focus. */
+  moves: MoveId[];
 };
 
 export const AREAS: Record<Area, AreaInfo> = {
-  legs: { name: "Legs", unit: ["chair stand", "chair stands"], short: "stands", move: "chairStand" },
-  push: { name: "Pushing", unit: ["wall push-up", "wall push-ups"], short: "push-ups", move: "counterPushUp" },
-  balance: { name: "Balance", unit: ["second", "seconds"], short: "seconds", move: "heelRaise" },
+  legs: { name: "Legs", unit: ["chair stand", "chair stands"], short: "stands", moves: ["chairStand", "counterSquat"] },
+  push: { name: "Pushing", unit: ["wall push-up", "wall push-ups"], short: "push-ups", moves: ["counterPushUp", "narrowPushUp", "standingPress"] },
+  balance: { name: "Balance", unit: ["second", "seconds"], short: "seconds", moves: ["heelRaise", "kneeLift"] },
 };
 const ORDER: Area[] = ["legs", "push", "balance"];
 
