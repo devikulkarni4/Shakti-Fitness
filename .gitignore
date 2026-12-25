@@ -1,6 +1,11 @@
 # Private notes: never commit
 private/
 
+# Working notes: stay on the laptop
+FIRST_PROMPT.md
+PROTOTYPE_PLAN.md
+EVIDENCE.md
+
 # Local tools and secrets
 .claude/
 .env*
