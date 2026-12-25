@@ -8,5 +8,6 @@ export const metadata: Metadata = { title: "Workouts and moves | Shakti" };
 /** Home links straight to one workout with ?show=kitchen. */
 export default async function Page({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const { show } = await searchParams;
-  return <MembersOnly><ExploreScreen show={ROUTINE_IDS.find((id) => id === show)} /></MembersOnly>;
+  const routine = ROUTINE_IDS.find((id) => id === show);
+  return <MembersOnly><ExploreScreen key={routine} show={routine} /></MembersOnly>;
 }

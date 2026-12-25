@@ -119,7 +119,7 @@ export function FinishedScreen({ session, plus, workoutsDone, hurt, sample, lock
           <Link className="primary" href="/home">Done for today</Link>
         ) : (
           <>
-            <Link className="primary" href="/plans">{workoutsDone >= WEEKLY_GOAL ? "Open weeks 2 to 12" : "See my 12 weeks"}</Link>
+            <Link className="primary" href="/plans">{locked && locked[0].week! > 1 ? `Open weeks ${locked[0].week} to 12` : "See my 12 weeks"}</Link>
             <Link className="secondary" href="/home">Done for today</Link>
           </>
         )}

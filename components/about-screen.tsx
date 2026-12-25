@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Equipment } from "../lib/equipment";
 import { AGES, womenAged } from "../lib/good-level";
 import { afterQuestions, updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import type { Activity } from "../lib/plan";
+import { GearList } from "./equipment-picker";
 import { Icon } from "./icons";
 import { Progress } from "./progress-bar";
 
-type Step = "activity" | "age" | "weights" | "home";
-type Answer = { name: string; note?: string; chosen: boolean; save: Partial<Journey>; next: Step | "done" };
-type Question = { reply?: string; ask: string; why: string; answers: Answer[] };
+type Step = "activity" | "age" | "gear";
+type Answer = { name: string; chosen: boolean; save: Partial<Journey>; next: Step };
+/** With no answers, the equipment list is shown. She can pick several there. */
+type Question = { reply?: string; ask: string; why: string; answers?: Answer[] };
 
-const STEPS: Step[] = ["activity", "age", "weights", "home"];
+const STEPS: Step[] = ["activity", "age", "gear"];
 
 const ACTIVITIES: { id: Activity; name: string; reply: string }[] = [
   { id: "rarely", name: "Rarely", reply: "That's a fine place to start. We'll go gently." },
@@ -23,20 +24,13 @@ const ACTIVITIES: { id: Activity; name: string; reply: string }[] = [
   { id: "often", name: "Most days", reply: "Lovely. Let's find out where you're strong." },
 ];
 
-const AT_HOME: { name: string; note: string; gear: Equipment[] }[] = [
-  { name: "Two water bottles", note: "A full 16 oz bottle is about 1 lb", gear: ["bottles"] },
-  { name: "A backpack", note: "Start with a book or two inside", gear: ["backpack"] },
-  { name: "Both", note: "We'll use what suits each move", gear: ["bottles", "backpack"] },
-  { name: "Neither right now", note: "Your own body is a good start", gear: ["nothing"] },
-];
-
 /** Each question answers what she just told us. */
-function questionFor(step: Step, { activity, age, gear }: Journey): Question {
+function questionFor(step: Step, { activity, age }: Journey): Question {
   switch (step) {
     case "activity":
       return {
-        ask: "How often are you active?",
-        why: "We'll set your pace, reps and breaks to match.",
+        ask: "How active are you?",
+        why: "It sets your pace, reps and breaks.",
         answers: ACTIVITIES.map(({ id, name }) => ({ name, chosen: activity === id, save: { activity: id }, next: "age" })),
       };
     case "age":
@@ -44,29 +38,18 @@ function questionFor(step: Step, { activity, age, gear }: Journey): Question {
         reply: ACTIVITIES.find(({ id }) => id === activity)?.reply,
         ask: "How old are you?",
         why: "So your result means something for you.",
-        answers: AGES.map(({ id, name }) => ({ name, chosen: age === id, save: { age: id }, next: "weights" })),
+        answers: AGES.map(({ id, name }) => ({ name, chosen: age === id, save: { age: id }, next: "gear" })),
       };
-    case "weights":
+    case "gear":
       return {
-        reply: age ? `Thanks. You'll see a good level for ${womenAged(age)}.` : undefined,
-        ask: "Do you have weights at home?",
-        why: "Your plan will use what you own.",
-        answers: [
-          { name: "Yes, dumbbells", chosen: gear.includes("dumbbells"), save: { gear: ["dumbbells"] }, next: "done" },
-          { name: "No, I don't", chosen: false, save: {}, next: "home" },
-        ],
-      };
-    case "home":
-      return {
-        reply: "No weights is no problem. Things around the house work well.",
-        ask: "Which of these do you have?",
-        why: "Pick what's easy to reach. You can change it later.",
-        answers: AT_HOME.map(({ gear, ...rest }) => ({ ...rest, chosen: false, save: { gear }, next: "done" })),
+        reply: age ? `We'll compare you with ${womenAged(age)}.` : undefined,
+        ask: "What can you lift with?",
+        why: "Tap all you have. None is fine too.",
       };
   }
 }
 
-/** One question at a time. A tap answers it and brings the next. */
+/** One question at a time. A tap answers it and brings the next, until the one with several answers. */
 export function AboutScreen() {
   const journey = useJourney();
   return journey ? <Questions journey={journey} /> : <main className="step" />;
@@ -75,7 +58,7 @@ export function AboutScreen() {
 function Questions({ journey }: { journey: Journey }) {
   const router = useRouter();
   // Coming back from the safety question, she lands on the one before it.
-  const [step, setStep] = useState<Step>(journey.age ? "weights" : "activity");
+  const [step, setStep] = useState<Step>(journey.age ? "gear" : "activity");
   const heading = useRef<HTMLHeadingElement>(null);
   const lastStep = useRef(step);
   useEffect(() => {
@@ -100,24 +83,32 @@ function Questions({ journey }: { journey: Journey }) {
         {reply && <p className="reply">{reply}</p>}
         <h1 ref={heading} tabIndex={-1}>{ask}</h1>
         <p className="soft">{why}</p>
-        <div className="options" role="group" aria-label={ask}>
-          {answers.map(({ name, note, chosen, save, next }) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={chosen}
-              onClick={() => {
-                updateJourney(save);
-                if (next !== "done") setStep(next);
-                else router.push(journey.cleared ? afterQuestions(journey) : "/health");
-              }}
-            >
-              <span><b>{name}</b>{note && <span className="minor">{note}</span>}</span>
-              <i aria-hidden="true" />
-            </button>
-          ))}
-        </div>
+        {answers ? (
+          <div className="options" role="group" aria-label={ask}>
+            {answers.map(({ name, chosen, save, next }) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={chosen}
+                onClick={() => {
+                  updateJourney(save);
+                  setStep(next);
+                }}
+              >
+                <span><b>{name}</b></span>
+                <i aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <GearList gear={journey.gear} />
+        )}
       </div>
+      {!answers && (
+        <button type="button" className="primary" onClick={() => router.push(journey.cleared ? afterQuestions(journey) : "/health")}>
+          {journey.gear.includes("nothing") ? "I have none of these" : "Use these"}
+        </button>
+      )}
     </main>
   );
 }

@@ -19,6 +19,8 @@ export type Journey = {
   /** She said none of the health statements are true, or that her doctor said yes. The statements are not kept. */
   cleared: boolean;
   signedIn: boolean;
+  /** She turned Plus down and took week 1 free. */
+  weekOne: boolean;
   /** Her own reps and breaks, with Plus. Null follows the plan. */
   tuned: Tuned | null;
   nextTime: NextTime;
@@ -40,6 +42,8 @@ export type Journey = {
   canceled: boolean;
   /** Guided workouts finished since she opened this tab. */
   workoutsDone: number;
+  /** The days she finished them, as dayKey writes them. */
+  doneOn: string[];
   /** The ones that were part of her plan. Free workouts after week 1 never use up weeks she has not opened. */
   planDone: number;
   /** The weekday she picked for her next workout. */
@@ -53,9 +57,9 @@ export type Journey = {
 
 const KEY = "shakti";
 const START: Journey = {
-  activity: null, age: null, cleared: false, signedIn: false, tuned: null, nextTime: {},
+  activity: null, age: null, cleared: false, signedIn: false, weekOne: false, tuned: null, nextTime: {},
   routine: null, short: false, track: "music",
-  gear: ["bottles"], check: null, lastCheck: null, sample: false, plan: "free", plusUntil: null, canceled: false, workoutsDone: 0, planDone: 0, nextDay: null, testedAfter: 0, speed: 1, sound: true,
+  gear: ["nothing"], check: null, lastCheck: null, sample: false, plan: "free", plusUntil: null, canceled: false, workoutsDone: 0, doneOn: [], planDone: 0, nextDay: null, testedAfter: 0, speed: 1, sound: true,
 };
 
 let saved: string | null = null;

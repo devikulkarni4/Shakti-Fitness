@@ -21,9 +21,9 @@ export function PlanScreen() {
     return (
       <>
         <main className="stopped">
-          <h1>Your plan starts with your test</h1>
+          <h1>Your plan starts with your score</h1>
           <p>Five minutes shows us where you need it most. Then we plan 12 weeks around it.</p>
-          <Link className="primary" href={testPath(journey)}>Test my strength</Link>
+          <Link className="primary" href={testPath(journey)}>Get my strength score</Link>
         </main>
         <TabBar />
       </>
@@ -53,7 +53,7 @@ export function PlanScreen() {
         {planIsOpen(journey) ? (
           <Link className="primary" href={workoutPath(journey)} onClick={followPlan}>Start my next workout</Link>
         ) : (
-          <Link className="primary" href="/plans">Open weeks 2 to {PLAN_WEEKS}</Link>
+          <Link className="primary" href="/plans">{journey.planDone > 0 ? `Open weeks 2 to ${PLAN_WEEKS}` : "Open my plan"}</Link>
         )}
         <Link className="secondary" href="/equipment">Change what I lift with</Link>
       </main>

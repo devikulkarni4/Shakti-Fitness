@@ -9,6 +9,7 @@ import type { RoutineId } from "../lib/routines";
 import type { GuidedSet, MoveId } from "../lib/workout-clock";
 import { Demo } from "./demo";
 import { Figure } from "./figure";
+import { RoutineCards } from "./routine-cards";
 import { TabBar } from "./tab-bar";
 
 const MOVES = Object.keys(MOVE_GUIDE) as MoveId[];
@@ -43,7 +44,7 @@ export function ExploreScreen({ show }: { show?: RoutineId }) {
           <h1 ref={heading} tabIndex={-1}>{routine ? routine.name : guide.name}</h1>
           {"routine" in chosen ? (
             <>
-              <p className="soft">{moves.length} moves, about {minutesOf(ROUTINES[chosen.routine].sets)} minutes</p>
+              <p className="soft">{ROUTINES[chosen.routine].what}</p>
               {locked ? (
                 <Link className="primary" href="/plans">Unlock with Plus</Link>
               ) : (
@@ -74,15 +75,7 @@ export function ExploreScreen({ show }: { show?: RoutineId }) {
           )}
           <div>
             <h2>Workouts</h2>
-            <div className="options">
-              {ROUTINE_IDS.map((id) => (
-                <button key={id} type="button" aria-pressed={"routine" in chosen && chosen.routine === id} onClick={() => choose({ routine: id })}>
-                  <span><b>{ROUTINES[id].name}</b> <span className="minor">{ROUTINES[id].what}</span></span>
-                  <i aria-hidden="true" />
-                  <span className="tag">{ROUTINES[id].free ? "Free" : "Plus"}</span>
-                </button>
-              ))}
-            </div>
+            <RoutineCards ids={ROUTINE_IDS} plus={plus} chosen={"routine" in chosen ? chosen.routine : undefined} />
           </div>
           <div>
             <h2>Moves</h2>

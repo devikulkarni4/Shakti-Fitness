@@ -17,9 +17,9 @@ const STATEMENTS = [
 ];
 
 function replyTo(gear: Equipment[]) {
-  if (gear.includes("nothing")) return "That's no problem. Your own body is enough to start.";
+  if (gear.includes("nothing")) return "No problem. Your body is enough to start.";
   if (gear.includes("dumbbells")) return "Good, we'll use your dumbbells.";
-  return "Perfect, that's all the weight you need to start.";
+  return "Perfect, that's enough to start.";
 }
 
 function SeeDoctor({ onBack, onAgreed }: { onBack: () => void; onAgreed: () => void }) {
@@ -69,9 +69,9 @@ export function HealthCheck() {
         <Link className="round-button" href="/about" aria-label="Back"><Icon name="back" /></Link>
         <Progress done={QUESTIONS} />
       </div>
-      <p className="reply">{replyTo(journey.gear)} One last question, then your strength test.</p>
+      <p className="reply">{replyTo(journey.gear)}</p>
       <h1 ref={heading} tabIndex={-1}>Is any of this true for you?</h1>
-      <p className="soft">It keeps you safe. Your answers aren&apos;t saved.</p>
+      <p className="soft">One last question. We don&apos;t save this.</p>
       <div className="options many" role="group" aria-label="True for me">
         {STATEMENTS.map((statement) => (
           <button
@@ -95,7 +95,7 @@ export function HealthCheck() {
           carryOn();
         }}
       >
-        {yes.length > 0 ? "Continue" : "None of these are true"}
+        {yes.length > 0 ? "See what to do" : "None are true. Get my result"}
       </button>
     </main>
   );

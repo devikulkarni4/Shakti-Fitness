@@ -29,6 +29,14 @@ const ORDER: Area[] = ["legs", "push", "balance"];
 
 export const counted = (area: Area, did: number) => `${did} ${AREAS[area].unit[did === 1 ? 0 : 1]}`;
 
+/** Her goal as one plain instruction. */
+export const goalOf = (area: Area, goal: number) =>
+  ({
+    legs: `${counted(area, goal)} in 30 seconds`,
+    push: `${counted(area, goal)} in a row`,
+    balance: `Stand on one leg for ${counted(area, goal)}`,
+  })[area];
+
 export const SAMPLE_CHECK: Check = { legs: 10, push: 8, balance: 24 };
 export const SAMPLE_AGE: Age = "60s";
 

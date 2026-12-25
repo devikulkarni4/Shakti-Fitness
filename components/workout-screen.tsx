@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { equipmentFor } from "../lib/equipment";
+import { dayKey } from "../lib/habit";
 import { guideFor, inPlainWords } from "../lib/move-guide";
 import { breakLine, chordBetween, lineBetween, TRACKS } from "../lib/coach";
 import type { Track } from "../lib/coach";
@@ -146,7 +147,7 @@ function Workout({ journey }: { journey: Journey }) {
     if (!done || counted.current || movesDone(session).length === 0) return;
     counted.current = true;
     const inPlan = nextWorkout(journey).week !== null;
-    updateJourney({ workoutsDone: workoutsDone + 1, planDone: journey.planDone + (inPlan ? 1 : 0), nextDay: null, nextTime: remember(journey.nextTime, session.nextTime) });
+    updateJourney({ workoutsDone: workoutsDone + 1, doneOn: [...journey.doneOn, dayKey(new Date())], planDone: journey.planDone + (inPlan ? 1 : 0), nextDay: null, nextTime: remember(journey.nextTime, session.nextTime) });
   }, [done, session, workoutsDone, journey]);
 
   // After a break or a stop, keyboard and screen reader users land on the new move.

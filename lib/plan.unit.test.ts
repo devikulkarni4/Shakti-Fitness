@@ -7,7 +7,7 @@ import { WORKOUT } from "./workout";
 const about = {
   activity: "sometimes", age: "60s", gear: ["bottles"], check: { legs: 8, push: 10, balance: 30 }, tuned: null,
 } as const;
-const her = { ...about, gear: [...about.gear], plan: "free", nextTime: {}, planDone: 0, routine: null, short: false } as const;
+const her = { ...about, gear: [...about.gear], plan: "free", weekOne: true, nextTime: {}, planDone: 0, routine: null, short: false } as const;
 const repsOf = (sets: GuidedSet[], move: string) => sets.find((set) => set.move === move)?.reps;
 const total = (sets: GuidedSet[]) => sets.reduce((sum, { reps }) => sum + reps, 0);
 
@@ -81,6 +81,12 @@ describe("her next workout", () => {
     expect(nextWorkout(her)).toMatchObject({ week: 1, routine: "standard" });
     expect(nextWorkout({ ...her, planDone: 1 })).toMatchObject({ week: 1, routine: "stairs" });
     expect(nextWorkout({ ...her, planDone: 2 })).toMatchObject({ week: null, routine: "standard", sets: WORKOUT });
+  });
+
+  test("until she takes the free week, she gets the standard workout and week 1 waits", () => {
+    const undecided = { ...her, weekOne: false };
+    expect(nextWorkout(undecided)).toMatchObject({ week: null, sets: WORKOUT });
+    expect(lockedWorkouts(undecided)).toMatchObject([{ week: 1, routine: "standard" }, { week: 1, routine: "stairs" }]);
   });
 
   test("after week 1, Plus would open both workouts of week 2", () => {

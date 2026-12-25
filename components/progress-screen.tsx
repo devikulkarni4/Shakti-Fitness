@@ -1,29 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { SAMPLE_WEEKS } from "../lib/habit";
-import { followPlan, useJourney, workoutPath } from "../lib/journey";
-import { blocksFor } from "../lib/plan";
+import { useState } from "react";
+import { sampleDays } from "../lib/habit";
+import { testPath, useJourney } from "../lib/journey";
 import { AREAS, SAMPLE_AGE, SAMPLE_CHECK, lastTotal, sampleWeekFour, scoreOf } from "../lib/strength-score";
 import type { Score } from "../lib/strength-score";
+import { Calendar } from "./habit";
+import { ScoreChart } from "./score-chart";
 import { ShareButton } from "./share-button";
 import { TabBar } from "./tab-bar";
 
-/** Each part now, over what it was in the test before. */
-function Parts({ now, before }: { now: Score; before: Score }) {
+/** Each part now, over what it was in the test before, if there was one. */
+function Parts({ now, before }: { now: Score; before: Score | null }) {
   return (
     <ul className="parts">
       {now.parts.map(({ area, did, good, score }) => {
-        const was = before.parts.find((part) => part.area === area);
+        const was = before?.parts.find((part) => part.area === area);
         return (
           <li key={area}>
             <h2>{AREAS[area].name}</h2>
             <p><b>{did}</b> <span className="minor">of {good}<span className="spoken"> {AREAS[area].short}</span></span></p>
             <i className="bar">
               <i className="gain" style={{ width: `${score}%` }} />
-              <i style={{ width: `${Math.min(score, was?.score ?? 0)}%` }} />
+              <i style={{ width: `${before ? Math.min(score, was?.score ?? 0) : score}%` }} />
             </i>
-            <p className="minor">{was ? `Was ${was.did}` : "First time"}</p>
+            {before && <p className="minor">{was ? `Was ${was.did}` : "First time"}</p>}
           </li>
         );
       })}
@@ -31,84 +33,77 @@ function Parts({ now, before }: { now: Score; before: Score }) {
   );
 }
 
-/** Her own two latest tests. */
-function OwnProgress({ now, before, workoutsDone }: { now: Score; before: Score; workoutsDone: number }) {
-  const last = lastTotal(now, before);
-  return (
-    <>
-      <section className="total">
-        <h1>Your progress</h1>
-        <p className="huge">{now.total}<b className="spoken"> out of 100</b></p>
-        <p>{last === null ? "Each part is compared below. " : `It was ${last} last time. `}<span className="soft">From your own tests.</span></p>
-      </section>
-      <section className="details">
-        <Parts now={now} before={before} />
-        <h2>{workoutsDone} {workoutsDone === 1 ? "workout" : "workouts"} so far</h2>
-        <Link className="primary" href="/home">Go to my next workout</Link>
-        <ShareButton
-          words={last !== null && now.total > last
-            ? `I went from ${last} to ${now.total} on my strength test with Shakti.`
-            : `I scored ${now.total} out of 100 on my strength test with Shakti.`}
-        />
-      </section>
-    </>
-  );
-}
+const CALENDAR_WEEKS = 4;
 
 export function ProgressScreen() {
   const journey = useJourney();
+  const [example, setExample] = useState(false);
+  const [today] = useState(() => new Date());
   if (!journey) return <main className="score" />;
 
-  const now = journey.check && journey.age && scoreOf(journey.check, journey.age);
-  const before = journey.lastCheck && journey.age && scoreOf(journey.lastCheck, journey.age);
-  if (now && before) {
-    return (
-      <>
-        <main className="score"><OwnProgress now={now} before={before} workoutsDone={journey.workoutsDone} /></main>
-        <TabBar />
-      </>
-    );
-  }
-
   const age = journey.age ?? SAMPLE_AGE;
-  const start = journey.check && scoreOf(journey.check, age) ? journey.check : SAMPLE_CHECK;
-  const first = scoreOf(start, age)!;
-  const latest = scoreOf(sampleWeekFour(start), age)!;
-  const next = blocksFor(journey.gear)[1];
-  const total = SAMPLE_WEEKS.reduce((a, b) => a + b);
+  const own = journey.check && journey.age && scoreOf(journey.check, journey.age);
+  // Before her first test there is nothing of hers to show, so she sees the example.
+  const sample = example || !own;
+  const start = own && journey.check ? journey.check : SAMPLE_CHECK;
+  const now = sample ? scoreOf(sampleWeekFour(start), age)! : own;
+  const before = sample ? scoreOf(start, age) : journey.lastCheck && scoreOf(journey.lastCheck, age);
+  const last = lastTotal(now, before);
+  const made = sample || journey.sample;
+
+  const tests: [string, number | null][] = sample
+    ? [["Start", before!.total], ["Week 4", now.total], ["Week 8", null], ["Week 12", null]]
+    : last === null
+      ? [["Now", now.total], ["Week 4", null], ["Week 8", null], ["Week 12", null]]
+      : [["Last test", last], ["Now", now.total], ["Next test", null]];
 
   return (
     <>
-    <main className="score">
-      <section className="total">
-        <div className="heading">
-          <h1>Week 4</h1>
-          <span className="tag">Sample</span>
-        </div>
-        <p className="huge">{latest.total}<b className="spoken"> out of 100</b></p>
-        <p>It was {first.total} in week 1. <span className="soft">An example, not a promise.</span></p>
-      </section>
+      <main className="score">
+        <section className="total">
+          <div className="heading">
+            <h1>{sample ? "Example: week 4" : "Your progress"}</h1>
+            {made && <span className="tag">Sample</span>}
+          </div>
+          <p className="huge">{now.total}<b className="spoken"> out of 100</b></p>
+          <p className="soft">
+            {sample ? "Made up, not a promise." : last === null ? "Your starting point." : `It was ${last} last time.`}
+          </p>
+        </section>
 
-      <section className="details">
-        <Parts now={latest} before={first} />
-        <div>
-          <h2>{total} workouts in four weeks</h2>
-          <ol className="weeks">
-            {SAMPLE_WEEKS.map((count, i) => (
-              <li key={i}><b>{count}</b> Week {i + 1}</li>
-            ))}
-          </ol>
-          <p className="minor">Week 2 had one. Nothing was lost.</p>
-        </div>
-        <p className="next card">
-          <span className="minor">Weeks {next.weeks.join(" to ")}, with Plus</span>
-          <b>{next.name}</b>
-        </p>
-        <Link className="primary" href={workoutPath(journey)} onClick={followPlan}>Start next workout</Link>
-        <ShareButton words={`I went from ${first.total} to ${latest.total} on my strength test in four weeks with Shakti. (Sample)`} />
-      </section>
-    </main>
-    <TabBar />
+        <section className="details">
+          <div className="card panel">
+            <h2>Strength score</h2>
+            <ScoreChart tests={tests} />
+          </div>
+          <div className="card panel">
+            <h2>By area</h2>
+            <Parts now={now} before={before} />
+          </div>
+          <div className="card panel">
+            <div className="heading">
+              <h2>Workout days</h2>
+              <span className="minor">Last {CALENDAR_WEEKS} weeks</span>
+            </div>
+            <Calendar days={sample ? sampleDays(today) : journey.doneOn} weeks={CALENDAR_WEEKS} />
+          </div>
+          {own ? (
+            <button type="button" className="secondary" aria-pressed={example} onClick={() => setExample(!example)}>
+              {example ? "Back to my progress" : "See an example of week 4"}
+            </button>
+          ) : (
+            <Link className="primary" href={testPath(journey)}>Get my strength score</Link>
+          )}
+          {!made && (
+            <ShareButton
+              words={last !== null && now.total > last
+                ? `I went from ${last} to ${now.total} on my strength test with Shakti.`
+                : `I scored ${now.total} out of 100 on my strength test with Shakti.`}
+            />
+          )}
+        </section>
+      </main>
+      <TabBar />
     </>
   );
 }

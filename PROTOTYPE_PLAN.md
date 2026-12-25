@@ -46,6 +46,16 @@ These are settled. They win over anything else in this folder, including the ass
 32. **When her free week ends,** the finish screen shows her exact next workout, week 2, with today's answers in it, how it differs from the free one, and the name of the one after. Not shown after "This hurts". The standard workout stays free, and the card says so. The reviewers' Finish page shows this moment with sample data.
 33. **The offer follows her progress.** After week 1 it starts at week 2 and marks week 1 as done. Free workouts after week 1 don't use up plan weeks, so Plus always opens at week 2. Her week also says how her version differs from the free workout, such as "10 chair stands, not 8".
 
+**Changed Dec 24, evening. These replace 3, 21, 22, 31 and 32 wherever they differ:**
+
+34. **The offer has no free days.** $24.99 for 12 weeks or $14.99 a month, paid today, with an email reminder two days before each renewal. The money model in section 5 follows this.
+35. **Week 1 is free only after "No thanks"** on the first offer. No card, and nothing renews. The standard workout stays free for everyone and is listed on the offer.
+36. **Sell the result, not the test.** Buttons say "Get my strength score", and "Your result is free".
+37. **Fewer taps.** One equipment question with several answers. Her number goes straight to the next part. The safety question keeps its own button.
+38. **Demo sign-in and payment show every step:** email, code, what she gets, a made-up card, a receipt and her first workout. The fields can't be typed in.
+39. **Profile is the fifth tab:** her answers, equipment, plan, canceling, gifts and sign out.
+40. **Progress starts with her own score.** The made-up week 4 is one tap away and labeled.
+
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
 **Settled Dec 24:** the gift stays $24.99. The hardest decision for the Loom is choosing one idea out of 70. The newer app version waits for Devi's yes before it goes on the live site.
@@ -149,7 +159,7 @@ Changing pace mid-rep keeps her place in the movement.
 
 ## 5. The money
 
-**$24.99 every 12 weeks with 7 days free, or $14.99 a month.** Mentioned on Welcome, explained on the paywall. Popular paid apps list $12.99 to $24.99 a month (see EVIDENCE.md).
+**$24.99 every 12 weeks, or $14.99 a month, paid today. Week 1 is free after "No thanks".** Mentioned on Welcome, explained on the paywall. Popular paid apps list $12.99 to $24.99 a month (see EVIDENCE.md).
 
 | | Free | Shakti Plus |
 |---|---|---|
@@ -160,23 +170,34 @@ Changing pace mid-rep keeps her place in the movement.
 | Repeat the strength check | Every 4 weeks | Any time |
 | Kitchen, stairs and back workouts | Preview of every step | Yes |
 
-**Say plainly on the paywall:** it renews, the price it renews at, a reminder two days before the trial ends, and how to cancel. The payment step is a labeled demo.
+**Say plainly on the paywall:** it renews, the price it renews at, a reminder two days before each renewal, and how to cancel. The payment step is a labeled demo.
 
-**Model for 10,000 visits. Every rate is a guess.** It assumes 70% pick 12 weeks and 30% monthly. Renewals are counted for one year: 12-week plans at 45%, 65%, then 75%; monthly at 57%, 71%, 78%, then 80%.
+**Model for 10,000 visits. Every rate is a guess.** Redone Dec 24 for the offer with no trial. It assumes 70% pick 12 weeks and 30% monthly. Renewals are counted for one year: 12-week plans at 45%, 65%, then 75%; monthly at 57%, 71%, 78%, then 80%.
 
 | Step | Low | Base | High |
 |---|---|---|---|
 | Visit → start | 25% | 40% | 50% |
 | Start → score | 50% | 60% | 70% |
 | Score → sees the price | 70% | 80% | 85% |
-| Sees it → pays, after any trial | 2% | 5% | 8% |
-| **Payers** | about 17 | 96 | 238 |
-| **First payments** | $359 | $1,967 | $4,877 |
-| **First-year revenue** | $826 | $4,532 | $11,236 |
-| **After card fees** | $789 | $4,329 | $10,732 |
-| **Worth of one visit, after fees** | $0.08 | $0.43 | $1.07 |
+| Sees it → pays that day | 1% | 3% | 5% |
+| Says no → takes week 1 free | 20% | 30% | 40% |
+| Takes it → finishes both workouts | 25% | 35% | 45% |
+| Finishes → pays for week 2 on | 5% | 10% | 15% |
+| **Payers** | about 11 | 77 | 225 |
+| **Paid that day / after the free week** | 9 / 2 | 58 / 20 | 149 / 76 |
+| **Sees it → pays, in all** | 1.2% | 4.0% | 7.6% |
+| **First payments** | $240 | $1,697 | $4,949 |
+| **First-year revenue** | $570 | $4,029 | $11,753 |
+| **After card fees** | $545 | $3,855 | $11,244 |
+| **Worth of one visit, after fees** | $0.05 | $0.39 | $1.12 |
 
-At the base case, 100 payers need about 10,400 visits. A payer brings about $20 at the first payment and $45 in the first year, after card fees of 2.9% + $0.30.
+At the base case, 100 payers need about 13,000 visits. A payer brings about $21 at the first payment and $50 in the first year, after card fees of 2.9% + $0.30.
+
+**A check:** at the base case 1.9% of people who start end up paying. The benchmark for free-to-start apps is 2.1% of downloads (search summary, see EVIDENCE.md). A start is not the same as a download, so this is only a rough match.
+
+**Watch first:** the share who pay that day. At 1% instead of 3%, with the rest at base, payers fall from 77 to about 39.
+
+**What the last version got wrong:** it still used $9.99 for monthly after the price rose to $14.99.
 
 ---
 

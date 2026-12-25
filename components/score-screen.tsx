@@ -5,9 +5,10 @@ import { useState } from "react";
 import { SOURCES, womenAged } from "../lib/good-level";
 import { standing, testPath, useJourney } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
-import { AREAS, counted, lastTotal, scoreOf } from "../lib/strength-score";
+import { AREAS, goalOf, lastTotal, scoreOf } from "../lib/strength-score";
 import type { Area } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
+import { TabBar } from "./tab-bar";
 
 const REVEAL_SECONDS = 1.4;
 
@@ -24,8 +25,8 @@ export function ScoreScreen() {
     return (
       <main className="stopped">
         <h1>No result yet</h1>
-        <p>The strength test takes about five minutes. You can skip any part.</p>
-        <Link className="primary" href={testPath(journey)}>Test my strength</Link>
+        <p>It&apos;s free and takes about five minutes. You can skip any part.</p>
+        <Link className="primary" href={testPath(journey)}>Get my strength score</Link>
       </main>
     );
   }
@@ -42,6 +43,7 @@ export function ScoreScreen() {
   };
 
   return (
+    <>
     <main className="score">
       <section className="total">
         <div className="heading">
@@ -69,7 +71,7 @@ export function ScoreScreen() {
         </ul>
         <p className="next card">
           <span className="minor">{journey.workoutsDone === 0 ? "Week 1 goal" : "Next goal"}</span>
-          <b>{score.focus && score.weekOneGoal ? counted(score.focus, score.weekOneGoal) : "Two workouts a week"}</b>
+          <b>{score.focus && score.weekOneGoal ? goalOf(score.focus, score.weekOneGoal) : "Two workouts a week"}</b>
         </p>
         <Link className="primary" href={journey.plan === "free" ? "/plans" : "/plan"}>See my 12-week plan</Link>
         {!recheckUsed && <Link className="quiet minor" href="/check">Do the test again</Link>}
@@ -84,5 +86,7 @@ export function ScoreScreen() {
         </details>
       </section>
     </main>
+    {journey.signedIn && <TabBar />}
+    </>
   );
 }

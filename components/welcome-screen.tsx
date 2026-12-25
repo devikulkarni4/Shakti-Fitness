@@ -21,9 +21,9 @@ export function WelcomeScreen() {
       <Demo shown={SHOWN} />
       <div className="promise">
         <h1>Know your strength. Then build it.</h1>
-        <p className="soft">A five-minute test for women in midlife and beyond, then 12 weeks planned around your result.</p>
-        <Link className="primary" href="/about">Test my strength</Link>
-        <p className="minor">Your test and week 1 are free. Plus is $24.99 every 12 weeks.</p>
+        <p className="soft">For women in midlife and beyond. See how strong you are for your age, and what to work on first.</p>
+        <Link className="primary" href="/about">Get my strength score</Link>
+        <p className="minor">Your result is free. Plus is $24.99 every 12 weeks.</p>
       </div>
     </main>
   );

@@ -53,7 +53,7 @@ const PARTS: Part[] = [
     area: "balance",
     title: "Stand on one leg",
     shown: { pose: "oneLegStand" },
-    how: ["Stand at the counter, phone on top.", "Lift one foot, hands just above the counter.", "Foot down or hand down? Tap to stop."],
+    how: ["Stand at the counter, phone on top.", "Lift a foot, hands above the counter.", "Foot down or hand down? Tap to stop."],
     seconds: { from: "zero", length: 30 },
     doing: { cue: "Lift one foot", hint: "Look at one spot ahead", stop: "Foot down" },
     question: "How many seconds did you stand?",
@@ -64,6 +64,12 @@ const READY = 4;
 const MOST: Record<Area, number> = { legs: 60, push: 60, balance: 30 };
 
 type Stage = "intro" | "doing" | "answer" | "result" | "hurts";
+
+/** Her last number, said back to her while the next part is already on screen. */
+function Reply({ area, did, age }: { area: Area; did: number; age: Age }) {
+  const good = GOOD[age][area];
+  return <p className="reply">{counted(area, did)}. {did >= good ? "That's a good level." : `A good level is ${good}.`}</p>;
+}
 
 /** Her number beside the good level for her age group. */
 function Compared({ area, did, age }: { area: Area; did: number; age: Age }) {
@@ -128,6 +134,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
   const [check, setCheck] = useState<Check>({ legs: null, push: null, balance: null });
 
   const part = PARTS[index];
+  const before = PARTS[index - 1];
   const { seconds, doing } = part;
   const timing = stage === "doing" && Boolean(seconds);
   const gettingReady = timing && elapsed < READY;
@@ -137,12 +144,12 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
 
   useScreenAwake(stage === "doing");
   useFrames(timing, (passed) => {
-    const before = time.current;
-    const next = before + passed;
+    const last = time.current;
+    const next = last + passed;
     time.current = next;
     setElapsed(next);
-    if (next < READY && Math.floor(next) > Math.floor(before)) play("count");
-    if (before < READY && next >= READY) play("effort");
+    if (next < READY && Math.floor(next) > Math.floor(last)) play("count");
+    if (last < READY && next >= READY) play("effort");
     if (seconds && next >= READY + seconds.length) {
       play("finish");
       stopTimer(seconds.length);
@@ -192,10 +199,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
   }
 
   function answer(count: number) {
-    const latest = { ...check, [part.area]: count };
-    setCheck(latest);
-    if (part.area === "push") goOn(latest);
-    else setStage("result");
+    goOn({ ...check, [part.area]: count });
   }
 
   const skip = () => goOn({ ...check, [part.area]: null });
@@ -265,16 +269,15 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
 
   if (stage === "result") {
     const did = check[part.area] ?? 0;
-    const legs = part.area === "legs";
     return (
       <main className="step doing">
         <div className="middle">
-          <h1 ref={heading} tabIndex={-1}>{legs ? "Your legs" : "Your balance"}</h1>
+          <h1 ref={heading} tabIndex={-1}>Your balance</h1>
           <p className="huge">{did}<span>{AREAS[part.area].unit[did === 1 ? 0 : 1]}</span></p>
           {age && <Compared area={part.area} did={did} age={age} />}
         </div>
         <button type="button" className="primary" onClick={() => goOn(check)}>
-          {legs ? "Next: wall push-ups" : "See my score"}
+          Give me my result
         </button>
         <button type="button" className="secondary" onClick={() => setStage("intro")}>Try again</button>
       </main>
@@ -298,6 +301,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
       </div>
       <div>
         <p className="spoken">Part {index + 1} of {PARTS.length}</p>
+        {before && age && check[before.area] !== null && <Reply area={before.area} did={check[before.area]!} age={age} />}
         <h1 ref={heading} tabIndex={-1}>{part.title}</h1>
       </div>
       <Demo key={part.area} shown={[part.shown]} />

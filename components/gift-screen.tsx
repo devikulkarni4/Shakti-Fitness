@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PLANS } from "../lib/plans";
 import { Choices } from "./choices";
@@ -14,6 +15,7 @@ const FOR = {
 type For = keyof typeof FOR;
 
 export function GiftScreen() {
+  const router = useRouter();
   const [who, setWho] = useState<For>("loved");
   const [sent, setSent] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -32,7 +34,7 @@ export function GiftScreen() {
 
   return (
     <main className="step">
-      <Link className="round-button" href="/plans" aria-label="Back"><Icon name="back" /></Link>
+      <button type="button" className="round-button" aria-label="Back" onClick={() => router.back()}><Icon name="back" /></button>
       <h1>Give 12 weeks of strength</h1>
       <Choices
         question="Who is it for?"

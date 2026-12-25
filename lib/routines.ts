@@ -15,7 +15,7 @@ export const ROUTINES: Record<RoutineId, Routine> = {
   standard: { name: "Standard strength", what: "The whole body, five moves", free: true, sets: WORKOUT },
   kitchen: {
     name: "Kitchen strength",
-    what: "Lift and carry with bottles or a backpack",
+    what: "Lift and carry with what you have",
     sets: twoRounds([
       { move: "supportedRow", reps: 12, startsWith: "effort", switchesArms: true },
       { move: "standAndPress", reps: 8, startsWith: "effort" },

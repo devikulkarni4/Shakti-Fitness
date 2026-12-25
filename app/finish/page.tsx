@@ -13,6 +13,6 @@ const NEXT_TIME = { heelRaise: { change: -2, easier: false } };
 /** The end of her free week, for reviewers, without doing two workouts. */
 export default function FinishPage() {
   const { sets, pace } = plannedWorkout(ABOUT, 1, 2);
-  const locked = lockedWorkouts({ ...ABOUT, plan: "free", nextTime: NEXT_TIME, planDone: 2, routine: null, short: false });
+  const locked = lockedWorkouts({ ...ABOUT, plan: "free", weekOne: true, nextTime: NEXT_TIME, planDone: 2, routine: null, short: false });
   return <FinishedScreen session={{ ...newSession(sets, pace), nextTime: NEXT_TIME }} plus={false} workoutsDone={2} hurt={false} locked={locked} sample />;
 }

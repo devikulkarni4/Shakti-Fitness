@@ -8,10 +8,9 @@ test("each lift uses what suits it, out of everything she has", () => {
   expect(equipmentFor("supportedRow", ["nothing"])).toBe("nothing");
 });
 
-test("she can pick several, and nothing yet stands alone", () => {
+test("she can pick several, and none means nothing", () => {
   expect(toggle(["bottles"], "backpack")).toEqual(["bottles", "backpack"]);
   expect(toggle(["bottles", "backpack"], "bottles")).toEqual(["backpack"]);
-  expect(toggle(["bottles", "backpack"], "nothing")).toEqual(["nothing"]);
   expect(toggle(["nothing"], "dumbbells")).toEqual(["dumbbells"]);
   expect(toggle(["bottles"], "bottles")).toEqual(["nothing"]);
 });

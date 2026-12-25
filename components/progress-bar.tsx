@@ -1,5 +1,5 @@
-/** Activity, age, weights, what's at home, and safety. */
-export const QUESTIONS = 5;
+/** Activity, age, equipment and safety. */
+export const QUESTIONS = 4;
 
 export function Progress({ done }: { done: number }) {
   return (

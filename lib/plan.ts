@@ -1,5 +1,5 @@
 // Turns what she has told us into twelve weeks of workouts, two a week. Week 1
-// is free. With Plus the rest opens, and goes on after week 12, and her answers after each session change
+// is free if she turns Plus down. With Plus it all opens, and goes on after week 12, and her answers after each session change
 // the reps. Every change is small and stays between the same limits.
 // A draft that needs a physiotherapist's review before real use.
 
@@ -26,7 +26,7 @@ export type About = {
   check: Check | null;
   tuned: Tuned | null;
 };
-type Known = About & { plan: Plan; nextTime: NextTime; /** Workouts of her plan she has done. */ planDone: number; routine: RoutineId | null; short: boolean };
+type Known = About & { plan: Plan; weekOne: boolean; nextTime: NextTime; /** Workouts of her plan she has done. */ planDone: number; routine: RoutineId | null; short: boolean };
 
 export const PLAN_WEEKS = 12;
 const BLOCK_WEEKS = 4;
@@ -35,6 +35,9 @@ const STEP_REPS = 2;
 
 /** She tests again at the end of every four weeks. */
 export const isRetestWeek = (week: number) => week % BLOCK_WEEKS === 0;
+/** Halfway through each part, every move below the limit gets more reps. */
+const inSecondHalf = (week: number) => (week - 1) % BLOCK_WEEKS >= BLOCK_WEEKS / 2;
+export const repsGoUp = (week: number) => inSecondHalf(week) && !inSecondHalf(week - 1);
 export const RETESTS = PLAN_WEEKS / BLOCK_WEEKS;
 
 export const focusOf = (check: Check | null, age: Age | null) => (check && age ? (scoreOf(check, age)?.focus ?? null) : null);
@@ -45,7 +48,7 @@ type Block = { weeks: [number, number]; name: string; what: string; pace?: Pace;
 export function blocksFor(gear: readonly Equipment[]): Block[] {
   const last = gear.includes("nothing")
     ? { name: "Go for longer", what: "Slow reps, and more of them", pace: "slow" as const, extra: STEP_REPS }
-    : { name: "Add a little weight", what: "One step heavier than you started", extra: 0 };
+    : { name: "Add some weight", what: "One step heavier than you started", extra: 0 };
   return [
     { weeks: [1, 4], name: "Find your rhythm", what: "Learn the moves, then add reps", extra: 0 },
     { weeks: [5, 8], name: "Slow it down", what: "The same moves, more control", pace: "slow", extra: 0 },
@@ -92,8 +95,7 @@ export function plannedWorkout(about: About, week: number, workout: number): Pla
   const focus = focusOf(check, age);
   const block = blockOf(week, gear);
   const { reps, rest } = tuned ?? startingAt(activity, week);
-  const secondHalf = (week - 1) % BLOCK_WEEKS >= BLOCK_WEEKS / 2;
-  const more = reps + block.extra + (secondHalf ? STEP_REPS : 0);
+  const more = reps + block.extra + (inSecondHalf(week) ? STEP_REPS : 0);
   const strong = strongMoves(check, age);
   const routine = routineOf(week, workout, focus);
   const sets = ROUTINES[routine].sets.map((set) => ({
@@ -104,9 +106,9 @@ export function plannedWorkout(about: About, week: number, workout: number): Pla
   return { week, workout, routine, sets, pace: block.pace ?? (activity === "rarely" && week <= BLOCK_WEEKS ? "slow" : "steady") };
 }
 
-/** Week 1 is free. After it, she needs Plus to go on with the plan. */
-export const planIsOpen = ({ plan, planDone }: { plan: Plan; planDone: number }) =>
-  plan !== "free" || planDone < WEEKLY_GOAL;
+/** Without Plus, only week 1 can be open, and only once she has taken it. */
+export const planIsOpen = ({ plan, weekOne, planDone }: { plan: Plan; weekOne: boolean; planDone: number }) =>
+  plan !== "free" || (weekOne && planDone < WEEKLY_GOAL);
 
 /** The week she is in, from the workouts of her plan she has done. */
 export const weekAfter = (planDone: number) => Math.floor(planDone / WEEKLY_GOAL) + 1;
@@ -145,7 +147,7 @@ export function nextWorkout(known: Known): NextWorkout {
   return { ...base, sets };
 }
 
-/** The next two workouts Plus would open once her free week is done. */
+/** The next two workouts Plus would open. */
 export function lockedWorkouts(known: Known): [NextWorkout, NextWorkout] | undefined {
   if (planIsOpen(known)) return undefined;
   const withPlus = (planDone: number) => nextWorkout({ ...known, plan: "twelveWeeks", routine: null, short: false, planDone });

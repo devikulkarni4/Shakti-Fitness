@@ -19,10 +19,11 @@ const SCREENS = [
   ["/home", "Home"],
   ["/explore", "Explore"],
   ["/progress", "Progress"],
+  ["/profile", "Profile"],
   ["/gift", "Gift"],
 ] as const;
 /** Reviewers skip the demo sign-in, and see a sample result where one is needed. */
-const MEMBERS: string[] = ["/plan", "/workout", "/home", "/explore", "/progress"];
+const MEMBERS: string[] = ["/plan", "/workout", "/home", "/explore", "/progress", "/profile"];
 const RESULTS: string[] = ["/score", "/plans", "/plan", "/workout", "/finish"];
 
 /** Tools for 8x's reviewers. Not part of the product. */
@@ -43,10 +44,10 @@ export function ReviewerBar() {
           onClick={() => {
             if (!journey) return;
             // Finish is the end of the free week, so the offer after it starts at week 2.
-            if (href === "/finish" && journey.planDone === 0) updateJourney({ planDone: 2 });
+            if (href === "/finish" && journey.planDone === 0) updateJourney({ planDone: 2, weekOne: true });
             if (MEMBERS.includes(href)) updateJourney({ signedIn: true });
             if (RESULTS.includes(href) && !standing(journey).score) {
-              updateJourney({ check: SAMPLE_CHECK, lastCheck: null, age: SAMPLE_AGE, cleared: true, sample: true });
+              updateJourney({ check: SAMPLE_CHECK, lastCheck: null, age: SAMPLE_AGE, cleared: true, sample: true, gear: ["bottles"] });
             }
           }}
         >

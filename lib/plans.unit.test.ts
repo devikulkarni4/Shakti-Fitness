@@ -2,26 +2,16 @@ import { describe, expect, test } from "vitest";
 import { freeLimits, paymentDates } from "./plans";
 
 describe("payment dates", () => {
-  test("12 weeks: nothing today, a reminder two days before the first payment", () => {
-    expect(paymentDates("twelveWeeks", new Date(2026, 11, 26, 23, 50))).toEqual({
-      dueToday: "$0.00",
-      reminder: "December 31",
-      firstPayment: "January 2",
-      openUntil: "January 2",
-    });
+  test("12 weeks renews 84 days later, with a reminder two days before", () => {
+    expect(paymentDates("twelveWeeks", new Date(2026, 11, 26, 23, 50))).toEqual({ renews: "March 20", reminder: "March 18" });
   });
 
-  test("monthly has no trial, so she pays today", () => {
-    expect(paymentDates("monthly", new Date(2026, 11, 26))).toEqual({
-      dueToday: "$14.99",
-      reminder: null,
-      firstPayment: null,
-      openUntil: "January 26",
-    });
+  test("monthly renews on the same day next month", () => {
+    expect(paymentDates("monthly", new Date(2026, 11, 26))).toEqual({ renews: "January 26", reminder: "January 24" });
   });
 
   test("a month from January 31 is the last day of February", () => {
-    expect(paymentDates("monthly", new Date(2027, 0, 31)).openUntil).toBe("February 28");
+    expect(paymentDates("monthly", new Date(2027, 0, 31)).renews).toBe("February 28");
   });
 });
 
