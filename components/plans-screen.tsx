@@ -12,6 +12,7 @@ import { minutesOf, ROUTINE_IDS, ROUTINES } from "../lib/routines";
 import { AREAS } from "../lib/strength-score";
 import type { Score } from "../lib/strength-score";
 import { Icon } from "./icons";
+import { SignInScreen } from "./sign-in-screen";
 import { WORKOUTS_IN_PLAN } from "./plan-cards";
 import { TwelveWeeks } from "./twelve-weeks";
 
@@ -66,7 +67,7 @@ const dollars = (price: string) => Number(price.slice(1));
 type Stage = "compare" | "weekOne" | "pay" | "paying" | "paid";
 
 /** The free week, offered once more when she turns Plus down. */
-function WeekOne({ journey, onBack }: { journey: Journey; onBack: () => void }) {
+function WeekOne({ journey, home, onBack }: { journey: Journey; home: string; onBack: () => void }) {
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -88,7 +89,7 @@ function WeekOne({ journey, onBack }: { journey: Journey; onBack: () => void }) 
         updateJourney({ weekOne: true, routine: null, short: false });
         router.push(workoutPath(journey));
       }}>Start my free week</button>
-      <Link className="secondary" href="/home">Not now</Link>
+      <Link className="secondary" href={home}>Not now</Link>
     </main>
   );
 }
@@ -140,7 +141,10 @@ export function PlansScreen() {
   const twelveWeeksOfMonthly = (dollars(PLANS.monthly.price) * 12 * PLAN_WEEKS * 7) / 365;
   const saving = Math.round((1 - dollars(PLANS.twelveWeeks.price) / twelveWeeksOfMonthly) * 100);
 
-  if (stage === "weekOne") return <WeekOne journey={journey} onBack={() => setStage("compare")} />;
+  // Before she logs in, leaving the offer takes her back to her result, not to a log-in page.
+  const home = journey.signedIn ? "/home" : "/score";
+
+  if (stage === "weekOne") return <WeekOne journey={journey} home={home} onBack={() => setStage("compare")} />;
 
   if (stage === "paid") {
     const next = nextWorkout({ ...journey, routine: null, short: false });
@@ -168,6 +172,8 @@ export function PlansScreen() {
   }
 
   if (stage === "pay" || stage === "paying") {
+    // Anyone can read the offer. Buying it needs a login, and she comes straight back here.
+    if (!journey.signedIn) return <SignInScreen />;
     const paying = stage === "paying";
     return (
       <main className="step">
@@ -199,7 +205,7 @@ export function PlansScreen() {
 
   return (
     <main className="step plans">
-      <Link className="round-button" href="/plan" aria-label="Back"><Icon name="back" /></Link>
+      <Link className="round-button" href={journey.signedIn || journey.guest ? "/plan" : "/score"} aria-label="Back"><Icon name="back" /></Link>
       <div className="heading">
         <h1 ref={heading} tabIndex={-1}>{week === 1 ? "Your plan is ready" : `Week ${week} is ready`}</h1>
         {journey.sample && <span className="tag">Sample</span>}
@@ -252,7 +258,7 @@ export function PlansScreen() {
         {week === 1 && !journey.weekOne ? (
           <button type="button" className="secondary" onClick={() => setStage("weekOne")}>No thanks</button>
         ) : (
-          <Link className="secondary" href="/home">No thanks</Link>
+          <Link className="secondary" href={home}>No thanks</Link>
         )}
       </div>
     </main>

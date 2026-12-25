@@ -86,6 +86,7 @@ These are settled. They win over anything else in this folder, including the ass
 59. **The free plan gets its reps from her test:** two more for her weakest part, and fewer if she is rarely active. This replaces "the same for everyone" in 10 and 17. It stays there. Only Plus changes reps after each session and adds more over the weeks.
 60. **Plus has different exercises.** Nine new moves, and none of the free plan's five: counter squat, back leg lift, knee lift, hip hinge, arm curl, standing press, two-arm row, arm press back and narrow push-up. The first workout of each week is now "Full-body strength". All are drafts for a physiotherapist to review.
 61. **Week 1 is free to start from the offer,** not only after "No thanks". This replaces 35. The model in section 5 still counts the free week only after a no, so its rates need another look.
+62. **On the result page, Plus is one card,** with no lock. "Plus" and "Free" are pills at the top left of their cards, and the standard plan no longer carries a "Customized for you" tag. Its workouts fade out after two and a half, and tapping it opens the Plus offer. The free standard plan sits right under it, to show she can carry on for free. This changes 52 and 54 for that page only. The offer no longer asks her to log in first. She logs in when she taps "Get my plan".
 
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 

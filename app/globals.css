@@ -1383,6 +1383,46 @@ h1:focus {
   min-height: 0;
 }
 
+/* Plus as one card on the result page. The workouts fade out after two and a half. */
+.plus-card {
+  display: block;
+  padding: 18px 20px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.plus-card .fading {
+  display: block;
+  height: 160px;
+  margin-top: 8px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+.plus-card .routine {
+  grid-template-columns: 56px 1fr;
+  height: 64px;
+  padding: 0;
+}
+
+.plus-card .picture,
+.plus-card .figure {
+  height: 56px;
+}
+
+.plus-card .pill {
+  background: var(--plum);
+  color: #fff;
+}
+
+.plus-card .see {
+  display: block;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--plum);
+  text-align: center;
+}
+
 .routine.large {
   grid-template-columns: 112px 1fr auto;
   padding: 20px;
@@ -1438,7 +1478,7 @@ h1:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-bottom: 6px;
 }
 
 .pill {

@@ -13,8 +13,8 @@ import { DownloadResult } from "./download-result";
 import { LevelTag, ScoreGauge } from "./score-gauge";
 import { TabBar } from "./tab-bar";
 import { Goals } from "./goals";
-import { InstructorAddOn, PersonalPlanCard, StandardPlan } from "./plan-cards";
-import { RoutineCards } from "./routine-cards";
+import { InstructorAddOn, StandardPlan } from "./plan-cards";
+import { PlusCard } from "./routine-cards";
 
 const REVEAL_SECONDS = 1.4;
 
@@ -80,9 +80,8 @@ export function ScoreScreen() {
         {journey.plan === "free" && (
           <>
             <h2>To get there, we recommend</h2>
+            <PlusCard ids={plusRoutines(score.focus)} />
             <StandardPlan journey={journey} />
-            <PersonalPlanCard />
-            <RoutineCards ids={plusRoutines(score.focus)} plus={false} />
             <InstructorAddOn />
           </>
         )}
