@@ -9,6 +9,7 @@ import { allowSound, playTone } from "../lib/sound";
 import type { Tone } from "../lib/sound";
 import { AREAS, counted } from "../lib/strength-score";
 import type { Area, Check } from "../lib/strength-score";
+import { useShow } from "../lib/on-screen";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { Demo } from "./demo";
@@ -214,6 +215,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
   const play = (tone: Tone) => sound && playTone(tone);
 
   useScreenAwake(stage === "doing");
+  useShow("timer", timing);
   useFrames(timing, (passed) => {
     const last = time.current;
     const next = last + passed;

@@ -53,7 +53,7 @@ export type Journey = {
   /** How much of her plan she had done when she last took the test. */
   testedAfter: number;
   sound: boolean;
-  /** Reviewers can run the workout four times faster. */
+  /** Reviewers can run the workout, the test and the demos four times faster. */
   speed: 1 | 4;
 };
 
@@ -87,7 +87,8 @@ export function updateJourney(change: Partial<Journey>) {
   listeners.forEach((listener) => listener());
 }
 
-export const restartJourney = () => updateJourney(START);
+/** Forgets everything but the speed, which is the reviewer's choice and not hers. */
+export const restartJourney = () => updateJourney({ ...START, speed: JSON.parse(read()).speed ?? START.speed });
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
