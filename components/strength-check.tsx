@@ -3,19 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { GOOD, womenAged } from "../lib/good-level";
-import type { Age } from "../lib/good-level";
 import { standing, updateJourney, useJourney, workoutPath } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { allowSound, playTone } from "../lib/sound";
 import type { Tone } from "../lib/sound";
 import { AREAS, counted } from "../lib/strength-score";
 import type { Area, Check } from "../lib/strength-score";
-import { focusOf } from "../lib/plan";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { Demo } from "./demo";
 import type { Shown } from "./demo";
+import { Figure } from "./figure";
 import { Icon } from "./icons";
 import { LockedScreen } from "./locked-screen";
 import { SafetyStop } from "./safety-stop";
@@ -25,11 +23,15 @@ type Part = {
   area: Area;
   title: string;
   shown: Shown;
+  /** What she needs beside her. */
+  need: string;
   how: string[];
   /** Legs counts down, balance counts up, and push-ups have no timer. */
   seconds?: { from: "top" | "zero"; length: number };
   doing: { cue: string; hint: string; stop?: string };
   question: string;
+  /** The same question, for someone who already knows. */
+  known: string;
 };
 
 const PARTS: Part[] = [
@@ -37,40 +39,115 @@ const PARTS: Part[] = [
     area: "legs",
     title: "Chair stands",
     shown: { pose: "chairStand" },
+    need: "A sturdy chair, against a wall",
     how: ["Chair against a wall, feet flat.", "Stand up fully, then sit. Your own pace.", "Count your stands for 30 seconds."],
     seconds: { from: "top", length: 30 },
     doing: { cue: "Stand and sit", hint: "Count each stand out loud" },
     question: "How many times did you stand up?",
+    known: "How many chair stands can you do in 30 seconds?",
   },
   {
     area: "push",
     title: "Wall push-ups",
     shown: { pose: "counterPushUp", easier: true, startsWith: "return" },
+    need: "A clear stretch of wall",
     how: ["Hands on a wall, feet a step back.", "Lower your chest, then push away.", "No timer. Stop when it gets hard."],
     doing: { cue: "Push away", hint: "Count each one out loud", stop: "I'm done" },
     question: "How many did you do?",
+    known: "How many wall push-ups can you do in a row?",
   },
   {
     area: "balance",
     title: "Stand on one leg",
     shown: { pose: "oneLegStand" },
-    how: ["Stand at the counter, phone on top.", "Lift one foot, hands just above the counter.", "Foot down or hand down? Tap to stop."],
+    need: "A counter to hold, and your phone",
+    how: ["Stand at the counter, phone on top.", "Lift a foot, hands above the counter.", "Foot down or hand down? Tap to stop."],
     seconds: { from: "zero", length: 30 },
     doing: { cue: "Lift one foot", hint: "Look at one spot ahead", stop: "Foot down" },
     question: "How many seconds did you stand?",
+    known: "How many seconds can you stand on one leg?",
   },
 ];
 
 const READY = 4;
 const MOST: Record<Area, number> = { legs: 60, push: 60, balance: 30 };
 
-type Stage = "intro" | "doing" | "answer" | "result" | "hurts";
+type Stage = "numbers" | "parts" | "intro" | "doing" | "answer" | "hurts";
 
-/** Her number beside the good level for her age group. */
-function Compared({ area, did, age }: { area: Area; did: number; age: Age }) {
-  const good = GOOD[age][area];
-  if (did >= good) return <p><b>That&apos;s a good level</b> for {womenAged(age)}.</p>;
-  return <p>A good level for {womenAged(age)} is <b>{counted(area, good)}</b>. You can build toward it.</p>;
+/** All three numbers on one page, for someone who knows them. */
+function Numbers({ onDone, onGuided }: { onDone: (check: Check) => void; onGuided: () => void }) {
+  const [typed, setTyped] = useState<Record<Area, string>>({ legs: "", push: "", balance: "" });
+  const ready = PARTS.every(({ area }) => typed[area] !== "");
+  const read = (area: Area) => Math.min(MOST[area], Number(typed[area]));
+  return (
+    <main className="step roomy">
+      <Link className="round-button" href="/setup" aria-label="Back"><Icon name="back" /></Link>
+      <h1>Do you know your numbers?</h1>
+      <form
+        className="numbers"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (ready) onDone({ legs: read("legs"), push: read("push"), balance: read("balance") });
+        }}
+      >
+        <div className="card rows">
+          {PARTS.map(({ area, known, shown }) => (
+            <label key={area}>
+              <Figure move={shown.pose} easier={shown.easier} position={shown.pose === "chairStand" ? 0.6 : 1} />
+              <span>{known}{area === "balance" && <small className="minor">We count up to {MOST.balance}</small>}</span>
+              <input
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={3}
+                value={typed[area]}
+                onChange={(event) => setTyped({ ...typed, [area]: event.target.value.replace(/\D/g, "") })}
+              />
+            </label>
+          ))}
+        </div>
+        <button type="submit" className="primary" disabled={!ready}>Get my result</button>
+        {/* The solid button is always the one she can use now. */}
+        <button type="button" className={ready ? "secondary" : "primary"} onClick={onGuided}>Don&apos;t know? Take the guided test</button>
+      </form>
+    </main>
+  );
+}
+
+type Done = Partial<Check>;
+type PartsProps = { done: Done; onBack: () => void; onPart: (index: number) => void; onResult: () => void };
+
+/** The three parts, with what each needs. She comes back here after each one. */
+function Parts({ done, onBack, onPart, onResult }: PartsProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  const next = PARTS.findIndex(({ area }) => done[area] === undefined);
+  const title = next === 0 ? "Three short parts" : next === -1 ? "All three done" : `Part ${next} done`;
+  return (
+    <main className="step roomy">
+      <button type="button" className="round-button" aria-label="Back" onClick={onBack}><Icon name="back" /></button>
+      <h1 ref={heading} tabIndex={-1}>{title}</h1>
+      <p className="soft">{next === 0 ? "About five minutes. Stop whenever you like." : next === -1 ? "Your result is ready." : "Take a breath. Start when you're ready."}</p>
+      <ol className="test-parts">
+        {PARTS.map(({ area, title: name, shown, need }, i) => {
+          const did = done[area];
+          return (
+            <li key={area} className={i === next ? "card now-part" : "card"}>
+              <Figure move={shown.pose} easier={shown.easier} position={shown.pose === "chairStand" ? 0.6 : 1} />
+              <div>
+                <span className="minor">Part {i + 1}</span>
+                <b>{name}</b>
+                <span className="minor">{did === undefined ? need : did === null ? "Skipped" : counted(area, did)}</span>
+              </div>
+              {did !== undefined && <button type="button" className="quiet" aria-label={`Redo part ${i + 1}`} onClick={() => onPart(i)}>Redo</button>}
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" className="primary" onClick={() => (next === -1 ? onResult() : onPart(next))}>
+        {next === -1 ? "Get my result" : `Continue to part ${next + 1}`}
+      </button>
+    </main>
+  );
 }
 
 export function StrengthCheck() {
@@ -78,7 +155,26 @@ export function StrengthCheck() {
   return journey ? <OpenCheck locked={standing(journey).recheckUsed} journey={journey} /> : <main className="step" />;
 }
 
-/** She types her own number, from the timer or from a count she already has. */
+const PAD = 30;
+
+/** One tap on her number moves her on. She types it only when it is a big one. */
+function NumberPad({ area, onAnswer }: { area: Area; onAnswer: (count: number) => void }) {
+  const [typing, setTyping] = useState(false);
+  if (typing) return <NumberForm area={area} onAnswer={onAnswer} />;
+  const isMost = MOST[area] === PAD;
+  return (
+    <div className="pad" role="group" aria-label={`How many ${AREAS[area].unit[1]}`}>
+      {Array.from({ length: PAD }, (_, count) => (
+        <button key={count} type="button" onClick={() => onAnswer(count)}>{count}</button>
+      ))}
+      <button type="button" className="wide" onClick={() => (isMost ? onAnswer(PAD) : setTyping(true))}>
+        {isMost ? PAD : `${PAD} or more`}
+      </button>
+    </div>
+  );
+}
+
+/** She types her own number. */
 function NumberForm({ area, onAnswer }: { area: Area; onAnswer: (count: number) => void }) {
   return (
     <form
@@ -98,16 +194,16 @@ function NumberForm({ area, onAnswer }: { area: Area; onAnswer: (count: number) 
 }
 
 function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
-  const { sound, age, plan, tuned } = journey;
+  const { sound, age, signedIn } = journey;
   // Decided as she arrives, so finishing a check never locks the screen she is on.
   const [lockedOnArrival] = useState(locked);
   const router = useRouter();
   const [index, setIndex] = useState(0);
-  const [stage, setStage] = useState<Stage>("intro");
+  const [stage, setStage] = useState<Stage>("numbers");
   const [elapsed, setElapsed] = useState(0);
   // Kept beside the state so a slow phone never loses a moment between frames.
   const time = useRef(0);
-  const [check, setCheck] = useState<Check>({ legs: null, push: null, balance: null });
+  const [done, setDone] = useState<Done>({});
 
   const part = PARTS[index];
   const { seconds, doing } = part;
@@ -119,12 +215,12 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
 
   useScreenAwake(stage === "doing");
   useFrames(timing, (passed) => {
-    const before = time.current;
-    const next = before + passed;
+    const last = time.current;
+    const next = last + passed;
     time.current = next;
     setElapsed(next);
-    if (next < READY && Math.floor(next) > Math.floor(before)) play("count");
-    if (before < READY && next >= READY) play("effort");
+    if (next < READY && Math.floor(next) > Math.floor(last)) play("count");
+    if (last < READY && next >= READY) play("effort");
     if (seconds && next >= READY + seconds.length) {
       play("finish");
       stopTimer(seconds.length);
@@ -155,33 +251,23 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
     setStage("doing");
   }
 
-  /** Balance is timed for her. The other two she counts herself. */
-  function stopTimer(length: number) {
-    if (part.area === "balance") setCheck({ ...check, balance: Math.floor(length) });
-    setStage(part.area === "balance" ? "result" : "answer");
+  /** Keeps this part's number, or null if she skipped it, and shows what is left. */
+  function keep(did: number | null) {
+    setDone({ ...done, [part.area]: did });
+    setStage("parts");
   }
 
-  function goOn(latest: Check) {
-    setCheck(latest);
-    if (index < PARTS.length - 1) {
-      setIndex(index + 1);
-      setStage("intro");
-      return;
-    }
-    const focus = focusOf(latest, age);
-    updateJourney({ check: latest, sample: false, ...(plan !== "free" && tuned && { tuned: { ...tuned, focus } }) });
+  /** Balance is timed for her. The other two she counts herself. */
+  function stopTimer(length: number) {
+    if (part.area === "balance") keep(Math.floor(length));
+    else setStage("answer");
+  }
+
+  function finish(latest: Check) {
+    updateJourney({ check: latest, lastCheck: journey.sample ? null : journey.check, sample: false, testedAfter: journey.planDone });
     if (Object.values(latest).every((did) => did === null)) router.push(workoutPath(journey));
     else router.push(age ? "/score" : "/about");
   }
-
-  function answer(count: number) {
-    const latest = { ...check, [part.area]: count };
-    setCheck(latest);
-    if (part.area === "push") goOn(latest);
-    else setStage("result");
-  }
-
-  const skip = () => goOn({ ...check, [part.area]: null });
 
   if (lockedOnArrival) {
     return (
@@ -191,14 +277,30 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
     );
   }
 
+  if (stage === "numbers") return <Numbers onDone={finish} onGuided={() => setStage("parts")} />;
+
+  if (stage === "parts") {
+    return (
+      <Parts
+        done={done}
+        onBack={() => setStage("numbers")}
+        onPart={(i) => {
+          setIndex(i);
+          setStage("intro");
+        }}
+        onResult={() => finish({ legs: null, push: null, balance: null, ...done })}
+      />
+    );
+  }
+
   if (stage === "hurts") {
     return (
       <SafetyStop>
         <p>
           <b>Just uncomfortable, and it has eased?</b> You can leave this part out and carry on.
         </p>
-        <Link className="primary" href="/home">Stop for today</Link>
-        <button type="button" className="secondary" onClick={skip}>Skip this part</button>
+        <Link className="primary" href={signedIn ? "/home" : "/"}>Stop for today</Link>
+        <button type="button" className="secondary" onClick={() => keep(null)}>Skip this part</button>
       </SafetyStop>
     );
   }
@@ -239,27 +341,9 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
     return (
       <main className="step roomy">
         <h1 ref={heading} tabIndex={-1}>{part.question}</h1>
-        <p>Your best count is fine.</p>
-        <NumberForm area={part.area} onAnswer={answer} />
+        <p>Tap your number. Your best count is fine.</p>
+        <NumberPad key={part.area} area={part.area} onAnswer={keep} />
         <button type="button" className="secondary" onClick={() => setStage("intro")}>Go back</button>
-      </main>
-    );
-  }
-
-  if (stage === "result") {
-    const did = check[part.area] ?? 0;
-    const legs = part.area === "legs";
-    return (
-      <main className="step doing">
-        <div className="middle">
-          <h1 ref={heading} tabIndex={-1}>{legs ? "Your legs" : "Your balance"}</h1>
-          <p className="huge">{did}<span>{AREAS[part.area].unit[did === 1 ? 0 : 1]}</span></p>
-          {age && <Compared area={part.area} did={did} age={age} />}
-        </div>
-        <button type="button" className="primary" onClick={() => goOn(check)}>
-          {legs ? "Next: wall push-ups" : "See my score"}
-        </button>
-        <button type="button" className="secondary" onClick={() => setStage("intro")}>Try again</button>
       </main>
     );
   }
@@ -267,13 +351,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
   return (
     <main className="step roomy">
       <div className="ends">
-      {index === 0 ? (
-        <Link className="round-button" href="/health" aria-label="Back"><Icon name="back" /></Link>
-      ) : (
-        <button type="button" className="round-button" aria-label="Back" onClick={() => { setIndex(index - 1); setStage("intro"); }}>
-          <Icon name="back" />
-        </button>
-      )}
+        <button type="button" className="round-button" aria-label="Back" onClick={() => setStage("parts")}><Icon name="back" /></button>
       <div className="steps" aria-hidden="true">
         {PARTS.map(({ area }, i) => <i key={area} className={i <= index ? "past" : undefined} />)}
       </div>
@@ -288,10 +366,7 @@ function OpenCheck({ locked, journey }: { locked: boolean; journey: Journey }) {
         {part.how.map((line) => <li key={line}>{line}</li>)}
       </ol>
       <button type="button" className="primary" onClick={begin}>Start</button>
-      <div className="links">
-        <button type="button" className="quiet" onClick={() => setStage("answer")}>Type my number</button>
-        <button type="button" className="quiet" onClick={skip}>Skip this part</button>
-      </div>
+      <button type="button" className="secondary" onClick={() => keep(null)}>Skip this part</button>
     </main>
   );
 }

@@ -1,14 +1,16 @@
-// Her last few weeks. Nothing is kept between visits, so the weeks before this
-// one are made up, and labeled so on screen.
+// Which days she worked out. Nothing is kept once she closes the tab.
 
-import { minutesOf } from "./routines";
-import { WORKOUT } from "./workout";
+/** Workout days in a made-up month, counted back from today. Labeled a sample on screen. */
+const SAMPLE_DAYS_AGO = [1, 4, 8, 11, 17, 22, 25];
 
-export const SAMPLE_WEEKS = [2, 1, 2, 2];
+export const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+const daysFrom = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
-/** "1 hr 38 min" for this many standard workouts. */
-export function timeFor(workouts: number) {
-  const minutes = workouts * minutesOf(WORKOUT);
-  const hours = Math.floor(minutes / 60);
-  return [hours > 0 && `${hours} hr`, minutes % 60 > 0 && `${minutes % 60} min`].filter(Boolean).join(" ") || "0 min";
+export const sampleDays = (today: Date) => SAMPLE_DAYS_AGO.map((ago) => dayKey(daysFrom(today, -ago)));
+
+/** Whole weeks from Monday to Sunday, ending with this one. */
+export function weeksUpTo(today: Date, count: number): Date[][] {
+  const monday = daysFrom(today, -((today.getDay() + 6) % 7));
+  return Array.from({ length: count }, (_, week) =>
+    Array.from({ length: 7 }, (_, day) => daysFrom(monday, (week - count + 1) * 7 + day)));
 }

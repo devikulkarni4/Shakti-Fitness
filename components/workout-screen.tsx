@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import { equipmentFor } from "../lib/equipment";
+import { dayKey } from "../lib/habit";
 import { guideFor, inPlainWords } from "../lib/move-guide";
 import { breakLine, chordBetween, lineBetween, TRACKS } from "../lib/coach";
 import type { Track } from "../lib/coach";
-import { nextWorkout, remember } from "../lib/plan";
+import { nextWorkout, remember, lockedWorkouts } from "../lib/plan";
 import { allowSound, hush, playChord, playTone, say, toneBetween } from "../lib/sound";
 import { usePrefersStillPoses } from "../lib/still-poses";
 import { advance, goToSet, readClock, setPace, setPaused } from "../lib/workout-clock";
@@ -53,10 +54,11 @@ function Guide({ tab, guide, track }: { tab: Tab; guide: ReturnType<typeof guide
 }
 
 /** "Round 1 of 2, move 2 of 5", counting only the moves still in her workout. */
-function placeInWorkout(sets: GuidedSet[], index: number) {
+function placeInWorkout(sets: GuidedSet[], index: number, short: boolean) {
   const { round } = sets[index];
   const inRound = sets.filter((set) => set.round === round);
-  return `Round ${round} of 2, move ${inRound.indexOf(sets[index]) + 1} of ${inRound.length}`;
+  const move = `ove ${inRound.indexOf(sets[index]) + 1} of ${inRound.length}`;
+  return short ? `M${move}` : `Round ${round} of 2, m${move}`;
 }
 
 export function WorkoutScreen() {
@@ -79,7 +81,10 @@ function Leaving({ onStay }: { onStay: () => void }) {
 
 function Workout({ journey }: { journey: Journey }) {
   const { gear, plan, workoutsDone, speed, sound, track } = journey;
-  const [session, setSession] = useState(() => newSession(nextWorkout(journey), journey.activity === "rarely" ? "slow" : "steady"));
+  const [session, setSession] = useState(() => {
+    const { sets, pace } = nextWorkout(journey);
+    return newSession(sets, pace);
+  });
   const [hurts, setHurts] = useState(false);
   const [hurtToday, setHurtToday] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -141,8 +146,9 @@ function Workout({ journey }: { journey: Journey }) {
   useEffect(() => {
     if (!done || counted.current || movesDone(session).length === 0) return;
     counted.current = true;
-    updateJourney({ workoutsDone: workoutsDone + 1, nextTime: remember(journey.nextTime, session.nextTime) });
-  }, [done, session, workoutsDone, journey.nextTime]);
+    const inPlan = nextWorkout(journey).week !== null;
+    updateJourney({ workoutsDone: workoutsDone + 1, doneOn: [...journey.doneOn, dayKey(new Date())], planDone: journey.planDone + (inPlan ? 1 : 0), nextDay: null, nextTime: remember(journey.nextTime, session.nextTime) });
+  }, [done, session, workoutsDone, journey]);
 
   // After a break or a stop, keyboard and screen reader users land on the new move.
   const heading = useRef<HTMLHeadingElement>(null);
@@ -167,7 +173,9 @@ function Workout({ journey }: { journey: Journey }) {
     return <StoppedScreen session={session} onEasier={carryOn(tryEasier)} onSkip={carryOn(skipMove)} />;
   }
 
-  if (clock.phase === "done") return <FinishedScreen session={session} plus={plan !== "free"} planned={journey.tuned !== null} workoutsDone={workoutsDone} hurt={hurtToday} />;
+  if (clock.phase === "done") {
+    return <FinishedScreen session={session} plus={plan !== "free"} workoutsDone={workoutsDone} hurt={hurtToday} locked={lockedWorkouts(journey)} />;
+  }
 
   if (leaving) return <Leaving onStay={() => setLeaving(false)} />;
 
@@ -231,7 +239,7 @@ function Workout({ journey }: { journey: Journey }) {
           )}
           <div className="place">
             <h1 ref={heading} tabIndex={-1}>{guide.name}</h1>
-            <p className="minor">{placeInWorkout(sets, clock.setIndex)}</p>
+            <p className="minor">{placeInWorkout(sets, clock.setIndex, journey.short)}</p>
           </div>
           <SoundButton sound={sound} />
         </header>

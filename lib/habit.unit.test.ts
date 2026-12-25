@@ -1,8 +1,7 @@
 import { expect, test } from "vitest";
-import { timeFor } from "./habit";
+import { dayKey, weeksUpTo } from "./habit";
 
-test("time trained reads as hours and minutes", () => {
-  expect(timeFor(0)).toBe("0 min");
-  expect(timeFor(1)).toBe("14 min");
-  expect(timeFor(8)).toBe("1 hr 52 min");
+test("weeks run Monday to Sunday and end with this one, even on a Sunday", () => {
+  const weeks = weeksUpTo(new Date(2027, 0, 3), 2).map((days) => days.map(dayKey));
+  expect(weeks.map((days) => [days[0], days[6]])).toEqual([["2026-12-21", "2026-12-27"], ["2026-12-28", "2027-1-3"]]);
 });

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { updateJourney } from "../lib/journey";
 import { Demo } from "./demo";
 import type { Shown } from "./demo";
 
@@ -12,6 +11,7 @@ const SHOWN: Shown[] = [
   { pose: "heelRaise" },
 ];
 
+/** What Shakti is and why it exists, before it asks her anything. */
 export function WelcomeScreen() {
   return (
     <main className="welcome">
@@ -22,12 +22,15 @@ export function WelcomeScreen() {
       <Demo shown={SHOWN} />
       <div className="promise">
         <h1>Know your strength. Then build it.</h1>
-        <p className="soft">A five-minute test for women in midlife and beyond.</p>
-        <Link className="primary" href="/about" onClick={() => updateJourney({ start: "test" })}>Test my strength</Link>
-        <Link className="secondary" href="/health" onClick={() => updateJourney({ start: "workout" })}>
-          Start a free workout
-        </Link>
-        <p className="minor">Free to start. Plus is $24.99 every 12 weeks.</p>
+        <p className="soft">It&apos;s easy to lose strength without noticing. See where you stand for your age.</p>
+        <figure className="card research">
+          <blockquote>
+            Muscle strength peaks around age 30 to 35. After that, power and performance decline <b>&ldquo;slowly and linearly at first, and then faster after age 65 for women.&rdquo;</b>
+          </blockquote>
+          <figcaption className="minor"><a href="https://www.nia.nih.gov/news/how-can-strength-training-build-healthier-bodies-we-age" target="_blank" rel="noreferrer">National Institute on Aging</a></figcaption>
+        </figure>
+        <Link className="primary" href="/about">Take the test</Link>
+        <p className="minor">Your result is free. Plus is $24.99 every 12 weeks.</p>
       </div>
     </main>
   );

@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SOURCES, womenAged } from "../lib/good-level";
-import { standing, testPath, useJourney, workoutPath } from "../lib/journey";
+import { standing, testPath, useJourney } from "../lib/journey";
 import { usePrefersStillPoses } from "../lib/still-poses";
-import { AREAS, counted } from "../lib/strength-score";
+import { AREAS, lastTotal, levelOf, scoreOf } from "../lib/strength-score";
+import type { Area } from "../lib/strength-score";
 import { useFrames } from "../lib/use-frames";
+import { DownloadResult } from "./download-result";
+import { LevelTag, ScoreGauge } from "./score-gauge";
+import { TabBar } from "./tab-bar";
+import { WeekGoals } from "./week-goals";
 
 const REVEAL_SECONDS = 1.4;
 
@@ -23,8 +28,8 @@ export function ScoreScreen() {
     return (
       <main className="stopped">
         <h1>No result yet</h1>
-        <p>The strength test takes about five minutes. You can skip any part.</p>
-        <Link className="primary" href={testPath(journey)}>Test my strength</Link>
+        <p>It&apos;s free and takes about five minutes. You can skip any part.</p>
+        <Link className="primary" href={testPath(journey)}>Get my strength score</Link>
       </main>
     );
   }
@@ -32,43 +37,44 @@ export function ScoreScreen() {
   const left = 1 - Math.min(1, elapsed / REVEAL_SECONDS);
   const shown = revealing ? 1 - left ** 3 : 1;
   const women = womenAged(journey.age!);
+  const last = journey.lastCheck && scoreOf(journey.lastCheck, journey.age!);
+  const before = lastTotal(score, last);
+
+  const was = (area: Area) => {
+    const part = last?.parts.find((p) => p.area === area);
+    return part ? `Was ${part.did}` : "First time";
+  };
+
+  const toPlan = <Link className="primary" href="/plan">{journey.plan === "free" ? "See my training plans" : "See my 12-week plan"}</Link>;
 
   return (
+    <>
     <main className="score">
       <section className="total">
         <div className="heading">
           <h1>Your strength</h1>
           {journey.sample && <span className="tag">Sample</span>}
         </div>
-        <p className="huge">
-          <b className="spoken">{score.total} out of 100</b>
-          <b aria-hidden="true">{Math.round(score.total * shown)}</b>
-        </p>
-        <p>100 is a good level for {women}.{score.total === 100 && " You're there."}</p>
+        <ScoreGauge score={score.total} at={score.total * shown} />
+        {before !== null && <p><b>Last time: {before}</b></p>}
+        <p>100 is a good level for {women}.{score.total === 100 && " You're there. Now keep it."}</p>
       </section>
 
       <section className="details">
         <ul className="parts">
           {score.parts.map(({ area, did, good, score: part }) => (
-            <li key={area}>
+            <li key={area} className={levelOf(part)}>
               <h2>{AREAS[area].name}</h2>
               <p><b>{did}</b> <span className="minor">of {good}<span className="spoken"> {AREAS[area].short}</span></span></p>
               <i className="bar"><i style={{ width: `${part * shown}%` }} /></i>
+              <LevelTag score={part} />
+              {last && <p className="minor">{was(area)}</p>}
             </li>
           ))}
         </ul>
-        <p className="next card">
-          <span className="minor">Week 1 goal</span>
-          <b>{score.weekOneGoal ? counted(score.focus, score.weekOneGoal) : "Two workouts"}</b>
-        </p>
-        {journey.tuned ? (
-          <Link className="primary" href={workoutPath(journey)}>Start my workout</Link>
-        ) : (
-          <>
-            <Link className="primary" href={journey.signedIn ? "/plan" : "/signin"}>Get my free plan</Link>
-            <Link className="secondary" href={workoutPath(journey)}>Start the standard workout</Link>
-          </>
-        )}
+        <DownloadResult score={score} age={journey.age!} sample={journey.sample} />
+        <WeekGoals journey={journey} score={score} />
+        {journey.signedIn && toPlan}
         {!recheckUsed && <Link className="quiet minor" href="/check">Do the test again</Link>}
         <details className="sources">
           <summary>Where &ldquo;good&rdquo; comes from</summary>
@@ -80,6 +86,10 @@ export function ScoreScreen() {
           <p>A guide, not a medical test.</p>
         </details>
       </section>
+      {/* Always in reach. Once she has signed in, the tabs take this place. */}
+      {!journey.signedIn && <div className="deal"><p className="terms">Next, a free sign-in to save your result.</p>{toPlan}</div>}
     </main>
+    {journey.signedIn && <TabBar />}
+    </>
   );
 }

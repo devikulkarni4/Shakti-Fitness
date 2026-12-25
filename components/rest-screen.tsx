@@ -27,7 +27,7 @@ function tipFor(feel: Feel, set: GuidedSet) {
   if (feel === "notSure") return `Look for it here: ${guide.hardest.toLowerCase()}.`;
   if (!hurtSomewhere(feel)) return null;
   const warning = "If it's sharp or doesn't ease, tap This hurts.";
-  return set.easier || set.round === 2 ? warning : `${warning} Next round will be easier.`;
+  return set.easier || set.round === 2 ? warning : `${warning} Next time will be easier.`;
 }
 
 type Props = {
