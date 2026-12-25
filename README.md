@@ -46,8 +46,6 @@ On a laptop the reviewer panel is a live map of her journey: it follows the phon
 | `lib/` | The rules: clock, score, plan, prices, sound. Tests sit beside them. |
 | `public/` | The phone frame |
 
-`PROTOTYPE_PLAN.md` holds the product decisions. `EVIDENCE.md` holds the sources, and says which were opened.
-
 ## What is not real yet
 
 - Sign-in, payment, emails and gifts are demos. Nothing is charged or sent.
