@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { useShow } from "../lib/on-screen";
 import { MOVE_GUIDE } from "../lib/move-guide";
 import { movesDone } from "../lib/workout-session";
 import type { NextWorkout } from "../lib/plan";
@@ -78,6 +79,7 @@ function LockedWorkouts({ workouts: [next, then], changed }: { workouts: [NextWo
 }
 
 export function FinishedScreen({ session, plus, workoutsDone, hurt, sample, locked }: Props) {
+  useShow("/finish");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const moves = movesDone(session);

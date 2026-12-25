@@ -29,7 +29,7 @@ Open http://localhost:3000. To try it on a phone on the same Wi-Fi, open the "Ne
 
 ## Look around quickly
 
-The reviewer panel jumps to any screen, runs the workout at 4× speed and starts over. "Result" loads a labeled sample score, so you can skip the test.
+On a laptop the reviewer panel is a live map of her journey: it follows the phone and says what each screen is for. It jumps to any screen, runs the workout and the strength test at 4× speed and starts over. "Result" loads a labeled sample score, so you can skip the test.
 
 ## How it works
 

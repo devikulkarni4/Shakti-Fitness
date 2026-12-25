@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { standing, updateJourney, useJourney } from "../lib/journey";
+import { useShow } from "../lib/on-screen";
 import { AREAS } from "../lib/strength-score";
 import { Icon } from "./icons";
 
@@ -13,6 +14,7 @@ type Step = "email" | "code" | "in";
 
 /** A demo of signing in with an emailed code. The fields are filled in and can't be typed in. */
 export function SignInScreen() {
+  useShow("/signin");
   const router = useRouter();
   const path = usePathname();
   const journey = useJourney();

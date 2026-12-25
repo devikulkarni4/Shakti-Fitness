@@ -1,8 +1,10 @@
 import { useEffect, useEffectEvent } from "react";
+import { useJourney } from "./journey";
 
-/** While running, reports the seconds passed since the last screen frame. */
+/** While running, reports the seconds passed since the last screen frame. Reviewers' fast speed is counted here, so everything timed follows it. */
 export function useFrames(running: boolean, onPassed: (seconds: number) => void) {
-  const report = useEffectEvent(onPassed);
+  const speed = useJourney()?.speed ?? 1;
+  const report = useEffectEvent((seconds: number) => onPassed(seconds * speed));
   useEffect(() => {
     if (!running) return;
     let last: number | null = null;

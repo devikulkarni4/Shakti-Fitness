@@ -14,6 +14,7 @@ import { allowSound, hush, playChord, playTone, say, toneBetween } from "../lib/
 import { usePrefersStillPoses } from "../lib/still-poses";
 import { advance, goToSet, readClock, setPace, setPaused } from "../lib/workout-clock";
 import type { Clock, GuidedSet, Pace } from "../lib/workout-clock";
+import { useShow } from "../lib/on-screen";
 import { useFrames } from "../lib/use-frames";
 import { useScreenAwake } from "../lib/use-screen-awake";
 import { answer, movesDone, newSession, skipMove, tryEasier } from "../lib/workout-session";
@@ -106,9 +107,10 @@ function Workout({ journey }: { journey: Journey }) {
     setSession((s: Session) => ({ ...s, clock: change(s.clock, s.sets) }));
 
   useScreenAwake(running);
+  useShow("timer", running);
 
   // The only timer in the workout. It tells the clock how much time has passed.
-  useFrames(running, (passed) => changeClock((c, all) => advance(c, all, passed * speed)));
+  useFrames(running, (passed) => changeClock((c, all) => advance(c, all, passed)));
 
   // Sound follows the clock. It keeps no time of its own.
   const heard = useRef<Clock>(clock);
