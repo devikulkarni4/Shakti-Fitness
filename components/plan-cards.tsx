@@ -19,8 +19,8 @@ export function StandardPlan({ journey }: { journey: Journey }) {
       <details className="more">
         <summary>
           <span>
+            <span className="tags"><span className="pill">Free</span></span>
             <b className="plan-name">Standard plan</b>
-            <span className="tags"><span className="pill">Free</span><span className="pill">Customized for you</span></span>
           </span>
           <span className="minor">What&apos;s in it</span>
         </summary>
@@ -33,17 +33,6 @@ export function StandardPlan({ journey }: { journey: Journey }) {
         {journey.workoutsDone === 0 ? "Start" : "Start my next workout"}
       </Link>
     </section>
-  );
-}
-
-/** The plan made from her score, as a small locked card. */
-export function PersonalPlanCard() {
-  return (
-    <Link className="card routine locked" href="/plans">
-      <span className="picture"><Icon name="plan" /></span>
-      <span><b>Personalized {PLAN_WEEKS}-week plan</b><span className="minor block">{WORKOUTS_IN_PLAN} workouts built from your score</span></span>
-      <PlusTag />
-    </Link>
   );
 }
 
