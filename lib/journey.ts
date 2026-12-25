@@ -16,7 +16,7 @@ import type { NextTime } from "./workout-session";
 export type Journey = {
   activity: Activity | null;
   age: Age | null;
-  /** She said none of the health statements are true, or that her doctor said yes. The statements are not kept. */
+  /** She said none of the health statements are true, or that she understands to ask her doctor first. The statements are not kept. */
   cleared: boolean;
   signedIn: boolean;
   /** She turned Plus down and took week 1 free. */
@@ -29,7 +29,7 @@ export type Journey = {
   /** One round instead of two, for a busy day or after time away. Free for everyone. */
   short: boolean;
   track: Track;
-  /** Everything she has to lift. */
+  /** Everything she has to lift. Empty until she answers. */
   gear: Equipment[];
   check: Check | null;
   /** Her test before this one, never a sample. */
@@ -59,7 +59,7 @@ const KEY = "shakti";
 const START: Journey = {
   activity: null, age: null, cleared: false, signedIn: false, weekOne: false, tuned: null, nextTime: {},
   routine: null, short: false, track: "music",
-  gear: ["nothing"], check: null, lastCheck: null, sample: false, plan: "free", plusUntil: null, canceled: false, workoutsDone: 0, doneOn: [], planDone: 0, nextDay: null, testedAfter: 0, speed: 1, sound: true,
+  gear: [], check: null, lastCheck: null, sample: false, plan: "free", plusUntil: null, canceled: false, workoutsDone: 0, doneOn: [], planDone: 0, nextDay: null, testedAfter: 0, speed: 1, sound: true,
 };
 
 let saved: string | null = null;
@@ -99,7 +99,7 @@ export function standing({ age, check, plan, workoutsDone }: Journey) {
 }
 
 /** The questions, and the safety ones above all, come before her first move. */
-export const testPath = ({ age, cleared }: Journey) => (!age ? "/about" : cleared ? "/check" : "/health");
+export const testPath = ({ age, cleared }: Journey) => (!age ? "/why" : cleared ? "/check" : "/health");
 export const workoutPath = (journey: Journey) => (journey.age && journey.cleared ? "/workout" : testPath(journey));
 /** Where the questions lead once she has answered them all. */
 export const afterQuestions = ({ check }: Journey) => (check ? "/score" : "/check");

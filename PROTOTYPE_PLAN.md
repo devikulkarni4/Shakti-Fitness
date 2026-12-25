@@ -56,6 +56,13 @@ These are settled. They win over anything else in this folder, including the ass
 39. **Profile is the fifth tab:** her answers, equipment, plan, canceling, gifts and sign out.
 40. **Progress starts with her own score.** The made-up week 4 is one tap away and labeled.
 
+**Changed Dec 24, late evening. These replace 21, 25, 36 and 37 wherever they differ:**
+
+41. **A "why" screen comes before the questions:** women's strength tends to drop with age, shown with averages from the 2021 study, then "Take the test".
+42. **"None" is an answer like the others,** for equipment and safety. Next stays off until she picks something.
+43. **A true health statement shows a disclaimer** and needs "I understand" before she goes on. This replaces the full doctor stop. A physiotherapist or doctor should review it before real use.
+44. **She can type all three numbers on one page,** or take the guided test: three parts, what each needs, and "Continue to part 1", then 2, then 3.
+
 **How the score works now:** each part is her number divided by the good level, capped at 100. The total is the average. The part furthest from good is her focus. See `lib/good-level.ts`.
 
 **Settled Dec 24:** the gift stays $24.99. The hardest decision for the Loom is choosing one idea out of 70. The newer app version waits for Devi's yes before it goes on the live site.

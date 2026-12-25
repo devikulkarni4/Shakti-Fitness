@@ -55,7 +55,7 @@ export function PlanScreen() {
         ) : (
           <Link className="primary" href="/plans">{journey.planDone > 0 ? `Open weeks 2 to ${PLAN_WEEKS}` : "Open my plan"}</Link>
         )}
-        <Link className="secondary" href="/equipment">Change what I lift with</Link>
+        <Link className="secondary" href="/equipment">Change what I have</Link>
       </main>
       <TabBar />
     </>

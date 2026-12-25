@@ -7,6 +7,7 @@ import { SAMPLE_AGE, SAMPLE_CHECK } from "../lib/strength-score";
 
 const SCREENS = [
   ["/", "Welcome"],
+  ["/why", "Why"],
   ["/about", "About"],
   ["/health", "Health"],
   ["/check", "Test"],

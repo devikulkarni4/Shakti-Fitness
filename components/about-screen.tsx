@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AGES, womenAged } from "../lib/good-level";
+import { AGES } from "../lib/good-level";
 import { afterQuestions, updateJourney, useJourney } from "../lib/journey";
 import type { Journey } from "../lib/journey";
 import type { Activity } from "../lib/plan";
@@ -29,6 +29,7 @@ function questionFor(step: Step, { activity, age }: Journey): Question {
   switch (step) {
     case "activity":
       return {
+        reply: "Let's answer some questions first.",
         ask: "How active are you?",
         why: "It sets your pace, reps and breaks.",
         answers: ACTIVITIES.map(({ id, name }) => ({ name, chosen: activity === id, save: { activity: id }, next: "age" })),
@@ -42,9 +43,9 @@ function questionFor(step: Step, { activity, age }: Journey): Question {
       };
     case "gear":
       return {
-        reply: age ? `We'll compare you with ${womenAged(age)}.` : undefined,
-        ask: "What can you lift with?",
-        why: "Tap all you have. None is fine too.",
+        reply: "Now, let's do a little test.",
+        ask: "What do you have?",
+        why: "The test shows us both how strong you are. What you have shapes the training we plan for you.",
       };
   }
 }
@@ -73,7 +74,7 @@ function Questions({ journey }: { journey: Journey }) {
     <main className="step roomy">
       <div className="ends">
         {place === 0 ? (
-          <Link className="round-button" href="/" aria-label="Back"><Icon name="back" /></Link>
+          <Link className="round-button" href="/why" aria-label="Back"><Icon name="back" /></Link>
         ) : (
           <button type="button" className="round-button" aria-label="Back" onClick={() => setStep(STEPS[place - 1])}><Icon name="back" /></button>
         )}
@@ -105,8 +106,8 @@ function Questions({ journey }: { journey: Journey }) {
         )}
       </div>
       {!answers && (
-        <button type="button" className="primary" onClick={() => router.push(journey.cleared ? afterQuestions(journey) : "/health")}>
-          {journey.gear.includes("nothing") ? "I have none of these" : "Use these"}
+        <button type="button" className="primary" disabled={journey.gear.length === 0} onClick={() => router.push(journey.cleared ? afterQuestions(journey) : "/health")}>
+          Next
         </button>
       )}
     </main>

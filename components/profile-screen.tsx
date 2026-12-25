@@ -58,7 +58,7 @@ export function ProfileScreen() {
   if (!journey) return <main className="score" />;
   const { activity, age, gear, plan } = journey;
   const { score } = standing(journey);
-  const lifts = EQUIPMENT.filter(({ id }) => gear.includes(id)).map(({ name }) => name).join(", ");
+  const lifts = EQUIPMENT.filter(({ id }) => id !== "nothing" && gear.includes(id)).map(({ name }) => name).join(", ");
 
   return (
     <>
@@ -81,7 +81,7 @@ export function ProfileScreen() {
               <summary><span>Active</span><span className="minor">{ACTIVITIES.find(([id]) => id === activity)?.[1] ?? "Not set"}</span></summary>
               <Choices question="How active are you?" options={ACTIVITIES} chosen={activity} onChoose={(value) => updateJourney({ activity: value })} />
             </details>
-            <Link className="row" href="/equipment"><span>I lift with</span><span className="minor">{lifts || "Nothing yet"}</span></Link>
+            <Link className="row" href="/equipment"><span>What I have</span><span className="minor">{lifts || "Nothing yet"}</span></Link>
             {score && <Link className="row" href="/score"><span>Strength score</span><span className="minor">{score.total}{journey.sample && ", sample"}</span></Link>}
           </div>
           <h2>Your plan</h2>
